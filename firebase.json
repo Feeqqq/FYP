@@ -1,0 +1,64 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "jombola-db-c4577",
+          "appId": "1:620162854715:android:7ef9df54e1f59958fdd11e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "jombola-db-c4577",
+          "appId": "1:620162854715:ios:6d7fc2cc29286d01fdd11e",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "jombola-db-c4577",
+          "appId": "1:620162854715:ios:6d7fc2cc29286d01fdd11e",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "jombola-db-c4577",
+          "configurations": {
+            "android": "1:620162854715:android:7ef9df54e1f59958fdd11e",
+            "ios": "1:620162854715:ios:6d7fc2cc29286d01fdd11e",
+            "macos": "1:620162854715:ios:6d7fc2cc29286d01fdd11e",
+            "web": "1:620162854715:web:71d125e01d1d8695fdd11e",
+            "windows": "1:620162854715:web:c3affc9f6f6d4d52fdd11e"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "emulators": {
+    "functions": {
+      "port": 5001
+    },
+    "ui": {
+      "enabled": true
+    },
+    "singleProjectMode": true
+  }
+}
