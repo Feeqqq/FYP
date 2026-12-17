@@ -42,34 +42,55 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
   }
 
   Future<void> _determineLivePosition() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      setState(() { _locationLabel = "GPS OFFLINE"; _isLoadingLocation = false; });
-      return; 
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        setState(() { _locationLabel = "PERMISSION DENIED"; _isLoadingLocation = false; });
-        return; 
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled()
+          .timeout(const Duration(seconds: 5));
+      if (!serviceEnabled) {
+        _useFallbackLocation("GPS OFFLINE");
+        return;
       }
-    }
-    
-    if (permission == LocationPermission.deniedForever) {
-      setState(() { _locationLabel = "GPS BLOCKED"; _isLoadingLocation = false; });
-      return; 
-    }
 
-    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-    if (mounted) {
-      setState(() {
-        _searchCenter = LatLng(position.latitude, position.longitude);
-        _locationLabel = "PIN LOCATION";
-        _isLoadingLocation = false;
-      });
+      LocationPermission permission = await Geolocator.checkPermission()
+          .timeout(const Duration(seconds: 5));
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission()
+            .timeout(const Duration(seconds: 8));
+        if (permission == LocationPermission.denied) {
+          _useFallbackLocation("PERMISSION DENIED");
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        _useFallbackLocation("GPS BLOCKED");
+        return;
+      }
+
+      // Never let a slow/hung GPS (common on web) freeze the feed forever.
+      final Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      ).timeout(const Duration(seconds: 8));
+      if (mounted) {
+        setState(() {
+          _searchCenter = LatLng(position.latitude, position.longitude);
+          _locationLabel = "PIN LOCATION";
+          _isLoadingLocation = false;
+        });
+      }
+    } catch (_) {
+      _useFallbackLocation("GPS UNAVAILABLE");
     }
+  }
+
+  /// Falls back to a default map centre (Kuala Lumpur) so the match feed still
+  /// renders when location is denied or unavailable (e.g. desktop web).
+  void _useFallbackLocation(String label) {
+    if (!mounted) return;
+    setState(() {
+      _searchCenter = const LatLng(3.1390, 101.6869);
+      _locationLabel = label;
+      _isLoadingLocation = false;
+    });
   }
 
   Future<void> _overrideSearchLocation() async {
