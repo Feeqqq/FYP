@@ -37,22 +37,44 @@ handle the confirm link — out of scope for the demo.)
 
 ## 4. Copy the client keys into `.env`
 
-Dashboard → **Project Settings** → **API**:
+You need **two values** from the Supabase dashboard. Both are public keys —
+they are meant to be inside a mobile app (RLS is what protects the data).
+
+**Where to find them:** open your project on <https://supabase.com/dashboard> →
+left sidebar **Project Settings** (gear icon) → **API Keys**, *or* click the
+**Connect** button at the top of the project — it shows the Project URL and
+publishable key ready to copy. (There is no separate "API" page any more; older
+tutorials mention Settings → API — same values, new location.)
+
+| Value in the dashboard | Looks like | Goes into `.env` as |
+|---|---|---|
+| **Project URL** | `https://abcdefghijklm.supabase.co` | `SUPABASE_URL=` |
+| **Publishable key** — `sb_publishable_…` (new projects) **or** the legacy **anon** key — `eyJhbGciOi…` (older projects). Either works. |  | `SUPABASE_ANON_KEY=` |
+
+**NOT** the **secret key** (`sb_secret_…`) or legacy **service_role** key
+(`eyJ…` with `service_role` inside) — those bypass RLS and belong only in
+Edge Function secrets (step 5). They must never be in `.env`.
+
+**How to edit the file:** the repo already has a `.env` with both values empty
+(created for you, gitignored). On the homelab:
 
 ```bash
-cd ~/share/projects/FYP
-cp .env.example .env
+nano ~/share/projects/FYP/.env
 ```
 
-Then edit `.env`:
+or from your Mac, open `~/share/projects/FYP/.env` in any text editor
+(Taildrive shares this folder to your Mac). Final contents, two lines, no
+quotes, no spaces around `=`:
 
 ```
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_ANON_KEY=<anon public key>
+SUPABASE_URL=https://abcdefghijklm.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_xxxxxxxxxxxxxxxxxxxx
 ```
 
-`.env` is gitignored; only these two **public** values belong in it. The
-ToyyibPay secret key must never go back into `.env` or anywhere in the app.
+**Check it worked:** run the app (`flutter run -d chrome` is fastest). You
+should land on the **Login** screen. If you still see the black
+"SUPABASE CONFIG MISSING" screen, `.env` is empty or the app wasn't restarted
+after saving; a `SUPABASE_URL` typo gives a network error on login instead.
 
 ## 5. Deploy the ToyyibPay Edge Functions
 
@@ -78,6 +100,11 @@ then add the same secrets under **Edge Functions → Manage secrets**.
 
 For the demo the ToyyibPay sandbox is used (`https://dev.toyyibpay.com`);
 override with the secret `TOYYIBPAY_BASE_URL` when going live.
+
+Note: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
+injected into every Edge Function automatically by Supabase — the callback's
+service-role client needs no extra secret from you. You only set the two
+ToyyibPay values above.
 
 ## 6. Make yourself admin
 
