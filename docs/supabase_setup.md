@@ -79,13 +79,49 @@ after saving; a `SUPABASE_URL` typo gives a network error on login instead.
 ## 5. Deploy the ToyyibPay Edge Functions
 
 ToyyibPay bill creation now runs server-side so the secret key stays out of
-the app bundle.
+the app bundle. Two functions to deploy: **`create-bill`** (called by the app)
+and **`toyyibpay-callback`** (called by ToyyibPay's servers).
 
-With the [Supabase CLI](https://supabase.com/docs/guides/cli) (`npm i -g supabase`):
+### 5a. Add the two ToyyibPay secrets first
+
+Dashboard → **Edge Functions** → **Secrets** (left sidebar, under Edge
+Functions; direct URL: `https://supabase.com/dashboard/project/<ref>/functions/secrets`)
+→ **Add new secret**, twice:
+
+| Name | Value |
+|---|---|
+| `TOYYIBPAY_SECRET_KEY` | your ToyyibPay user secret key (sandbox or live, same one you used in the old `.env`) |
+| `TOYYIBPAY_CATEGORY_CODE` | your ToyyibPay category code |
+
+Do **not** add `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`
+— Supabase injects those automatically into every function.
+
+### 5b. Deploy `create-bill` (Dashboard editor, no CLI)
+
+1. Dashboard → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Function name: `create-bill` (exact, lowercase, hyphen).
+3. Select all the template code in the editor and replace it with the full
+   contents of `supabase/functions/create-bill/index.ts` from the repo.
+4. Click **Deploy function** and wait ~10–30 s for "success".
+5. Leave **Verify JWT** ON for this one (it's called by a logged-in app user).
+
+### 5c. Deploy `toyyibpay-callback`
+
+1. Repeat: **Deploy a new function** → **Via Editor** → name
+   `toyyibpay-callback`.
+2. Replace the code with `supabase/functions/toyyibpay-callback/index.ts`.
+3. Deploy.
+4. **Turn "Verify JWT" OFF**: open the function → **Details** tab → toggle
+   **Verify JWT** off. ToyyibPay's server POST has no Supabase JWT, so with
+   this ON the callback gets a 401 and payments are never marked `paid`.
+
+That toggle (or the CLI `--no-verify-jwt` flag) is the only "special" setting.
+
+### 5d. CLI alternative (if you prefer)
 
 ```bash
 cd ~/share/projects/FYP
-supabase login                 # opens a browser / paste an access token
+supabase login                 # opens browser / paste an access token
 supabase link --project-ref <project-ref>
 supabase secrets set \
   TOYYIBPAY_SECRET_KEY=<your toyyibpay secret key> \
@@ -94,17 +130,16 @@ supabase functions deploy create-bill
 supabase functions deploy toyyibpay-callback --no-verify-jwt
 ```
 
-No CLI? Dashboard → **Edge Functions** → create a function and paste
-`supabase/functions/create-bill/index.ts` (and the callback) in the editor,
-then add the same secrets under **Edge Functions → Manage secrets**.
-
 For the demo the ToyyibPay sandbox is used (`https://dev.toyyibpay.com`);
 override with the secret `TOYYIBPAY_BASE_URL` when going live.
 
-Note: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are
-injected into every Edge Function automatically by Supabase — the callback's
-service-role client needs no extra secret from you. You only set the two
-ToyyibPay values above.
+### 5e. How to know it worked
+
+From the homelab (Hermes does this): a POST to
+`.../functions/v1/create-bill` with no auth must return **401** (function
+exists, JWT gate active), and a POST to `.../functions/v1/toyyibpay-callback`
+with an empty body must return **400 "missing billcode"** (function exists and
+is public) — instead of `404 NOT_FOUND`.
 
 ## 6. Make yourself admin
 
