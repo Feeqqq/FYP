@@ -1,11 +1,9 @@
 class JomBolaUser {
   final String uid;
   final String email;
-  final String role; // 'player', 'field_owner', 'admin'
+  final String role; // 'player', 'field_owner', 'admin', 'staff'
   final bool isApproved;
   final String? businessName;
-  
-  // 🔥 THESE ARE THE TWO LINES YOUR APP IS LOOKING FOR
   final String? displayName;
   final String? preferredPosition;
 
@@ -31,7 +29,8 @@ class JomBolaUser {
     };
   }
 
-  // 🚨 TAKES 2 ARGUMENTS: The data map, and the Firestore Document ID
+  /// [documentId] is the profile id (= auth user id). On Supabase, rows come
+  /// from ProfileRepository which injects `id` into every row map.
   factory JomBolaUser.fromMap(Map<String, dynamic> map, String documentId) {
     String rawRole = map['role']?.toString() ?? 'player';
     String safeRole = rawRole.trim().toLowerCase();
@@ -42,8 +41,6 @@ class JomBolaUser {
       role: safeRole,
       isApproved: map.containsKey('isApproved') ? map['isApproved'] : true,
       businessName: map['businessName'],
-      
-      // 🔥 THIS TELLS FIREBASE HOW TO READ THE NEW DATA
       displayName: map['displayName'],
       preferredPosition: map['preferredPosition'],
     );

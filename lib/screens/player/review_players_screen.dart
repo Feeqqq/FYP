@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/user_model.dart';
+import '../../data/match_repository.dart';
+import '../../data/profile_repository.dart';
+import '../../data/review_repository.dart';
+import '../../services/authentication_service.dart';
 
 class ReviewPlayersScreen extends StatefulWidget {
   final String gameId;
@@ -18,7 +21,15 @@ class ReviewPlayersScreen extends StatefulWidget {
 }
 
 class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
-  final User currentUser = FirebaseAuth.instance.currentUser!;
+  JomBolaUser? _currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    AuthService.getCurrentUser().then((u) {
+      if (mounted) setState(() => _currentUser = u);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +46,13 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
         ),
       ),
       // 🔥 WE FETCH THE MATCH DOC TO GET THE "CHECKED IN" LIST
-      body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('matches').doc(widget.gameId).snapshots(),
+      body: StreamBuilder<Map<String, dynamic>?>(
+        stream: MatchRepository.watchMatch(widget.gameId),
         builder: (context, matchSnap) {
-          if (!matchSnap.hasData) return const Center(child: CircularProgressIndicator(color: Colors.black));
+          final currentUser = _currentUser;
+          if (!matchSnap.hasData || currentUser == null) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-          var matchData = matchSnap.data!.data() as Map<String, dynamic>? ?? {};
+          var matchData = matchSnap.data ?? {};
           
           // 🔥 THE FIX: ONLY pull the emails of people who actually showed up!
           List checkedInEmails = matchData['checkedInEmails'] ?? [];
@@ -78,19 +90,18 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                   itemBuilder: (context, index) {
                     String targetEmail = teammates[index];
 
-                    // Now we query the users collection by their email to get their ID and Name
-                    return FutureBuilder<QuerySnapshot>(
-                      future: FirebaseFirestore.instance.collection('users').where('email', isEqualTo: targetEmail).get(),
+                    // Now we query the profiles by email to get their ID and Name
+                    return FutureBuilder<JomBolaUser?>(
+                      future: ProfileRepository.findByEmail(targetEmail),
                       builder: (context, userSnap) {
-                        if (!userSnap.hasData || userSnap.data!.docs.isEmpty) {
+                        if (!userSnap.hasData || userSnap.data == null) {
                           return const SizedBox.shrink(); 
                         }
 
-                        var userDoc = userSnap.data!.docs.first;
-                        var userData = userDoc.data() as Map<String, dynamic>;
+                        var userData = userSnap.data!;
                         
-                        String targetPlayerId = userDoc.id;
-                        String displayName = (userData['name'] ?? userData['email'] ?? "Unknown").toString().split('@')[0].toUpperCase();
+                        String targetPlayerId = userData.uid;
+                        String displayName = (userData.displayName ?? userData.email).toString().split('@')[0].toUpperCase();
 
                         return GestureDetector(
                           onTap: () => _showCommentDialog(context, targetPlayerId, displayName, targetEmail),
@@ -209,25 +220,23 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                     
                     setState(() => isSubmitting = true);
 
-                    await FirebaseFirestore.instance.collection('player_reviews').add({
-                      'reviewerId': currentUser.uid,
+                    await ReviewRepository.addPlayerReview({
+                      'reviewerId': _currentUser!.uid,
                       'revieweeId': targetUid,
                       'gameId': widget.gameId,
                       'rating': selectedRating, 
-                      'comment': commentController.text.trim(), 
-                      'timestamp': FieldValue.serverTimestamp(),
+                      'comment': commentController.text.trim(),
                     });
 
                     // THE TRIBUNAL TRIGGER
                     if (selectedRating <= 2) {
-                      await FirebaseFirestore.instance.collection('player_reports').add({
+                      await ReviewRepository.addPlayerReport({
                         'status': 'pending', 
                         'rating': selectedRating,
                         'reportedUserEmail': targetEmail,
                         'reportedUserId': targetUid,
                         'reason': commentController.text.trim().isEmpty ? "Poor sportsmanship rating received." : commentController.text.trim(),
                         'matchFieldName': widget.fieldName,
-                        'timestamp': FieldValue.serverTimestamp(),
                       });
                     }
 

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 // --- YOUR APP IMPORTS ---
 import '../models/user_model.dart';
+import '../services/authentication_service.dart';
 import 'login_screen.dart';
 import 'player/player_home_screen.dart'; // The Green Feed
 // import 'admin/admin_home_screen.dart'; // The Royal Blue God
@@ -30,60 +29,43 @@ class _SplashScreenState extends State<SplashScreen> {
 
   // 🔥 THE MASTER ROUTER (Symmetrical to Login Screen)
   Future<void> _routeUser() async {
-    User? currentUser = FirebaseAuth.instance.currentUser;
+    try {
+      JomBolaUser? user = await AuthService.getCurrentUser();
 
-    if (currentUser == null) {
-      if (mounted)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => LoginScreen()),
-        );
-    } else {
-      try {
-        DocumentSnapshot doc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(currentUser.uid)
-            .get();
-
-        if (doc.exists && doc.data() != null) {
-          // 🛡️ USE THE BULLETPROOF SHIELD!
-          // This ensures the role is perfectly sanitized (lowercase, no spaces)
-          JomBolaUser user = JomBolaUser.fromMap(
-            doc.data() as Map<String, dynamic>,
-            doc.id,
-          );
-
-          if (mounted) {
-            // 🚨 THE ROUTING INTERCEPTOR
-            if (user.role == 'admin') {
-              // 👑 GOD MODE
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => HQDashboardScreen(user: user),
-                ),
-              );
-            } else {
-              // ⚽ PLAYER & OWNER MODE
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: user)),
-              );
-            }
-          }
-        } else {
-          if (mounted)
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => LoginScreen()),
-            );
-        }
-      } catch (e) {
-        if (mounted)
+      if (user == null) {
+        if (mounted) {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => LoginScreen()),
           );
+        }
+        return;
+      }
+
+      if (mounted) {
+        // 🚨 THE ROUTING INTERCEPTOR
+        if (user.role == 'admin') {
+          // 👑 GOD MODE
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HQDashboardScreen(user: user),
+            ),
+          );
+        } else {
+          // ⚽ PLAYER & OWNER MODE
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: user)),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => LoginScreen()),
+        );
       }
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/field_repository.dart';
+import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
 
 import 'package:latlong2/latlong.dart';
@@ -99,7 +100,7 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
         'https://www.google.com/maps?q=$_latitude,$_longitude';
 
     try {
-      await FirebaseFirestore.instance.collection('fields').add({
+      await FieldRepository.addField({
         'ownerId': widget.user.uid,
         'ownerEmail': widget.user.email,
         'fieldName': _nameController.text.trim(),
@@ -109,7 +110,6 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
         'longitude': _longitude,
         'facilities': _selectedFacilities,
         'isApproved': false,
-        'createdAt': FieldValue.serverTimestamp(),
       });
 
       if (mounted) {
@@ -123,9 +123,11 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
         Navigator.pop(context);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("Error: $e")));
-      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
+        setState(() => _isLoading = false);
+      }
     }
   }
 

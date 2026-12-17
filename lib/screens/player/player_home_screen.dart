@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart'; 
 import 'package:latlong2/latlong.dart'; 
 
-import '../../../models/user_model.dart';
+import '../../models/user_model.dart';
+import '../../data/match_repository.dart';
+import '../../data/notification_repository.dart';
+import '../../services/authentication_service.dart';
 import '../game_details_screen.dart'; 
 import '../login_screen.dart'; 
 
@@ -180,7 +181,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
             const Divider(color: Colors.black, thickness: 4, height: 0),
             GestureDetector(
               onTap: () async {
-                await FirebaseAuth.instance.signOut(); 
+                await AuthService.signOut();
                 if (context.mounted) { Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (route) => false); }
               },
               child: Container(
@@ -332,10 +333,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
         centerTitle: false,
         iconTheme: const IconThemeData(color: Colors.black, size: 32), 
         actions: [
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('users').doc(widget.user.uid).collection('notifications').where('isRead', isEqualTo: false).snapshots(),
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: NotificationRepository.watchUnread(widget.user.uid),
             builder: (context, snapshot) {
-              int unreadCount = snapshot.hasData ? snapshot.data!.docs.length : 0;
+              int unreadCount = snapshot.hasData ? snapshot.data!.length : 0;
               return Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Stack(
@@ -461,16 +462,15 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
           Expanded(
             child: _isLoadingLocation 
               ? const Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [CircularProgressIndicator(color: Colors.black), SizedBox(height: 16), Text("CALIBRATING RADAR...", style: TextStyle(fontWeight: FontWeight.w900))]))
-              : StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance.collection('matches').orderBy('createdAt', descending: false).snapshots(),
+              : StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: MatchRepository.watchAll(newestFirst: false),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) return Center(child: Text("ERROR: ${snapshot.error}"));
                     if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-                    var allMatches = snapshot.data!.docs;
+                    var allMatches = snapshot.data ?? [];
 
-                    var filteredMatches = allMatches.where((doc) {
-                      var data = doc.data() as Map<String, dynamic>;
+                    var filteredMatches = allMatches.where((data) {
                       String matchDate = data['date'] ?? "";
                       String matchTime = data['time'] ?? "";
                       String matchFormat = data['matchFormat'] ?? "";
@@ -524,8 +524,8 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                       itemCount: filteredMatches.length,
                       itemBuilder: (context, index) {
-                        var match = filteredMatches[index].data() as Map<String, dynamic>;
-                        String matchId = filteredMatches[index].id;
+                        var match = filteredMatches[index];
+                        String matchId = match['id'].toString();
 
                         String distanceText = "";
                         if (_searchCenter != null && match['latitude'] != null && match['longitude'] != null) {

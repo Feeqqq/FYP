@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/user_model.dart';
 import '../login_screen.dart';
 import 'package:url_launcher/url_launcher.dart'; 
+import '../../data/field_repository.dart';
+import '../../data/profile_repository.dart';
+import '../../data/notification_repository.dart';
+import '../../services/authentication_service.dart';
 import '../../utils/notification_service.dart';
 
 class HQDashboardScreen extends StatefulWidget {
@@ -41,16 +43,16 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
     try {
       if (isApproved) {
-        await FirebaseFirestore.instance.collection('fields').doc(fieldDocId).update({
+        await FieldRepository.updateField(fieldDocId, {
           'isApproved': true,
-          'approvedAt': FieldValue.serverTimestamp(),
+          'approvedAt': DateTime.now().toUtc().toIso8601String(),
           'approvedBy': widget.user.email,
         });
 
-        QuerySnapshot userQuery = await FirebaseFirestore.instance.collection('users').where('email', isEqualTo: ownerEmail).get();
-        if (userQuery.docs.isNotEmpty) {
-          String targetUserId = userQuery.docs.first.id;
-          await FirebaseFirestore.instance.collection('users').doc(targetUserId).update({'role': 'field_owner'});
+        final owner = await ProfileRepository.findByEmail(ownerEmail);
+        if (owner != null) {
+          final targetUserId = owner.uid;
+          await ProfileRepository.updateUser(targetUserId, {'role': 'field_owner'});
           
           await NotificationService.sendInAppNotification(
             targetUserId: targetUserId,
@@ -60,7 +62,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           );
         }
       } else {
-        await FirebaseFirestore.instance.collection('fields').doc(fieldDocId).delete();
+        await FieldRepository.deleteField(fieldDocId);
       }
 
       if (mounted) {
@@ -88,28 +90,26 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     setState(() => _isProcessing = true);
 
     try {
-      Query query = FirebaseFirestore.instance.collection('users');
-      if (_broadcastTarget == "PLAYERS") query = query.where('role', isEqualTo: 'player');
-      if (_broadcastTarget == "OWNERS") query = query.where('role', isEqualTo: 'field_owner');
-      
-      QuerySnapshot usersSnap = await query.get();
-      WriteBatch batch = FirebaseFirestore.instance.batch();
+      String? roleFilter;
+      if (_broadcastTarget == "PLAYERS") roleFilter = 'player';
+      if (_broadcastTarget == "OWNERS") roleFilter = 'field_owner';
+
+      final users = await ProfileRepository.getAllUsers(role: roleFilter);
+      final title = _broadcastTitleController.text.trim().toUpperCase();
+      final message = _broadcastMsgController.text.trim();
 
       int count = 0;
-      for (var doc in usersSnap.docs) {
-        DocumentReference notifRef = FirebaseFirestore.instance.collection('users').doc(doc.id).collection('notifications').doc();
-        batch.set(notifRef, {
-          'type': 'SYSTEM',
-          'title': _broadcastTitleController.text.trim().toUpperCase(),
-          'message': _broadcastMsgController.text.trim(),
-          'isRead': false,
-          'createdAt': FieldValue.serverTimestamp(),
-        });
+      for (final user in users) {
+        await NotificationRepository.sendInAppNotification(
+          targetUserId: user['id'].toString(),
+          type: 'SYSTEM',
+          title: title,
+          message: message,
+        );
         count++;
-        if (count >= 490) break; 
+        if (count >= 490) break;
       }
 
-      await batch.commit();
       _broadcastTitleController.clear();
       _broadcastMsgController.clear();
       
@@ -125,7 +125,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // ==========================================
   Future<void> _toggleUserBan(String uid, bool isCurrentlyBanned) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({'isBanned': !isCurrentlyBanned});
+      await ProfileRepository.updateUser(uid, {'isBanned': !isCurrentlyBanned});
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(!isCurrentlyBanned ? "USER SUSPENDED." : "USER REINSTATED.", style: const TextStyle(fontWeight: FontWeight.w900))));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("ERROR: $e")));
@@ -147,7 +147,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
-              await FirebaseAuth.instance.signOut();
+              await AuthService.signOut();
               if (context.mounted) Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (route) => false);
             },
           )
@@ -228,13 +228,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // TAB 1: THE ARENA QUEUE UI
   // ==========================================
   Widget _buildArenaQueue() {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('fields').where('isApproved', isEqualTo: false).snapshots(),
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: FieldRepository.watchPendingFields(),
       builder: (context, snapshot) {
         if (snapshot.hasError) return const Center(child: Text("DATABASE CONNECTION FAILED.", style: TextStyle(fontWeight: FontWeight.w900)));
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-        var requests = snapshot.data!.docs;
+        var requests = snapshot.data ?? [];
         if (requests.isEmpty) {
           return Center(
             child: Column(
@@ -253,8 +253,8 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           padding: const EdgeInsets.all(24),
           itemCount: requests.length,
           itemBuilder: (context, index) {
-            var data = requests[index].data() as Map<String, dynamic>;
-            return _buildApplicationCard(data, requests[index].id);
+            var data = requests[index];
+            return _buildApplicationCard(data, data['id'].toString());
           },
         );
       },
@@ -446,17 +446,16 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
         // 🔥 2. THE FILTERED USER LIST
         Expanded(
-          child: StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('users').snapshots(),
+          child: StreamBuilder<List<Map<String, dynamic>>>(
+            stream: ProfileRepository.watchAllUsers(),
             builder: (context, snapshot) {
               if (snapshot.hasError) return const Center(child: Text("SYSTEM OFFLINE."));
               if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-              var allUsers = snapshot.data?.docs ?? [];
+              var allUsers = snapshot.data ?? [];
               
               // Apply Local Search Filter
-              var filteredUsers = allUsers.where((doc) {
-                var data = doc.data() as Map<String, dynamic>;
+              var filteredUsers = allUsers.where((data) {
                 String email = (data['email'] ?? '').toLowerCase();
                 return email.contains(_userSearchQuery);
               }).toList();
@@ -469,7 +468,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                 padding: const EdgeInsets.all(24),
                 itemCount: filteredUsers.length,
                 itemBuilder: (context, index) {
-                  var data = filteredUsers[index].data() as Map<String, dynamic>;
+                  var data = filteredUsers[index];
                   bool isBanned = data['isBanned'] ?? false;
                   String rawRole = (data['role'] ?? 'player').toString().toUpperCase();
                   
@@ -513,7 +512,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                           activeColor: Colors.redAccent,
                           inactiveThumbColor: Colors.black,
                           inactiveTrackColor: Colors.black12,
-                          onChanged: (val) => _toggleUserBan(filteredUsers[index].id, !val),
+                          onChanged: (val) => _toggleUserBan(filteredUsers[index]['id'].toString(), !val),
                         )
                       ],
                     ),

@@ -31,23 +31,25 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+
+  # Backend (replaces firebase_core / firebase_auth / cloud_firestore)
+  supabase_flutter: ^2.8.0
+
+  # Match tickets / scanning
   qr_flutter: ^4.1.0      # The Generator Engine
   mobile_scanner: ^7.2.0  # The Camera Scanner Engine
-  cupertino_icons: ^1.0.8
-  firebase_core: ^4.4.0
-  firebase_auth: ^6.1.4
-  cloud_firestore: ^6.1.2
-  provider: ^6.1.5+1
-  google_maps_flutter: ^2.14.0
-  geolocator: ^14.0.2
-  url_launcher: ^6.3.2
-  http: ^1.6.0
+
+  # Payments (ToyyibPay bill creation happens in the create-bill Edge Function)
   webview_flutter: ^4.13.1
+  http: ^1.6.0
   flutter_dotenv: ^6.0.0
+
+  # Maps (OpenStreetMap — no Google API key needed)
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
+  geolocator: ^14.0.2
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

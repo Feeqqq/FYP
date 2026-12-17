@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
+import '../../data/match_repository.dart';
 import 'post_match_rating_screen.dart';
 import '../boarding_pass_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -203,10 +203,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
           // Match List
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('matches')
-                  .snapshots(),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: MatchRepository.watchAll(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(child: Text("COMMUNICATION ERROR."));
@@ -217,10 +215,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   );
                 }
 
-                var allMatches = snapshot.data?.docs ?? [];
+                var allMatches = snapshot.data ?? [];
 
-                List<DocumentSnapshot> myMatches = allMatches.where((doc) {
-                  var data = doc.data() as Map<String, dynamic>;
+                List<Map<String, dynamic>> myMatches = allMatches.where((data) {
                   List joined = data['joinedPlayers'] ?? [];
                   return joined.any((p) =>
                       p is Map
@@ -231,8 +228,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
 
 // 🔥 THE NEW UPGRADED FILTER LOGIC
-                List<DocumentSnapshot> upcoming = myMatches.where((m) {
-                  var data = m.data() as Map<String, dynamic>;
+                List<Map<String, dynamic>> upcoming = myMatches.where((data) {
                   bool isEnded = data['isEnded'] ?? false;
                   bool isPastTime = _isPastMatch(data['date'] ?? '', data['time'] ?? '');
                   
@@ -240,8 +236,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   return !isEnded && !isPastTime; 
                 }).toList();
 
-                List<DocumentSnapshot> past = myMatches.where((m) {
-                  var data = m.data() as Map<String, dynamic>;
+                List<Map<String, dynamic>> past = myMatches.where((data) {
                   bool isEnded = data['isEnded'] ?? false;
                   bool isPastTime = _isPastMatch(data['date'] ?? '', data['time'] ?? '');
                   
@@ -249,7 +244,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   return isEnded || isPastTime; 
                 }).toList();
 
-                List<DocumentSnapshot> displayList = _activeTab == "UPCOMING" ? upcoming : past;
+                List<Map<String, dynamic>> displayList = _activeTab == "UPCOMING" ? upcoming : past;
 
                 if (displayList.isEmpty) return _buildEmptyState(_activeTab);
 
@@ -258,9 +253,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                       const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   itemCount: displayList.length,
                   itemBuilder: (context, index) {
-                    var matchData =
-                        displayList[index].data() as Map<String, dynamic>;
-                    String matchId = displayList[index].id;
+                    var matchData = displayList[index];
+                    String matchId = matchData['id'].toString();
                     return _buildBookingCard(
                         matchData, matchId, _activeTab == "PAST");
                   },

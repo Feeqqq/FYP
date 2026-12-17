@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/match_repository.dart';
+import '../../data/payment_repository.dart';
 import '../../models/user_model.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'payment_webview_screen.dart'; 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../utils/notification_service.dart'; 
 
 class PaymentCheckoutScreen extends StatefulWidget {
@@ -30,89 +28,54 @@ class PaymentCheckoutScreen extends StatefulWidget {
 class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   bool _isProcessing = false;
 
-  Future<void> _processPaymentAndJoin(double totalAmount) async {
+  Future<void> _processPaymentAndJoin() async {
     setState(() => _isProcessing = true);
 
     try {
-      // ToyyibPay expects the amount in cents (e.g., RM 17.50 = 1750)
-      int amountInCents = (totalAmount * 100).toInt();
+      final playerName =
+          widget.user.displayName ?? widget.user.email.split('@')[0];
 
-      var response = await http.post(
-        Uri.parse('https://dev.toyyibpay.com/index.php/api/createBill'),
-        body: {
-          'userSecretKey': dotenv.env['TOYYIBPAY_SECRET_KEY'] ?? '', 
-          'categoryCode': dotenv.env['TOYYIBPAY_CATEGORY_CODE'] ?? '', 
-          'billName': 'JomBola Match Ticket',
-          'billDescription': 'Payment for ${widget.selectedTeam} - ${widget.selectedPosition}',
-          'billPriceSetting': '1', 
-          'billPayorInfo': '1', 
-          'billAmount': amountInCents.toString(),
-          'billReturnUrl': 'https://jombola.com/success', 
-          'billCallbackUrl': 'https://jombola.com/callback', 
-          'billExternalReferenceNo': widget.matchId,
-          'billTo': widget.user.displayName ?? 'JomBola Player',
-          'billEmail': widget.user.email,
-          'billPhone': '0123456789', 
-        },
+      final billCode = await PaymentRepository.createBill(
+        matchId: widget.matchId,
+        team: widget.selectedTeam,
+        position: widget.selectedPosition,
+        price: widget.price,
+        playerName: playerName,
+        playerEmail: widget.user.email,
       );
 
-      var responseData = jsonDecode(response.body);
+      // Launch the Webview to collect payment
+      final paymentSuccess = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => PaymentWebviewScreen(billCode: billCode)),
+      );
 
-      if (response.statusCode == 200 && responseData is List && responseData.isNotEmpty) {
-        String billCode = responseData[0]['BillCode'];
-        
-        // Launch the Webview to collect payment
-        final paymentSuccess = await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => PaymentWebviewScreen(billCode: billCode)),
+      if (paymentSuccess == true) {
+        await MatchRepository.joinMatch(
+          matchId: widget.matchId,
+          email: widget.user.email,
+          name: playerName,
+          position: widget.selectedPosition,
+          team: widget.selectedTeam,
+          price: widget.price,
         );
 
-        if (paymentSuccess == true) {
-          // 🔥 1. THE MATHEMATICS ENGINE 
-          double ownerPlatformFee = 1.50; // The fee deducted from the owner's cut
-          double netPerPlayer = widget.price - ownerPlatformFee; // What the owner actually takes home
-          double jombolaTotalProfit = 3.00; // (RM 1.50 from player + RM 1.50 from owner)
+        // FIRE THE NOTIFICATION!
+        await NotificationService.sendInAppNotification(
+          targetUserId: widget.user.uid,
+          type: 'PAYMENT',
+          title: 'TICKET SECURED',
+          message: 'You have officially been drafted into ${widget.selectedTeam} as ${widget.selectedPosition}. See you on the pitch.',
+        );
 
-          // 🔥 2. WRITE TO FIRESTORE (ROSTER + FINANCIAL LEDGER)
-          await FirebaseFirestore.instance.collection('matches').doc(widget.matchId).update({
-            // A. Update the Squad Roster
-            'joinedPlayers': FieldValue.arrayUnion([{
-              'email': widget.user.email,
-              'name': widget.user.displayName ?? widget.user.email.split('@')[0], 
-              'position': widget.selectedPosition,
-              'team': widget.selectedTeam 
-            }]), 
-            
-            // B. Update the Financial Ledger (Using FieldValue.increment to prevent race conditions)
-            'financials.total_players_joined': FieldValue.increment(1),
-            'financials.total_payable_to_owner': FieldValue.increment(netPerPlayer),
-            'financials.total_jombola_profit': FieldValue.increment(jombolaTotalProfit),
-            
-            // C. Store the base rates for record keeping (will just overwrite with same static numbers)
-            'financials.price_per_player': widget.price,
-            'financials.owner_platform_fee': ownerPlatformFee,
-            'payout_status': 'unpaid', // Defaults to unpaid so admin knows to pay them later
-          });
-
-          // 3. FIRE THE NOTIFICATION! 
-          await NotificationService.sendInAppNotification(
-            targetUserId: widget.user.uid,
-            type: 'PAYMENT',
-            title: 'TICKET SECURED',
-            message: 'You have officially been drafted into ${widget.selectedTeam} as ${widget.selectedPosition}. See you on the pitch.',
-          );
-
-          if (mounted) {
-            Navigator.pop(context, true); 
-          }
-        } else {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PAYMENT CANCELLED OR FAILED.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
-            setState(() => _isProcessing = false);
-          }
+        if (mounted) {
+          Navigator.pop(context, true); 
         }
       } else {
-        throw Exception("Failed to generate payment link.");
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PAYMENT CANCELLED OR FAILED.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+          setState(() => _isProcessing = false);
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -212,7 +175,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
 
                 // --- THE FINAL TRIGGER ---
                 GestureDetector(
-                  onTap: _isProcessing ? null : () => _processPaymentAndJoin(totalAmount),
+                  onTap: _isProcessing ? null : () => _processPaymentAndJoin(),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 20),

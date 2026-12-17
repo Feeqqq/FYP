@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../data/field_repository.dart';
+import '../../services/authentication_service.dart';
 import '../../models/user_model.dart';
 import 'add_field_screen.dart';
 import 'manage_games_screen.dart'; 
@@ -84,7 +84,7 @@ class OwnerDashboard extends StatelessWidget {
 
             GestureDetector(
               onTap: () async {
-                await FirebaseAuth.instance.signOut();
+                await AuthService.signOut();
                 if (context.mounted) {
                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (route) => false);
                 }
@@ -161,13 +161,13 @@ class OwnerDashboard extends StatelessWidget {
           ),
           
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance.collection('fields').where('ownerId', isEqualTo: user.uid).snapshots(),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: FieldRepository.watchFieldsByOwner(user.uid),
               builder: (context, snapshot) {
                 if (snapshot.hasError) return Center(child: Text("ERROR:\n${snapshot.error}", style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)));
                 if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Color(0xFFFF6B00), strokeWidth: 5));
                 
-                var docs = snapshot.data!.docs;
+                var docs = snapshot.data ?? [];
                 if (docs.isEmpty) {
                   return const Center(child: Text("NO ARENAS YET.", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.black45)));
                 }
@@ -176,9 +176,9 @@ class OwnerDashboard extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
-                    var data = docs[index].data() as Map<String, dynamic>;
+                    var data = docs[index];
                     bool isApproved = data['isApproved'] ?? false;
-                    String docId = docs[index].id;
+                    String docId = data['id'].toString();
                     
                     // 🚨 THE BULLETPROOF LOCATION GRABBER
                     String displayLocation = data['location'] ?? data['city'] ?? data['address'] ?? data['area'] ?? "LOCATION TBA";

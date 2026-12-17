@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
 import 'hq_dashboard_screen.dart'; 
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/authentication_service.dart';
 import '../login_screen.dart';
 import 'admin_payout_screen.dart'; 
-import 'package:cloud_firestore/cloud_firestore.dart'; // 🔥 IMPORT ADDED FOR BROADCASTS
+import '../../data/broadcast_repository.dart';
 import 'admin_player_review_screen.dart'; // 🔥 Add this near your other imports
 
 class AdminWebDashboard extends StatefulWidget {
@@ -83,13 +83,12 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                     setDialogState(() => isSending = true);
 
                     try {
-                      // 🔥 THIS TRIGGERS YOUR BACKEND CLOUD FUNCTION
-                      await FirebaseFirestore.instance.collection('broadcasts').add({
-                        'title': _titleController.text,
-                        'message': _messageController.text,
-                        'timestamp': FieldValue.serverTimestamp(),
-                        'sentBy': widget.user.email,
-                      });
+                      // 🔥 Records the broadcast for the backend notification fan-out
+                      await BroadcastRepository.sendBroadcast(
+                        title: _titleController.text,
+                        message: _messageController.text,
+                        sentBy: widget.user.email,
+                      );
 
                       if (context.mounted) {
                         Navigator.pop(context);
@@ -191,7 +190,7 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                   leading: const Icon(Icons.logout, color: Colors.redAccent),
                   title: const Text("System Logout", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                   onTap: () async {
-                    await FirebaseAuth.instance.signOut();
+                    await AuthService.signOut();
                     if (context.mounted) Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (r) => false);
                   },
                 ),

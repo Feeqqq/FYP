@@ -1,112 +1,101 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../data/profile_repository.dart';
+import '../data/supabase_client.dart';
 import '../models/user_model.dart';
 
+/// Supabase-backed replacement for the old Firebase AuthService.
+/// Same public API (registerPlayer / registerFieldOwner / login /
+/// getCurrentUser / signOut) plus updateProfile for what used to be
+/// FirebaseFirestore `users/{uid}.update(...)` calls.
+///
+/// NOTE: the profile row itself is created by the `on_auth_user_created`
+/// trigger in supabase/schema.sql, so sign-up works even before the client
+/// reads anything back.
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
-  // 1. REGISTER PLAYER
-  Future<JomBolaUser?> registerPlayer({
+  static Future<JomBolaUser?> registerPlayer({
     required String email,
     required String password,
-  }) async {
+  }) {
     return _register(email, password, 'player', true);
   }
 
-  // 2. APPLY AS FIELD OWNER
-  Future<JomBolaUser?> registerFieldOwner({
+  static Future<JomBolaUser?> registerFieldOwner({
     required String email,
     required String password,
-  }) async {
+  }) {
     return _register(email, password, 'field_owner', false);
   }
 
-  // Internal Helper
-  Future<JomBolaUser?> _register(
+  static Future<JomBolaUser?> _register(
     String email,
     String password,
     String role,
     bool isApproved,
   ) async {
-    try {
-      UserCredential result = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      if (result.user != null) {
-        JomBolaUser newUser = JomBolaUser(
-          uid: result.user!.uid,
-          email: email,
-          role: role,
-          isApproved: isApproved,
-        );
-        await _firestore
-            .collection('users')
-            .doc(result.user!.uid)
-            .set(newUser.toMap());
-        return newUser;
-      }
-    } catch (e) {
-      // ✅ IMPROVEMENT 1: Rethrow so the UI can show specific error messages
-      // e.g. "email-already-in-use", "weak-password"
-      rethrow;
+    final res = await supabase.auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'role': role, 'is_approved': isApproved},
+    );
+    if (res.user == null) {
+      throw Exception('REGISTRATION FAILED — please try again.');
     }
-    return null;
-  }
-
-  // 3. LOGIN
-  Future<JomBolaUser?> login(String email, String password) async {
-    try {
-      UserCredential result = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      if (result.user != null) {
-        DocumentSnapshot doc = await _firestore
-            .collection('users')
-            .doc(result.user!.uid)
-            .get();
-
-        if (doc.exists) {
-          // ✅ THE FIX — actually return the user
-          return JomBolaUser.fromMap(
-            doc.data() as Map<String, dynamic>,
-            doc.id,
-          );
-        }
-      }
-    } catch (e) {
-      // ✅ IMPROVEMENT 1: Rethrow so login_screen.dart can catch and display
-      // "wrong-password", "user-not-found", etc.
-      rethrow;
-    }
-    return null;
-  }
-
-  // ✅ IMPROVEMENT 2: Session restore on app relaunch
-  // Call this from splash_screen.dart instead of always going to login
-  Future<JomBolaUser?> getCurrentUser() async {
-    final firebaseUser = _auth.currentUser;
-    if (firebaseUser == null) return null;
-
-    final doc = await _firestore
-        .collection('users')
-        .doc(firebaseUser.uid)
-        .get();
-
-    if (doc.exists) {
-      return JomBolaUser.fromMap(
-        doc.data() as Map<String, dynamic>,
-        doc.id,
+    if (res.session == null) {
+      throw Exception(
+        'Email confirmation is enabled in Supabase. Confirm your email or disable '
+        'Auth > Providers > Email > Confirm email for the demo.',
       );
     }
-    return null;
+    return _profileFor(
+      res.user!.id,
+      fallbackEmail: email.trim(),
+      fallbackRole: role,
+      fallbackApproved: isApproved,
+    );
   }
 
-  Future<void> signOut() async {
-    await _auth.signOut();
+  /// Signs in and returns the user's profile (role included for routing).
+  static Future<JomBolaUser?> login(String email, String password) async {
+    final res = await supabase.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+    if (res.user == null) return null;
+    return _profileFor(res.user!.id, fallbackEmail: res.user!.email ?? email.trim());
+  }
+
+  /// Session restore on app relaunch (used by the splash screen).
+  static Future<JomBolaUser?> getCurrentUser() async {
+    final user = supabase.auth.currentUser;
+    if (user == null) return null;
+    return _profileFor(user.id, fallbackEmail: user.email ?? '');
+  }
+
+  static Future<void> signOut() async {
+    await supabase.auth.signOut();
+  }
+
+  /// Replaces `FirebaseFirestore.instance.collection('users').doc(uid).update(...)`.
+  static Future<void> updateProfile(String uid, Map<String, dynamic> data) {
+    return ProfileRepository.updateUser(uid, data);
+  }
+
+  static Future<JomBolaUser?> _profileFor(
+    String uid, {
+    required String fallbackEmail,
+    String fallbackRole = 'player',
+    bool fallbackApproved = true,
+  }) async {
+    var profile = await ProfileRepository.getUser(uid);
+    if (profile == null) {
+      // Trigger-missing safety net (e.g. a user created before the schema).
+      await supabase.from('profiles').upsert({
+        'id': uid,
+        'email': fallbackEmail,
+        'role': fallbackRole,
+        'is_approved': fallbackApproved,
+      });
+      profile = await ProfileRepository.getUser(uid);
+    }
+    return profile;
   }
 }

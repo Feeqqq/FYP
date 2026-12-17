@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../data/profile_repository.dart';
+import '../data/supabase_client.dart';
 import '../models/user_model.dart'; 
 
 class ProfileScreen extends StatefulWidget {
@@ -39,8 +40,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 🔥 PUSH TO FIREBASE
-      await FirebaseFirestore.instance.collection('users').doc(widget.user.uid).update({
+      // 🔥 PUSH TO PROFILE REPOSITORY
+      await ProfileRepository.updateUser(widget.user.uid, {
         'displayName': _nameController.text.trim().toUpperCase(), // Force uppercase
         'preferredPosition': _selectedPosition,
       });
@@ -52,8 +53,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Navigator.pop(context); // Send them back
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
-      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
+        setState(() => _isLoading = false);
+      }
     }
   }
 

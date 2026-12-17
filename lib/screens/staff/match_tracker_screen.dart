@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'dart:convert';
+import '../../data/match_repository.dart';
 
 class MatchTrackerScreen extends StatefulWidget {
   final String matchId;
@@ -22,15 +22,11 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
 
   Future<void> _toggleCheckIn(String email, bool isCurrentlyCheckedIn) async {
     try {
-      if (isCurrentlyCheckedIn) {
-        await FirebaseFirestore.instance.collection('matches').doc(widget.matchId).update({
-          'checkedInEmails': FieldValue.arrayRemove([email])
-        });
-      } else {
-        await FirebaseFirestore.instance.collection('matches').doc(widget.matchId).update({
-          'checkedInEmails': FieldValue.arrayUnion([email])
-        });
-      }
+      await MatchRepository.setCheckIn(
+        matchId: widget.matchId,
+        email: email,
+        checkedIn: !isCurrentlyCheckedIn,
+      );
     } catch (e) {
       debugPrint("Check-in Error: $e");
     }
@@ -57,13 +53,13 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       if (finalBlueScore > finalOrangeScore) winner = "SQUAD BLUE";
       if (finalOrangeScore > finalBlueScore) winner = "SQUAD ORANGE";
 
-      await FirebaseFirestore.instance.collection('matches').doc(widget.matchId).set({
-        'matchStats': _liveStats,
-        'blueScore': finalBlueScore,     // Locks in the automated math
-        'orangeScore': finalOrangeScore, // Locks in the automated math
-        'winner': winner,
-        'isEnded': true, // Locks the match globally
-      }, SetOptions(merge: true));
+      await MatchRepository.finalizeMatch(
+        matchId: widget.matchId,
+        matchStats: _liveStats,
+        blueScore: finalBlueScore,
+        orangeScore: finalOrangeScore,
+        winner: winner,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -88,12 +84,12 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
         bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFFFF6B00), height: 4.0)),
       ),
-      body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('matches').doc(widget.matchId).snapshots(),
+      body: StreamBuilder<Map<String, dynamic>?>(
+        stream: MatchRepository.watchMatch(widget.matchId),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-          var match = snapshot.data!.data() as Map<String, dynamic>;
+          var match = snapshot.data!;
           List joined = match['joinedPlayers'] ?? [];
           List checkedIn = match['checkedInEmails'] ?? []; 
           bool isEnded = match['isEnded'] ?? false;
@@ -496,7 +492,7 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
   bool _isProcessing = false; MobileScannerController cameraController = MobileScannerController();
   Future<void> _processScan(String? rawData) async {
     if (rawData == null || _isProcessing) return; setState(() => _isProcessing = true);
-    try { Map<String, dynamic> payload = jsonDecode(rawData); String scannedMatchId = payload['matchId']; String playerEmail = payload['email']; if (scannedMatchId != widget.matchId) { _showResult(false, "INVALID TICKET."); return; } await FirebaseFirestore.instance.collection('matches').doc(widget.matchId).update({'checkedInEmails': FieldValue.arrayUnion([playerEmail])}); _showResult(true, "${playerEmail.split('@')[0].toUpperCase()} SECURED."); } catch (e) { _showResult(false, "UNRECOGNIZED FORMAT."); }
+    try { Map<String, dynamic> payload = jsonDecode(rawData); String scannedMatchId = payload['matchId']; String playerEmail = payload['email']; if (scannedMatchId != widget.matchId) { _showResult(false, "INVALID TICKET."); return; } await MatchRepository.setCheckIn(matchId: widget.matchId, email: playerEmail, checkedIn: true); _showResult(true, "${playerEmail.split('@')[0].toUpperCase()} SECURED."); } catch (e) { _showResult(false, "UNRECOGNIZED FORMAT."); }
   }
   void _showResult(bool success, String message) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message, style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), backgroundColor: success ? const Color(0xFF39B54A) : Colors.redAccent, duration: const Duration(seconds: 2))); Future.delayed(const Duration(seconds: 2), () { if (mounted) setState(() => _isProcessing = false); }); }
   @override Widget build(BuildContext context) { return Scaffold(backgroundColor: Colors.black, appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, iconTheme: const IconThemeData(color: Colors.white), title: const Text("SCANNER ACTIVE", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), actions: [IconButton(icon: const Icon(Icons.flashlight_on), onPressed: () => cameraController.toggleTorch())]), body: Stack(children: [MobileScanner(controller: cameraController, onDetect: (capture) { for (final barcode in capture.barcodes) { _processScan(barcode.rawValue); } }), Center(child: Container(width: 250, height: 250, decoration: BoxDecoration(border: Border.all(color: _isProcessing ? Colors.grey : const Color(0xFF39B54A), width: 4), borderRadius: BorderRadius.circular(24)))), Positioned(bottom: 40, left: 24, right: 24, child: Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Column(children: [Text(widget.matchTitle.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.black)), const SizedBox(height: 8), Text(_isProcessing ? "PROCESSING TICKET..." : "ALIGN TICKET IN SIGHTS", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: _isProcessing ? const Color(0xFFFF6B00) : Colors.black54))])))])); }

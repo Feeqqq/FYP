@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
+import '../../data/match_repository.dart';
+import '../../data/review_repository.dart';
 
 class StatsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -33,10 +34,9 @@ class _StatsScreenState extends State<StatsScreen> {
     };
 
     // 1. SWEEP THE MATCHES
-    QuerySnapshot matchSnap = await FirebaseFirestore.instance.collection('matches').where('isEnded', isEqualTo: true).get();
-    
-    for (var doc in matchSnap.docs) {
-      var data = doc.data() as Map<String, dynamic>;
+    List<Map<String, dynamic>> endedMatches = await MatchRepository.getEndedMatches();
+
+    for (var data in endedMatches) {
       List joined = data['joinedPlayers'] ?? [];
       
       var myRecord = joined.firstWhere((p) => p is Map && p['email'] == widget.user.email, orElse: () => null);
@@ -82,13 +82,12 @@ class _StatsScreenState extends State<StatsScreen> {
     double winRate = gamesPlayed == 0 ? 0.0 : (wins / gamesPlayed) * 100;
 
     // 2. SWEEP THE REVIEWS
-    QuerySnapshot reviewSnap = await FirebaseFirestore.instance.collection('reviews').where('targetEmail', isEqualTo: widget.user.email).get();
+    List<Map<String, dynamic>> memberReviews = await ReviewRepository.getMemberReviews(widget.user.email);
 
     double totalStars = 0;
-    int reviewCount = reviewSnap.docs.length;
+    int reviewCount = memberReviews.length;
 
-    for (var doc in reviewSnap.docs) {
-      var data = doc.data() as Map<String, dynamic>;
+    for (var data in memberReviews) {
       totalStars += (data['stars'] ?? 0) as int;
     }
 

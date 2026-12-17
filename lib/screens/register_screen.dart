@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../models/user_model.dart';
+import '../data/supabase_client.dart';
+import '../services/authentication_service.dart';
 import 'player/player_home_screen.dart'; // The Green Feed
 
 class RegisterScreen extends StatefulWidget {
@@ -23,27 +22,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Create the account in Firebase Auth
-      UserCredential userCred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      // 1. Create the account (AuthService creates the default Player profile)
+      final newUser = await AuthService.registerPlayer(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
 
-      // 2. Set up their default Player Profile in Firestore
-      await FirebaseFirestore.instance.collection('users').doc(userCred.user!.uid).set({
-        'email': _emailController.text.trim(),
-        'role': 'player',      // Default role
-        'isApproved': true,    // Players are always approved instantly
-        'createdAt': Timestamp.now(),
-      });
-
-      // 3. Create the Local JomBolaUser Object
-      JomBolaUser newUser = JomBolaUser(
-        uid: userCred.user!.uid,
-        email: _emailController.text.trim(),
-        role: 'player',
-        isApproved: true,
-      );
+      if (newUser == null) {
+        throw Exception("REGISTRATION FAILED.");
+      }
 
       if (mounted) {
         // Drop them straight into the Battle Feed!
@@ -53,8 +40,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           (route) => false
         );
       }
-    } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? "REGISTRATION FAILED."), backgroundColor: Colors.redAccent));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e)), backgroundColor: Colors.redAccent));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

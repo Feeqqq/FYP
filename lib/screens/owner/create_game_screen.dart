@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/field_repository.dart';
+import '../../data/match_repository.dart';
+import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
 
 class CreateGameScreen extends StatefulWidget {
@@ -139,7 +141,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
       double price = double.parse(_priceController.text.trim());
 
       // 1. FETCH THE ARENA BLUEPRINT
-      DocumentSnapshot fieldDoc = await FirebaseFirestore.instance.collection('fields').doc(widget.fieldId).get();
+      Map<String, dynamic>? fData = await FieldRepository.getField(widget.fieldId);
       
       String fieldLocation = "LOCATION TBA";
       String mapLink = ""; 
@@ -147,8 +149,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
       double latitude = 0.0;  
       double longitude = 0.0; 
 
-      if (fieldDoc.exists) {
-        var fData = fieldDoc.data() as Map<String, dynamic>;
+      if (fData != null) {
         fieldLocation = fData['location'] ?? fData['city'] ?? fData['address'] ?? fData['area'] ?? "LOCATION TBA";
         mapLink = fData['mapLink'] ?? ""; 
         fieldFacilities = fData['facilities'] ?? [];
@@ -169,7 +170,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
       }
 
       // 2. STAMP EVERYTHING ON THE MATCH DOCUMENT
-      await FirebaseFirestore.instance.collection('matches').add({
+      await MatchRepository.createMatch({
         'fieldId': widget.fieldId,
         'fieldName': widget.fieldName,
         'ownerId': widget.user.uid,
@@ -192,7 +193,6 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         'positionCaps': positionCaps, 
         'joinedPlayers': [],
         'checkedInEmails': [],
-        'createdAt': FieldValue.serverTimestamp(),
       });
 
       if (mounted) {
@@ -200,8 +200,10 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         Navigator.pop(context);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
-      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
+        setState(() => _isLoading = false);
+      }
     }
   }
 

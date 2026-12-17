@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../data/profile_repository.dart';
+import '../data/supabase_client.dart';
+import '../services/authentication_service.dart';
 
 class OwnerApplyScreen extends StatefulWidget {
   @override
@@ -17,14 +18,14 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
       return;
     }
 
-    User? user = FirebaseAuth.instance.currentUser;
+    final user = await AuthService.getCurrentUser();
     if (user == null) return;
 
     setState(() => _isSubmitting = true);
 
     try {
-      // 🔥 Upgrade their account in Firestore!
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+      // 🔥 Upgrade their account!
+      await ProfileRepository.updateUser(user.uid, {
         'role': 'field_owner',
         'businessName': _businessNameController.text.trim().toUpperCase(),
         'isApproved': false, // 🔒 LOCK IT DOWN: Admin must approve them!
@@ -38,8 +39,10 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e"), backgroundColor: Colors.redAccent));
-      setState(() => _isSubmitting = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}"), backgroundColor: Colors.redAccent));
+        setState(() => _isSubmitting = false);
+      }
     }
   }
 

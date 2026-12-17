@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
+import '../../data/supabase_client.dart';
+import '../../services/authentication_service.dart';
 import '../owner/owner_dashboard.dart';
 
 class UpgradeToOwnerScreen extends StatefulWidget {
@@ -26,8 +27,8 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 🔥 1. UPDATE FIREBASE: Flip their role from 'player' to 'field_owner'
-      await FirebaseFirestore.instance.collection('users').doc(widget.user.uid).update({
+      // 🔥 1. UPDATE PROFILE: Flip their role from 'player' to 'field_owner'
+      await AuthService.updateProfile(widget.user.uid, {
         'role': 'field_owner',
         'businessName': _businessNameController.text.trim(),
         'contactNumber': _phoneController.text.trim(),
@@ -53,7 +54,7 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
       setState(() => _isLoading = false);
     }
   }

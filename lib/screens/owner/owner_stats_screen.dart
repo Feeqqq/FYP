@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
 
 class OwnerStatsScreen extends StatelessWidget {
@@ -18,14 +18,14 @@ class OwnerStatsScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFF39B54A), height: 4.0)),
       ),
-      body: StreamBuilder<QuerySnapshot>(
+      body: StreamBuilder<List<Map<String, dynamic>>>(
         // 🔥 THE DATA ENGINE: Fetch only matches owned by this specific user
-        stream: FirebaseFirestore.instance.collection('matches').where('ownerId', isEqualTo: user.uid).snapshots(),
+        stream: MatchRepository.watchByOwner(user.uid),
         builder: (context, snapshot) {
           if (snapshot.hasError) return const Center(child: Text("RADAR INTERFERENCE.", style: TextStyle(fontWeight: FontWeight.w900)));
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-          var matches = snapshot.data?.docs ?? [];
+          var matches = snapshot.data ?? [];
 
           // --- THE MATHEMATICS ENGINE ---
           double totalRevenue = 0.0;
@@ -33,9 +33,7 @@ class OwnerStatsScreen extends StatelessWidget {
           int totalCapacityOffered = 0;
           int matchesHosted = matches.length;
 
-          for (var doc in matches) {
-            var data = doc.data() as Map<String, dynamic>;
-            
+          for (var data in matches) {
             // Extract raw data safely
             double price = (data['pricePerPlayer'] ?? 0.0).toDouble();
             List joinedPlayers = data['joinedPlayers'] ?? [];

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/match_repository.dart';
 
 class AdminPayoutScreen extends StatefulWidget {
   const AdminPayoutScreen({super.key});
@@ -43,10 +43,7 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
 
     if (confirm) {
       // Update the ledger to 'paid'
-      await FirebaseFirestore.instance.collection('matches').doc(matchId).update({
-        'payout_status': 'paid',
-        'payout_date': FieldValue.serverTimestamp(), // Keep a record of WHEN you paid them
-      });
+      await MatchRepository.markPayoutPaid(matchId);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -89,18 +86,14 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
               ),
 
               Expanded(
-                child: StreamBuilder<QuerySnapshot>(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
                   // 🔥 THE QUERY: Get completed games that have NOT been paid out
-                  stream: FirebaseFirestore.instance
-                      .collection('matches')
-                      .where('isEnded', isEqualTo: true)
-                      .where('payout_status', isEqualTo: 'unpaid')
-                      .snapshots(),
+                  stream: MatchRepository.watchUnpaidEnded(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) return const Center(child: Text("DATABASE ERROR", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)));
                     if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 6));
 
-                    var pendingPayouts = snapshot.data!.docs;
+                    var pendingPayouts = snapshot.data ?? [];
 
                     if (pendingPayouts.isEmpty) {
                       return const Center(
@@ -119,8 +112,8 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                       padding: const EdgeInsets.all(24),
                       itemCount: pendingPayouts.length,
                       itemBuilder: (context, index) {
-                        var matchDoc = pendingPayouts[index];
-                        var matchData = matchDoc.data() as Map<String, dynamic>;
+                        var matchData = pendingPayouts[index];
+                        String matchId = matchData['id'].toString();
                         
                         Map<String, dynamic>? financials = matchData['financials'];
                         double totalEarned = financials != null ? (financials['total_payable_to_owner'] ?? 0.0).toDouble() : 0.0;
@@ -129,7 +122,7 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                         // Don't show matches that made RM 0.00
                         if (totalEarned <= 0) return const SizedBox.shrink();
 
-                        return _buildPayoutCard(matchDoc.id, matchData, totalEarned, fieldName);
+                        return _buildPayoutCard(matchId, matchData, totalEarned, fieldName);
                       },
                     );
                   },

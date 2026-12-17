@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/match_repository.dart';
+import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
 import 'create_game_screen.dart';
 import '../staff/match_tracker_screen.dart'; 
@@ -57,8 +58,12 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
     ) ?? false;
 
     if (confirm) {
-      await FirebaseFirestore.instance.collection('matches').doc(matchId).delete();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("MATCH PURGED."), backgroundColor: Colors.red));
+      try {
+        await MatchRepository.deleteMatch(matchId);
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("MATCH PURGED."), backgroundColor: Colors.red));
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}"), backgroundColor: Colors.red));
+      }
     }
   }
 
@@ -139,7 +144,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                     double newPrice = double.tryParse(priceController.text) ?? currentPrice;
                     
                     // Only update the price!
-                    await FirebaseFirestore.instance.collection('matches').doc(matchId).update({
+                    await MatchRepository.updateMatch(matchId, {
                       'pricePerPlayer': newPrice,
                     });
                     
@@ -226,21 +231,16 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
           // 🔥 2. THE FILTERED DATA STREAM
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('matches')
-                  .where('fieldId', isEqualTo: widget.fieldId)
-                  .orderBy('createdAt', descending: true) 
-                  .snapshots(),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: MatchRepository.watchByField(widget.fieldId),
               builder: (context, snapshot) {
                 if (snapshot.hasError) return const Center(child: Text("DATABASE ERROR", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)));
                 if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 6));
 
-                var allMatches = snapshot.data!.docs;
+                var allMatches = snapshot.data ?? [];
 
                 // SPLIT THE DATA BASED ON THE TAB
-                var displayMatches = allMatches.where((doc) {
-                  var data = doc.data() as Map<String, dynamic>;
+                var displayMatches = allMatches.where((data) {
                   bool isEnded = data['isEnded'] ?? false;
                   return _activeTab == "LIVE" ? !isEnded : isEnded;
                 }).toList();
@@ -251,9 +251,8 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                   padding: const EdgeInsets.all(24),
                   itemCount: displayMatches.length,
                   itemBuilder: (context, index) {
-                    var matchDoc = displayMatches[index];
-                    var match = matchDoc.data() as Map<String, dynamic>;
-                    return _buildOwnerMatchCard(context, match, matchDoc.id);
+                    var match = displayMatches[index];
+                    return _buildOwnerMatchCard(context, match, match['id'].toString());
                   },
                 );
               },

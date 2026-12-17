@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
+import '../../data/match_repository.dart';
 
 class PostMatchRatingScreen extends StatefulWidget {
   final String matchId;
@@ -47,40 +47,16 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
     setState(() => _isSubmitting = true);
 
     try {
-      WriteBatch batch = FirebaseFirestore.instance.batch();
-
-      _ratings.forEach((targetEmail, stars) {
-        DocumentReference reviewRef = FirebaseFirestore.instance.collection('reviews').doc();
-        batch.set(reviewRef, {
-          'matchId': widget.matchId,
-          'reviewerEmail': widget.currentUser.email,
-          'targetEmail': targetEmail,
-          'stars': stars,
-          'comment': _comments[targetEmail]?.text.trim() ?? "",
-          'timestamp': FieldValue.serverTimestamp(),
-        });
-
-        // 🔥 THE TRIBUNAL TRIGGER
-        if (stars <= 2) {
-          DocumentReference reportRef = FirebaseFirestore.instance.collection('player_reports').doc();
-          batch.set(reportRef, {
-            'status': 'pending', 
-            'rating': stars,
-            'reportedUserEmail': targetEmail,
-            'reportedUserId': targetEmail, // Note: Ideally pass the actual UID if available in joinedPlayers
-            'reason': _comments[targetEmail]?.text.trim().isEmpty ?? true ? "Poor sportsmanship rating received." : _comments[targetEmail]?.text.trim(),
-            'matchFieldName': "JomBola Arena", // Fallback if match name not passed
-            'timestamp': FieldValue.serverTimestamp(),
-          });
-        }
-      });
-
-      DocumentReference matchRef = FirebaseFirestore.instance.collection('matches').doc(widget.matchId);
-      batch.update(matchRef, {
-        'ratedByEmails': FieldValue.arrayUnion([widget.currentUser.email])
-      });
-
-      await batch.commit();
+      await MatchRepository.submitRatings(
+        matchId: widget.matchId,
+        reviewerEmail: widget.currentUser.email,
+        ratings: _ratings,
+        comments: {
+          for (final entry in _comments.entries)
+            if (entry.value.text.trim().isNotEmpty)
+              entry.key: entry.value.text.trim(),
+        },
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("REPUTATION SCORES LOCKED IN.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), backgroundColor: Color(0xFF39B54A)));
@@ -106,12 +82,12 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
         bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFFFFD700), height: 4.0)), 
       ),
       // 🔥 WE WRAP THE BODY TO FETCH THE LIVE CHECK-IN LIST
-      body: FutureBuilder<DocumentSnapshot>(
-        future: FirebaseFirestore.instance.collection('matches').doc(widget.matchId).get(),
+      body: FutureBuilder<Map<String, dynamic>?>(
+        future: MatchRepository.getMatch(widget.matchId),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Colors.black));
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-          var matchData = snapshot.data!.data() as Map<String, dynamic>? ?? {};
+          var matchData = snapshot.data ?? {};
           List checkedInEmails = matchData['checkedInEmails'] ?? [];
 
           // 🔥 THE FIX: We filter joinedPlayers down to ONLY those who actually checked in

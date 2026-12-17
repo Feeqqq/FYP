@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
+import '../../services/authentication_service.dart';
 import '../login_screen.dart';
 import 'match_tracker_screen.dart'; 
 
@@ -59,7 +59,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
-              await FirebaseAuth.instance.signOut();
+              await AuthService.signOut();
               if (context.mounted) {
                 Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (route) => false);
               }
@@ -103,19 +103,16 @@ class _StaffDashboardState extends State<StaffDashboard> {
           const SizedBox(height: 16),
 
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('matches')
-                  .orderBy('createdAt', descending: false)
-                  .snapshots(),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: MatchRepository.watchAll(newestFirst: false),
               builder: (context, snapshot) {
                 if (snapshot.hasError) return Center(child: Text("ERROR: ${snapshot.error}", style: const TextStyle(fontWeight: FontWeight.w900)));
                 if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFF8A2BE2)));
 
-                var allMatches = snapshot.data!.docs;
+                var allMatches = snapshot.data ?? [];
 
                 var filteredMatches = allMatches.where((doc) {
-                  var data = doc.data() as Map<String, dynamic>;
+                  var data = doc;
                   
                   // 🔥 THE FIX: Instantly hide the match if it has been finalized
                   bool isEnded = data['isEnded'] ?? false;
@@ -134,8 +131,8 @@ class _StaffDashboardState extends State<StaffDashboard> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   itemCount: filteredMatches.length,
                   itemBuilder: (context, index) {
-                    var match = filteredMatches[index].data() as Map<String, dynamic>;
-                    String matchId = filteredMatches[index].id;
+                    var match = filteredMatches[index];
+                    String matchId = match['id'].toString();
                     return _buildStaffMatchCard(context, match, matchId);
                   },
                 );

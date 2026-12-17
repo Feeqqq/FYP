@@ -46,3 +46,8 @@ app.*.map.json
 
 # Secret Environment Variables
 .env
+!.env.example
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/functions/.env

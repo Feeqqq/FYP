@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
 import 'player/payment_checkout_screen.dart'; // 🔥 THE BRIDGE TO TOYYIBPAY
 
@@ -213,12 +213,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
       ),
       body: Stack(
         children: [
-          StreamBuilder<DocumentSnapshot>(
-            stream: FirebaseFirestore.instance.collection('matches').doc(widget.matchId).snapshots(),
+          StreamBuilder<Map<String, dynamic>?>(
+            stream: MatchRepository.watchMatch(widget.matchId),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Colors.black));
               
-              var matchData = snapshot.data!.data() as Map<String, dynamic>; 
+              var matchData = snapshot.data!; 
               List joined = matchData['joinedPlayers'] ?? [];
               int slots = matchData['totalSlots'] ?? 10;
               int teamMax = (slots / 2).floor();

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // 👈 Needed for logout
 
-import '../../models/user_model.dart';
+import '../models/user_model.dart';
+import '../data/match_repository.dart';
+import '../services/authentication_service.dart';
 import 'game_details_screen.dart';
 import 'login_screen.dart'; // 👈 Needed to route back to login
 
@@ -101,8 +101,7 @@ class PlayerHomeScreen extends StatelessWidget {
             // 🚨 THE EJECT BUTTON TO GET BACK TO LOGIN
             GestureDetector(
               onTap: () async {
-                await FirebaseAuth.instance
-                    .signOut(); // Kills the Firebase Session
+                await AuthService.signOut(); // Kills the session
                 if (context.mounted) {
                   Navigator.pushAndRemoveUntil(
                     context,
@@ -201,11 +200,8 @@ class PlayerHomeScreen extends StatelessWidget {
           ),
 
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('matches')
-                  .orderBy('createdAt', descending: true)
-                  .snapshots(),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: MatchRepository.watchAll(),
               builder: (context, snapshot) {
                 if (snapshot.hasError)
                   return Center(child: Text("ERROR: ${snapshot.error}"));
@@ -214,7 +210,7 @@ class PlayerHomeScreen extends StatelessWidget {
                     child: CircularProgressIndicator(color: Colors.black),
                   );
 
-                var matches = snapshot.data!.docs;
+                var matches = snapshot.data ?? [];
 
                 if (matches.isEmpty) {
                   return const Center(
@@ -232,8 +228,8 @@ class PlayerHomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   itemCount: matches.length,
                   itemBuilder: (context, index) {
-                    var match = matches[index].data() as Map<String, dynamic>;
-                    String matchId = matches[index].id;
+                    var match = matches[index];
+                    String matchId = match['id'].toString();
 
                     return _buildPlayerMatchCard(context, match, matchId);
                   },

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/review_repository.dart';
 
 class AdminPlayerReviewScreen extends StatefulWidget {
   const AdminPlayerReviewScreen({super.key});
@@ -43,23 +43,12 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
 
     if (confirm) {
       try {
-        // 1. Mark the report as resolved
-        await FirebaseFirestore.instance.collection('player_reports').doc(reportId).update({
-          'status': 'resolved',
-          'resolution': actionType,
-          'resolvedAt': FieldValue.serverTimestamp(),
-        });
-
-        // 2. Apply the penalty to the user's profile
-        if (actionType == 'SUSPEND') {
-          await FirebaseFirestore.instance.collection('users').doc(targetUserId).update({
-            'accountStatus': 'suspended',
-          });
-        } else if (actionType == 'WARN') {
-          await FirebaseFirestore.instance.collection('users').doc(targetUserId).update({
-            'warningsCount': FieldValue.increment(1),
-          });
-        }
+        // Resolve the report and apply any penalty in one atomic call.
+        await ReviewRepository.resolveReport(
+          reportId: reportId,
+          action: actionType,
+          targetUserId: targetUserId.isEmpty ? null : targetUserId,
+        );
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -103,19 +92,14 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
               ),
 
               Expanded(
-                child: StreamBuilder<QuerySnapshot>(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
                   // 🔥 THE QUERY: Get all pending reports with a rating of 2 or less
-                  stream: FirebaseFirestore.instance
-                      .collection('player_reports')
-                      .where('status', isEqualTo: 'pending')
-                      .where('rating', isLessThanOrEqualTo: 2)
-                      .orderBy('rating', descending: false) // Show 1-star reviews first
-                      .snapshots(),
+                  stream: ReviewRepository.watchPendingReports(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) return const Center(child: Text("DATABASE ERROR", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)));
                     if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 6));
 
-                    var pendingReports = snapshot.data!.docs;
+                    var pendingReports = snapshot.data ?? [];
 
                     if (pendingReports.isEmpty) {
                       return const Center(
@@ -134,9 +118,8 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                       padding: const EdgeInsets.all(24),
                       itemCount: pendingReports.length,
                       itemBuilder: (context, index) {
-                        var reportDoc = pendingReports[index];
-                        var data = reportDoc.data() as Map<String, dynamic>;
-                        return _buildReportCard(reportDoc.id, data);
+                        var data = pendingReports[index];
+                        return _buildReportCard(data['id'].toString(), data);
                       },
                     );
                   },

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/user_model.dart';
+import '../../data/notification_repository.dart';
 // import 'package:timeago/timeago.dart' as timeago; // Highly recommend adding this package later!
 
 class NotificationsScreen extends StatefulWidget {
@@ -16,28 +16,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   // 🔥 ACTION: Mark a single notification as read
   Future<void> _markAsRead(String docId) async {
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(widget.user.uid) // Ensure your user model has 'uid'
-        .collection('notifications')
-        .doc(docId)
-        .update({'isRead': true});
+    await NotificationRepository.markRead(docId);
   }
 
   // 🔥 ACTION: Mark ALL as read (Great UX)
   Future<void> _markAllAsRead() async {
-    var unreadDocs = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(widget.user.uid)
-        .collection('notifications')
-        .where('isRead', isEqualTo: false)
-        .get();
-
-    WriteBatch batch = FirebaseFirestore.instance.batch();
-    for (var doc in unreadDocs.docs) {
-      batch.update(doc.reference, {'isRead': true});
-    }
-    await batch.commit();
+    await NotificationRepository.markAllRead(widget.user.uid);
   }
 
   @override
@@ -58,18 +42,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
         bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFFFF6B00), height: 4.0)),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(widget.user.uid)
-            .collection('notifications')
-            .orderBy('createdAt', descending: true)
-            .snapshots(),
+      body: StreamBuilder<List<Map<String, dynamic>>>(
+        stream: NotificationRepository.watchNotifications(widget.user.uid),
         builder: (context, snapshot) {
           if (snapshot.hasError) return const Center(child: Text("COMMUNICATION OFFLINE."));
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
-          var notifications = snapshot.data?.docs ?? [];
+          var notifications = snapshot.data ?? [];
 
           if (notifications.isEmpty) {
             return _buildEmptyState();
@@ -79,8 +58,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             padding: const EdgeInsets.all(24),
             itemCount: notifications.length,
             itemBuilder: (context, index) {
-              var data = notifications[index].data() as Map<String, dynamic>;
-              String docId = notifications[index].id;
+              var data = notifications[index];
+              String docId = data['id'].toString();
               return _buildNotificationCard(data, docId);
             },
           );

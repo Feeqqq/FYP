@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb; // 🔥 1. THE WEB DETECTOR
 
+import '../data/supabase_client.dart';
 import '../models/user_model.dart';
+import '../services/authentication_service.dart';
 import 'player/player_home_screen.dart';
-// import 'owner/owner_dashboard.dart';
+import 'owner/owner_dashboard.dart';
 import 'admin/hq_dashboard_screen.dart';
 import 'admin/admin_web_dashboard.dart'; // 🔥 2. IMPORT THE WEB DASHBOARD
 import 'staff/staff_dashboard.dart'; 
@@ -32,64 +32,53 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      UserCredential userCred;
+      JomBolaUser? currentUser;
       if (_isLogin) {
         // LOG IN
-        userCred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim(),
+        currentUser = await AuthService.login(
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
         );
       } else {
         // SIGN UP (Defaults to 'player' role)
-        userCred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        currentUser = await AuthService.registerPlayer(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
-        
-        // Create user profile in Firestore
-        await FirebaseFirestore.instance.collection('users').doc(userCred.user!.uid).set({
-          'uid': userCred.user!.uid,
-          'email': userCred.user!.email,
-          'role': 'player', // Everyone starts as a player
-          'createdAt': Timestamp.now(),
-        });
       }
 
-      // 🔥 THE SMART ROUTER: Fetch user data and send them to the right dashboard
-      DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(userCred.user!.uid).get();
-      
-      if (userDoc.exists) {
-        JomBolaUser currentUser = JomBolaUser.fromMap(userDoc.data()! as Map<String, dynamic>, userDoc.id);
-        
+      if (currentUser != null) {
         if (mounted) {
-          
           // ==========================================
           // 🔥 3. THE ADMIN CROSS-PLATFORM ROUTER
           // ==========================================
           if (currentUser.role == 'admin') {
             if (kIsWeb) {
               // THEY ARE ON A COMPUTER
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AdminWebDashboard(user: currentUser)));
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AdminWebDashboard(user: currentUser!)));
             } else {
               // THEY ARE ON A PHONE
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HQDashboardScreen(user: currentUser)));
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HQDashboardScreen(user: currentUser!)));
             }
-          } 
-
-          // else if (currentUser.role == 'field_owner') {
-          //   Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => OwnerDashboard(user: currentUser)));
-          // } 
-          
-          else if (currentUser.role == 'staff') {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => StaffDashboard(user: currentUser)));
+          } else if (currentUser.role == 'field_owner') {
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => OwnerDashboard(user: currentUser!)));
+          } else if (currentUser.role == 'staff') {
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => StaffDashboard(user: currentUser!)));
           } else {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: currentUser)));
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: currentUser!)));
           }
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("LOGIN FAILED.")));
+          setState(() => _isLoading = false);
         }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().split('] ').last)));
-      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
+        setState(() => _isLoading = false);
+      }
     }
   }
 
