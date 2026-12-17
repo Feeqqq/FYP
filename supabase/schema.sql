@@ -16,23 +16,6 @@ begin
   return new;
 end $$;
 
--- Role of the calling user (security definer so RLS policies can read profiles
--- without recursing into profiles' own RLS).
-create or replace function public.current_role()
-returns text language sql stable security definer set search_path = public as $$
-  select coalesce((select role from public.profiles where id = auth.uid()), 'player');
-$$;
-
-create or replace function public.is_admin()
-returns boolean language sql stable security definer set search_path = public as $$
-  select public.current_role() = 'admin';
-$$;
-
-create or replace function public.is_staff()
-returns boolean language sql stable security definer set search_path = public as $$
-  select public.current_role() in ('admin', 'staff');
-$$;
-
 -- ---------------------------------------------------------------------------
 -- 2. Tables
 -- ---------------------------------------------------------------------------
@@ -202,6 +185,28 @@ create trigger fields_touch before update on public.fields
 drop trigger if exists matches_touch on public.matches;
 create trigger matches_touch before update on public.matches
   for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- 2b. Role helpers (must come AFTER the tables: Postgres validates SQL
+--     function bodies at creation time, so profiles/fields must exist first)
+-- ---------------------------------------------------------------------------
+
+-- Role of the calling user (security definer so RLS policies can read profiles
+-- without recursing into profiles' own RLS).
+create or replace function public.current_role()
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select role from public.profiles where id = auth.uid()), 'player');
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.current_role() = 'admin';
+$$;
+
+create or replace function public.is_staff()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.current_role() in ('admin', 'staff');
+$$;
 
 -- ---------------------------------------------------------------------------
 -- 3. Auto-create a profile when an auth user is created
