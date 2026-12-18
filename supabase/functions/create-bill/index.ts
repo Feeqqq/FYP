@@ -51,9 +51,34 @@ Deno.serve(async (req) => {
     const totalAmount = price + toyyibPayFee + jombolaPlayerFee;
     const amountInCents = Math.round(totalAmount * 100);
 
+    // Look the secret up leniently (exact name first, then any case variation)
+    // and record what we saw so a missing secret is easy to diagnose.
+    const toyyEnv = (() => {
+      try {
+        return Object.keys(Deno.env.toObject()).filter((k) => k.toUpperCase().includes("TOYY"));
+      } catch (_) {
+        return [] as string[];
+      }
+    })();
+    const envVar = (name: string): string => {
+      const direct = Deno.env.get(name);
+      if (direct && direct.trim()) return direct.trim();
+      try {
+        for (const [k, v] of Object.entries(Deno.env.toObject())) {
+          if (k.toUpperCase() === name.toUpperCase() && v && String(v).trim()) {
+            return String(v).trim();
+          }
+        }
+      } catch (_) { /* ignore */ }
+      return "";
+    };
+
+    const secretKey = envVar("TOYYIBPAY_SECRET_KEY");
+    const categoryCode = envVar("TOYYIBPAY_CATEGORY_CODE");
+
     const form = new URLSearchParams({
-      userSecretKey: Deno.env.get("TOYYIBPAY_SECRET_KEY") ?? "",
-      categoryCode: Deno.env.get("TOYYIBPAY_CATEGORY_CODE") ?? "",
+      userSecretKey: secretKey,
+      categoryCode: categoryCode,
       billName: "JomBola Match Ticket",
       billDescription: `Payment for ${team} - ${position}`,
       billPriceSetting: "1",
@@ -78,7 +103,15 @@ Deno.serve(async (req) => {
     // ToyyibPay returns [{ BillCode: "..." }] on success, { msg: "..." } on error
     const billCode = Array.isArray(data) ? data[0]?.BillCode : undefined;
     if (!billCode) {
-      return json({ error: "ToyyibPay refused to create the bill", detail: data }, 502);
+      return json({
+        error: "ToyyibPay refused to create the bill",
+        detail: data,
+        diag: {
+          secretKeyPresent: secretKey.length > 0,
+          categoryCodePresent: categoryCode.length > 0,
+          toyyibpayEnvNamesFound: toyyEnv,
+        },
+      }, 502);
     }
 
     await supabase.from("payments").insert({
