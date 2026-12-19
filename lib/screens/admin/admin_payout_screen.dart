@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/match_repository.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class AdminPayoutScreen extends StatefulWidget {
   const AdminPayoutScreen({super.key});
@@ -30,26 +30,26 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              backgroundColor: Volt.surface,
+              backgroundColor: Ui.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Volt.rCard),
-                side: const BorderSide(color: Volt.hairlineStrong),
+                borderRadius: BorderRadius.circular(Ui.rCard),
+                side: const BorderSide(color: Ui.hairlineStrong),
               ),
-              title: const VoltTitle("CONFIRM BANK TRANSFER?", size: 24),
+              title: const UiTitle("CONFIRM BANK TRANSFER?", size: 24),
               content: Text(
                 "Have you successfully transferred RM ${amount.toStringAsFixed(2)} to the owner of $fieldName?\n\nThis action will clear their pending balance and turn their ledger green.",
-                style: Volt.body(size: 13.5, color: Volt.muted),
+                style: Ui.body(size: 13.5, color: Ui.muted),
               ),
               actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               actions: [
-                VoltButton(
+                UiButton(
                   "CANCEL",
-                  variant: VoltButtonVariant.ghost,
+                  variant: UiButtonVariant.ghost,
                   height: 44,
                   expand: false,
                   onTap: () => Navigator.of(context).pop(false),
                 ),
-                VoltButton(
+                UiButton(
                   "FUNDS TRANSFERRED",
                   height: 44,
                   expand: false,
@@ -70,9 +70,9 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
           SnackBar(
             content: Text(
               "PAYMENT SETTLED. LEDGER UPDATED.",
-              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.green,
+            backgroundColor: Ui.green,
           ),
         );
       }
@@ -92,8 +92,8 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
     final canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -115,47 +115,47 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                       // Header
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad,
+                          Ui.pagePad,
                           14,
-                          Volt.pagePad,
+                          Ui.pagePad,
                           0,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (canPop) ...[
-                              VoltIconButton(
+                              UiIconButton(
                                 Icons.arrow_back,
                                 onTap: () => Navigator.pop(context),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                             ],
                             const Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  VoltEyebrow("HQ · LEDGER"),
-                                  VoltGap(h: 6),
-                                  VoltTitle("PENDING PAYOUTS", size: 38),
+                                  UiEyebrow("HQ · LEDGER"),
+                                  UiGap(h: 6),
+                                  UiTitle("PENDING PAYOUTS", size: 38),
                                 ],
                               ),
                             ),
-                            VoltTag(
+                            UiTag(
                               "${payable.length} UNPAID",
                               tone: payable.isEmpty
-                                  ? VoltTagTone.neutral
-                                  : VoltTagTone.orange,
+                                  ? UiTagTone.neutral
+                                  : UiTagTone.orange,
                             ),
                           ],
                         ),
                       ),
 
-                      const VoltGap(h: 16),
+                      const UiGap(h: 16),
 
                       // Summary banner
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
-                        child: VoltPanel(
+                        padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+                        child: UiPanel(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
@@ -166,33 +166,33 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: Volt.heatDim,
+                                  color: Ui.heatDim,
                                   borderRadius: BorderRadius.circular(11),
                                   border: Border.all(
-                                    color: Volt.heat.withValues(alpha: 0.45),
+                                    color: Ui.heat.withValues(alpha: 0.45),
                                   ),
                                 ),
                                 child: const Icon(
                                   Icons.account_balance_outlined,
-                                  color: Volt.heatTint,
+                                  color: Ui.heatTint,
                                   size: 18,
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const VoltEyebrow(
+                                    const UiEyebrow(
                                       "ACTION REQUIRED",
-                                      color: Volt.heatTint,
+                                      color: Ui.heatTint,
                                     ),
-                                    const VoltGap(h: 3),
+                                    const UiGap(h: 3),
                                     Text(
                                       "Transfer funds to owners",
-                                      style: Volt.body(
+                                      style: Ui.body(
                                         size: 12.5,
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                         weight: FontWeight.w600,
                                       ),
                                     ),
@@ -200,16 +200,16 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                 ),
                               ),
                               if (payable.isNotEmpty) ...[
-                                const VoltGap(w: 10),
+                                const UiGap(w: 10),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const VoltEyebrow("TOTAL OWED", color: Volt.muted),
-                                    const VoltGap(h: 4),
-                                    VoltNumber(
+                                    const UiEyebrow("TOTAL OWED", color: Ui.muted),
+                                    const UiGap(h: 4),
+                                    UiNumber(
                                       "RM ${totalOwed.toStringAsFixed(2)}",
                                       size: 24,
-                                      color: Volt.volt,
+                                      color: Ui.volt,
                                     ),
                                   ],
                                 ),
@@ -219,7 +219,7 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                         ),
                       ),
 
-                      const VoltGap(h: 14),
+                      const UiGap(h: 14),
 
                       // Payouts list
                       Expanded(
@@ -227,9 +227,9 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                             ? Center(
                                 child: Text(
                                   "DATABASE ERROR",
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 13,
-                                    color: Volt.red,
+                                    color: Ui.red,
                                     weight: FontWeight.w800,
                                   ),
                                 ),
@@ -237,7 +237,7 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                             : snapshot.connectionState == ConnectionState.waiting
                                 ? const Center(
                                     child: CircularProgressIndicator(
-                                      color: Volt.volt,
+                                      color: Ui.volt,
                                       strokeWidth: 3,
                                     ),
                                   )
@@ -245,9 +245,9 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                     ? Center(
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: Volt.pagePad,
+                                            horizontal: Ui.pagePad,
                                           ),
-                                          child: VoltPanel(
+                                          child: UiPanel(
                                             padding: const EdgeInsets.symmetric(
                                               vertical: 40,
                                               horizontal: 24,
@@ -258,21 +258,21 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                                 const Icon(
                                                   Icons.check_circle_outline,
                                                   size: 52,
-                                                  color: Volt.hairlineStrong,
+                                                  color: Ui.hairlineStrong,
                                                 ),
-                                                const VoltGap(h: 14),
-                                                const VoltTitle(
+                                                const UiGap(h: 14),
+                                                const UiTitle(
                                                   "ALL LEDGERS CLEARED.",
                                                   size: 22,
-                                                  color: Volt.muted,
+                                                  color: Ui.muted,
                                                   align: TextAlign.center,
                                                 ),
-                                                const VoltGap(h: 6),
+                                                const UiGap(h: 6),
                                                 Text(
                                                   "No unpaid ended matches waiting for settlement.",
-                                                  style: Volt.body(
+                                                  style: Ui.body(
                                                     size: 13,
-                                                    color: Volt.muted,
+                                                    color: Ui.muted,
                                                   ),
                                                   textAlign: TextAlign.center,
                                                 ),
@@ -283,9 +283,9 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                       )
                                     : ListView.builder(
                                         padding: const EdgeInsets.fromLTRB(
-                                          Volt.pagePad,
+                                          Ui.pagePad,
                                           0,
-                                          Volt.pagePad,
+                                          Ui.pagePad,
                                           24,
                                         ),
                                         itemCount: payable.length,
@@ -329,7 +329,7 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: VoltCard(
+      child: UiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -340,24 +340,24 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      VoltTitle(fieldName, size: 22),
-                      const VoltGap(h: 6),
+                      UiTitle(fieldName, size: 22),
+                      const UiGap(h: 6),
                       Row(
                         children: [
                           const Icon(
                             Icons.calendar_today_outlined,
                             size: 13,
-                            color: Volt.muted,
+                            color: Ui.muted,
                           ),
-                          const VoltGap(w: 6),
+                          const UiGap(w: 6),
                           Flexible(
                             child: Text(
                               "$date @ $time".toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 11,
-                                color: Volt.muted,
+                                color: Ui.muted,
                                 weight: FontWeight.w700,
                                 letterSpacing: 0.6,
                               ),
@@ -368,24 +368,24 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                     ],
                   ),
                 ),
-                const VoltGap(w: 12),
+                const UiGap(w: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const VoltEyebrow("AMOUNT OWED", color: Volt.muted),
-                    const VoltGap(h: 4),
-                    VoltNumber(
+                    const UiEyebrow("AMOUNT OWED", color: Ui.muted),
+                    const UiGap(h: 4),
+                    UiNumber(
                       "RM ${amountOwed.toStringAsFixed(2)}",
                       size: 32,
-                      color: Volt.volt,
+                      color: Ui.volt,
                     ),
                   ],
                 ),
               ],
             ),
-            const VoltGap(h: 14),
-            const Divider(color: Volt.hairline, height: 1),
-            const VoltGap(h: 12),
+            const UiGap(h: 14),
+            const Divider(color: Ui.hairline, height: 1),
+            const UiGap(h: 12),
             Row(
               children: [
                 Expanded(
@@ -393,13 +393,13 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      const VoltTag("UNPAID", tone: VoltTagTone.orange),
-                      VoltTag("$joinedCount PLAYERS PAID", tone: VoltTagTone.neutral),
+                      const UiTag("UNPAID", tone: UiTagTone.orange),
+                      UiTag("$joinedCount PLAYERS PAID", tone: UiTagTone.neutral),
                     ],
                   ),
                 ),
-                const VoltGap(w: 10),
-                VoltButton(
+                const UiGap(w: 10),
+                UiButton(
                   "MARK PAID",
                   height: 44,
                   expand: false,

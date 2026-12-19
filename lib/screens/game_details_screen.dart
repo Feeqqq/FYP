@@ -3,8 +3,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import 'player/payment_checkout_screen.dart';
 
 class GameDetailsScreen extends StatefulWidget {
@@ -30,10 +30,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
         SnackBar(
           content: Text(
             "NO GPS LINK AVAILABLE FOR THIS ARENA.",
-            style: Volt.body(
-                size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(
+                size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.surface2,
+          backgroundColor: Ui.surface2,
         ),
       );
       return;
@@ -46,10 +46,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
           SnackBar(
             content: Text(
               "COULD NOT LAUNCH GPS APP.",
-              style: Volt.body(
-                  size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(
+                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -71,10 +71,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Volt.rCard)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
       ),
       builder: (BuildContext modalContext) {
         String selectedTeam = "SQUAD BLUE";
@@ -118,14 +118,14 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const VoltEyebrow('STEP 1 OF 3'),
-                    const VoltGap(h: 6),
-                    const VoltTitle("DRAFT ROOM", size: 34),
-                    const VoltGap(h: 18),
+                    const UiEyebrow('STEP 1 OF 3'),
+                    const UiGap(h: 6),
+                    const UiTitle("DRAFT ROOM", size: 34),
+                    const UiGap(h: 18),
                     Row(
                       children: [
                         Expanded(
-                          child: VoltChip(
+                          child: UiChip(
                             "SQUAD BLUE",
                             height: 42,
                             selected: selectedTeam == "SQUAD BLUE",
@@ -133,9 +133,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                 setModalState(() => selectedTeam = "SQUAD BLUE"),
                           ),
                         ),
-                        const VoltGap(w: 10),
+                        const UiGap(w: 10),
                         Expanded(
-                          child: VoltChip(
+                          child: UiChip(
                             "SQUAD ORANGE",
                             height: 42,
                             selected: selectedTeam == "SQUAD ORANGE",
@@ -145,43 +145,43 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                         ),
                       ],
                     ),
-                    const VoltGap(h: 18),
+                    const UiGap(h: 18),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "ATTACKER",
                       attCount,
                       maxAtt,
-                      Volt.heat,
+                      Ui.heat,
                       selectedTeam,
                       matchPrice,
                     ),
-                    const VoltGap(h: 10),
+                    const UiGap(h: 10),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "MIDFIELDER",
                       midCount,
                       maxMid,
-                      Volt.volt,
+                      Ui.volt,
                       selectedTeam,
                       matchPrice,
                     ),
-                    const VoltGap(h: 10),
+                    const UiGap(h: 10),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "DEFENDER",
                       defCount,
                       maxDef,
-                      Volt.squadBlue,
+                      Ui.squadBlue,
                       selectedTeam,
                       matchPrice,
                     ),
-                    const VoltGap(h: 10),
+                    const UiGap(h: 10),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "GOALKEEPER",
                       gkCount,
                       maxGk,
-                      Volt.muted,
+                      Ui.muted,
                       selectedTeam,
                       matchPrice,
                     ),
@@ -209,10 +209,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     return Opacity(
       opacity: isFull ? 0.45 : 1.0,
       child: Material(
-        color: Volt.surface2,
+        color: Ui.surface2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Volt.rInner),
-          side: const BorderSide(color: Volt.hairline),
+          borderRadius: BorderRadius.circular(Ui.rInner),
+          side: const BorderSide(color: Ui.hairline),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -222,10 +222,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                 SnackBar(
                   content: Text(
                     "POSITION FULL. CHOOSE ANOTHER.",
-                    style: Volt.body(
-                        size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+                    style: Ui.body(
+                        size: 12.5, color: Ui.ink, weight: FontWeight.w800),
                   ),
-                  backgroundColor: Volt.surface2,
+                  backgroundColor: Ui.surface2,
                 ),
               );
               return;
@@ -250,10 +250,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                 SnackBar(
                   content: Text(
                     "PAYMENT SECURED. DRAFTED TO $selectedTeam.",
-                    style: Volt.body(
-                        size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+                    style: Ui.body(
+                        size: 12.5, color: Ui.ink, weight: FontWeight.w800),
                   ),
-                  backgroundColor: Volt.green,
+                  backgroundColor: Ui.green,
                 ),
               );
             }
@@ -273,12 +273,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     Text(
                       role,
-                      style: Volt.display(
+                      style: Ui.display(
                         size: 20,
-                        color: isFull ? Volt.muted : Volt.ink,
+                        color: isFull ? Ui.muted : Ui.ink,
                         height: 1.0,
                       ).copyWith(
                         decoration: isFull
@@ -288,9 +288,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                     ),
                   ],
                 ),
-                VoltTag(
+                UiTag(
                   "$current / $max",
-                  tone: isFull ? VoltTagTone.orange : VoltTagTone.neutral,
+                  tone: isFull ? UiTagTone.orange : UiTagTone.neutral,
                 ),
               ],
             ),
@@ -303,8 +303,8 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Stack(
             children: [
@@ -313,7 +313,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                 builder: (context, snapshot) {
                   if (!snapshot.hasData) {
                     return const Center(
-                      child: CircularProgressIndicator(color: Volt.volt),
+                      child: CircularProgressIndicator(color: Ui.volt),
                     );
                   }
 
@@ -377,13 +377,13 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      Volt.volt.withValues(alpha: 0.13),
-                                      Volt.canvas.withValues(alpha: 0.0),
+                                      Ui.volt.withValues(alpha: 0.13),
+                                      Ui.canvas.withValues(alpha: 0.0),
                                     ],
                                     stops: const [0.0, 0.65],
                                   ),
                                   border: const Border(
-                                    bottom: BorderSide(color: Volt.hairline),
+                                    bottom: BorderSide(color: Ui.hairline),
                                   ),
                                 ),
                                 child: Stack(
@@ -395,9 +395,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                       child: IgnorePointer(
                                         child: Text(
                                           matchFormat,
-                                          style: Volt.display(
+                                          style: Ui.display(
                                             size: 146,
-                                            color: Volt.volt
+                                            color: Ui.volt
                                                 .withValues(alpha: 0.08),
                                             height: 0.95,
                                           ),
@@ -406,7 +406,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.fromLTRB(
-                                          Volt.pagePad, 14, Volt.pagePad, 22),
+                                          Ui.pagePad, 14, Ui.pagePad, 22),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -415,31 +415,31 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              VoltIconButton(
+                                              UiIconButton(
                                                 Icons.arrow_back,
                                                 onTap: () =>
                                                     Navigator.pop(context),
                                               ),
-                                              VoltTag(
+                                              UiTag(
                                                 alreadyJoined
                                                     ? "YOU'RE IN"
                                                     : (isFull
                                                         ? "MATCH FULL"
                                                         : "${joined.length} SLOTS TAKEN"),
                                                 tone: isFull && !alreadyJoined
-                                                    ? VoltTagTone.orange
-                                                    : VoltTagTone.volt,
+                                                    ? UiTagTone.orange
+                                                    : UiTagTone.volt,
                                               ),
                                             ],
                                           ),
-                                          const VoltGap(h: 24),
-                                          VoltTitle(fieldName, size: 46),
-                                          const VoltGap(h: 8),
+                                          const UiGap(h: 24),
+                                          UiTitle(fieldName, size: 46),
+                                          const UiGap(h: 8),
                                           RichText(
                                             text: TextSpan(
-                                              style: Volt.body(
+                                              style: Ui.body(
                                                 size: 10.5,
-                                                color: Volt.muted,
+                                                color: Ui.muted,
                                                 weight: FontWeight.w800,
                                                 letterSpacing: 1.5,
                                               ),
@@ -451,12 +451,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                                   text:
                                                       '${dateStr.toUpperCase()} · ${timeStr.toUpperCase()}',
                                                   style: const TextStyle(
-                                                      color: Volt.volt),
+                                                      color: Ui.volt),
                                                 ),
                                               ],
                                             ),
                                           ),
-                                          const VoltGap(h: 16),
+                                          const UiGap(h: 16),
                                           Wrap(
                                             spacing: 7,
                                             runSpacing: 7,
@@ -465,13 +465,13 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                                 onTap: () => _launchGPS(
                                                     context,
                                                     matchData['mapLink']),
-                                                child: const VoltTag(
+                                                child: const UiTag(
                                                   "GET DIRECTIONS",
-                                                  tone: VoltTagTone.blue,
+                                                  tone: UiTagTone.blue,
                                                 ),
                                               ),
                                               ...facilities.map(
-                                                (f) => VoltTag(
+                                                (f) => UiTag(
                                                   f.toString().toUpperCase(),
                                                 ),
                                               ),
@@ -487,11 +487,11 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                               // ---- Content ----
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: Volt.pagePad),
+                                    horizontal: Ui.pagePad),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const VoltGap(h: 20),
+                                    const UiGap(h: 20),
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -502,25 +502,25 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const VoltEyebrow('PER TICKET',
-                                                color: Volt.volt),
-                                            const VoltGap(h: 6),
-                                            VoltNumber('RM$priceCompact',
-                                                size: 54, color: Volt.ink),
+                                            const UiEyebrow('PER TICKET',
+                                                color: Ui.volt),
+                                            const UiGap(h: 6),
+                                            UiNumber('RM$priceCompact',
+                                                size: 54, color: Ui.ink),
                                           ],
                                         ),
                                         Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.end,
                                           children: [
-                                            VoltNumber('$slots',
-                                                size: 30, color: Volt.ink),
-                                            const VoltGap(h: 4),
+                                            UiNumber('$slots',
+                                                size: 30, color: Ui.ink),
+                                            const UiGap(h: 4),
                                             Text(
                                               'TOTAL SLOTS',
-                                              style: Volt.body(
+                                              style: Ui.body(
                                                 size: 9,
-                                                color: Volt.muted,
+                                                color: Ui.muted,
                                                 weight: FontWeight.w800,
                                                 letterSpacing: 1.6,
                                               ),
@@ -530,18 +530,18 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                       ],
                                     ),
 
-                                    const VoltGap(h: 24),
-                                    VoltSectionHeader(
+                                    const UiGap(h: 24),
+                                    UiSectionHeader(
                                       'SQUAD LIST',
                                       trailing: '${joined.length} / $slots IN',
                                     ),
-                                    const VoltGap(h: 12),
+                                    const UiGap(h: 12),
 
                                     _buildSquadPanel(
                                       teamName: "SQUAD BLUE",
-                                      titleColor: Volt.squadBlueTint,
-                                      tagTone: VoltTagTone.blue,
-                                      avatarColor: Volt.volt,
+                                      titleColor: Ui.squadBlueTint,
+                                      tagTone: UiTagTone.blue,
+                                      avatarColor: Ui.volt,
                                       squad: blueSquad,
                                       maxSlots: teamMax,
                                       checkedInEmails: checkedInEmails,
@@ -549,12 +549,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                       onOpenSlotTap: () =>
                                           _showPositionSelector(matchData),
                                     ),
-                                    const VoltGap(h: 12),
+                                    const UiGap(h: 12),
                                     _buildSquadPanel(
                                       teamName: "SQUAD ORANGE",
-                                      titleColor: Volt.squadOrangeTint,
-                                      tagTone: VoltTagTone.orange,
-                                      avatarColor: Volt.heatTint,
+                                      titleColor: Ui.squadOrangeTint,
+                                      tagTone: UiTagTone.orange,
+                                      avatarColor: Ui.heatTint,
                                       squad: orangeSquad,
                                       maxSlots: teamMax,
                                       checkedInEmails: checkedInEmails,
@@ -573,14 +573,14 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                       // ---- Sticky Footer CTA ----
                       Container(
                         padding: const EdgeInsets.fromLTRB(
-                            Volt.pagePad, 12, Volt.pagePad, 16),
+                            Ui.pagePad, 12, Ui.pagePad, 16),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Volt.canvas.withValues(alpha: 0.0),
-                              Volt.canvas,
+                              Ui.canvas.withValues(alpha: 0.0),
+                              Ui.canvas,
                             ],
                             stops: const [0.0, 0.35],
                           ),
@@ -588,26 +588,26 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            VoltButton(
+                            UiButton(
                               alreadyJoined
                                   ? "YOU ARE IN"
                                   : (isFull ? "MATCH FULL" : "SECURE SPOT"),
                               arrow: !alreadyJoined && !isFull,
                               height: 58,
                               variant: (alreadyJoined || isFull)
-                                  ? VoltButtonVariant.dark
-                                  : VoltButtonVariant.primary,
+                                  ? UiButtonVariant.dark
+                                  : UiButtonVariant.primary,
                               onTap: (alreadyJoined || isFull)
                                   ? null
                                   : () => _showPositionSelector(matchData),
                             ),
-                            const VoltGap(h: 10),
+                            const UiGap(h: 10),
                             Text(
                               'RM$priceCompact TICKET + RM1.00 FPX + RM1.50 FEE = RM${totalEstimate.toStringAsFixed(2)}',
                               textAlign: TextAlign.center,
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 9,
-                                color: Volt.muted,
+                                color: Ui.muted,
                                 weight: FontWeight.w700,
                                 letterSpacing: 1.2,
                               ),
@@ -621,19 +621,19 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               ),
               if (_isJoining)
                 Container(
-                  color: Volt.canvas.withValues(alpha: 0.8),
+                  color: Ui.canvas.withValues(alpha: 0.8),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const CircularProgressIndicator(
-                          color: Volt.volt,
+                          color: Ui.volt,
                           strokeWidth: 4,
                         ),
-                        const VoltGap(h: 20),
+                        const UiGap(h: 20),
                         Text(
                           "SECURING SPOT...",
-                          style: Volt.eyebrow(color: Volt.ink),
+                          style: Ui.eyebrow(color: Ui.ink),
                         ),
                       ],
                     ),
@@ -649,7 +649,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   Widget _buildSquadPanel({
     required String teamName,
     required Color titleColor,
-    required VoltTagTone tagTone,
+    required UiTagTone tagTone,
     required Color avatarColor,
     required List squad,
     required int maxSlots,
@@ -659,7 +659,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   }) {
     final openSlots = (maxSlots - squad.length).clamp(0, maxSlots);
 
-    return VoltPanel(
+    return UiPanel(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,19 +667,19 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              VoltTitle(teamName, size: 18, color: titleColor),
-              VoltTag("${squad.length} / $maxSlots", tone: tagTone),
+              UiTitle(teamName, size: 18, color: titleColor),
+              UiTag("${squad.length} / $maxSlots", tone: tagTone),
             ],
           ),
-          const VoltGap(h: 10),
+          const UiGap(h: 10),
           if (squad.isEmpty && openSlots == 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 "AWAITING RECRUITS...",
-                style: Volt.body(
+                style: Ui.body(
                   size: 11,
-                  color: Volt.muted,
+                  color: Ui.muted,
                   weight: FontWeight.w700,
                   letterSpacing: 1.0,
                 ),
@@ -715,12 +715,12 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                 decoration: BoxDecoration(
                   border: index == 0
                       ? null
-                      : const Border(top: BorderSide(color: Volt.hairline)),
+                      : const Border(top: BorderSide(color: Ui.hairline)),
                 ),
                 child: Row(
                   children: [
-                    VoltAvatar(initial, color: avatarColor),
-                    const VoltGap(w: 11),
+                    UiAvatar(initial, color: avatarColor),
+                    const UiGap(w: 11),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,18 +729,18 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Volt.body(
+                            style: Ui.body(
                               size: 13,
-                              color: Volt.ink,
+                              color: Ui.ink,
                               weight: FontWeight.w700,
                             ),
                           ),
-                          const VoltGap(h: 2),
+                          const UiGap(h: 2),
                           Text(
                             '${position.toUpperCase()} · #${(index + 1).toString().padLeft(2, '0')}',
-                            style: Volt.body(
+                            style: Ui.body(
                               size: 9,
-                              color: Volt.muted,
+                              color: Ui.muted,
                               weight: FontWeight.w800,
                               letterSpacing: 1.2,
                             ),
@@ -748,10 +748,10 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                         ],
                       ),
                     ),
-                    VoltTag(
+                    UiTag(
                       isCheckedIn ? 'CHECKED IN' : 'JOINED',
                       tone:
-                          isCheckedIn ? VoltTagTone.volt : VoltTagTone.neutral,
+                          isCheckedIn ? UiTagTone.volt : UiTagTone.neutral,
                     ),
                   ],
                 ),
@@ -765,25 +765,25 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                   decoration: BoxDecoration(
                     border: squad.isEmpty
                         ? null
-                        : const Border(top: BorderSide(color: Volt.hairline)),
+                        : const Border(top: BorderSide(color: Ui.hairline)),
                   ),
                   child: Row(
                     children: [
-                      const VoltAvatar('+', ghost: true),
-                      const VoltGap(w: 11),
+                      const UiAvatar('+', ghost: true),
+                      const UiGap(w: 11),
                       Expanded(
                         child: Text(
                           openSlots == 1
                               ? "Open slot"
                               : "$openSlots open slots",
-                          style: Volt.body(
+                          style: Ui.body(
                             size: 13,
-                            color: Volt.muted,
+                            color: Ui.muted,
                             weight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      VoltOpenSlot(
+                      UiOpenSlot(
                         label: canJoin ? 'Pick me' : 'Open slot',
                         onTap: canJoin ? onOpenSlotTap : null,
                       ),
@@ -816,10 +816,10 @@ class CheckoutUX {
 
     return showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Volt.rCard)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
       ),
       builder: (BuildContext sheetContext) {
         return SafeArea(
@@ -829,24 +829,24 @@ class CheckoutUX {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const VoltEyebrow('STEP 2 OF 3'),
-                const VoltGap(h: 6),
-                const VoltTitle("PAYMENT BREAKDOWN", size: 32),
-                const VoltGap(h: 16),
+                const UiEyebrow('STEP 2 OF 3'),
+                const UiGap(h: 6),
+                const UiTitle("PAYMENT BREAKDOWN", size: 32),
+                const UiGap(h: 16),
                 Row(
                   children: [
-                    VoltTag(
+                    UiTag(
                       selectedTeam,
                       tone: selectedTeam.contains("BLUE")
-                          ? VoltTagTone.blue
-                          : VoltTagTone.orange,
+                          ? UiTagTone.blue
+                          : UiTagTone.orange,
                     ),
-                    const VoltGap(w: 8),
-                    VoltTag(selectedPosition),
+                    const UiGap(w: 8),
+                    UiTag(selectedPosition),
                   ],
                 ),
-                const VoltGap(h: 18),
-                VoltCard(
+                const UiGap(h: 18),
+                UiCard(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
@@ -855,39 +855,39 @@ class CheckoutUX {
                         "RM ${pitchPrice.toStringAsFixed(2)}",
                         isHighlight: true,
                       ),
-                      const VoltGap(h: 10),
+                      const UiGap(h: 10),
                       _buildReceiptRow(
                         "JOMBOLA PLAYER FEE",
                         "RM ${jombolaPlayerFee.toStringAsFixed(2)}",
                       ),
-                      const VoltGap(h: 10),
+                      const UiGap(h: 10),
                       _buildReceiptRow(
                         "BANK GATEWAY (FPX)",
                         "RM ${toyyibPayFee.toStringAsFixed(2)}",
                       ),
-                      const VoltGap(h: 16),
+                      const UiGap(h: 16),
                       _buildDashedDivider(),
-                      const VoltGap(h: 16),
+                      const UiGap(h: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           const Padding(
                             padding: EdgeInsets.only(bottom: 6),
-                            child: VoltEyebrow("TOTAL", color: Volt.muted),
+                            child: UiEyebrow("TOTAL", color: Ui.muted),
                           ),
-                          VoltNumber(
+                          UiNumber(
                             "RM ${totalToPay.toStringAsFixed(2)}",
                             size: 46,
-                            color: Volt.volt,
+                            color: Ui.volt,
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                const VoltGap(h: 20),
-                VoltButton(
+                const UiGap(h: 20),
+                UiButton(
                   "PAY RM ${totalToPay.toStringAsFixed(2)}",
                   arrow: true,
                   height: 58,
@@ -910,18 +910,18 @@ class CheckoutUX {
                     }
                   },
                 ),
-                const VoltGap(h: 12),
+                const UiGap(h: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(Icons.lock_outline,
-                        size: 13, color: Volt.muted),
-                    const VoltGap(w: 6),
+                        size: 13, color: Ui.muted),
+                    const UiGap(w: 6),
                     Text(
                       "SECURED BY TOYYIBPAY & FPX",
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 9.5,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w800,
                         letterSpacing: 1.4,
                       ),
@@ -946,17 +946,17 @@ class CheckoutUX {
       children: [
         Text(
           label,
-          style: Volt.body(
+          style: Ui.body(
             size: 12.5,
-            color: Volt.muted,
+            color: Ui.muted,
             weight: FontWeight.w600,
           ),
         ),
         Text(
           amount,
-          style: Volt.body(
+          style: Ui.body(
             size: 13,
-            color: isHighlight ? Volt.ink : Volt.ink.withValues(alpha: 0.9),
+            color: isHighlight ? Ui.ink : Ui.ink.withValues(alpha: 0.9),
             weight: FontWeight.w700,
           ),
         ),
@@ -979,7 +979,7 @@ class CheckoutUX {
               width: dashWidth,
               height: 1.5,
               decoration: BoxDecoration(
-                color: Volt.hairlineStrong,
+                color: Ui.hairlineStrong,
                 borderRadius: BorderRadius.circular(1),
               ),
             ),

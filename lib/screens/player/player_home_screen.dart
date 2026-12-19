@@ -6,8 +6,8 @@ import '../../data/match_repository.dart';
 import '../../data/notification_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../game_details_screen.dart';
 import '../login_screen.dart';
 import '../owner/map_picker_screen.dart';
@@ -135,14 +135,14 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
         SnackBar(
           content: Text(
             "RADAR RECALIBRATED TO NEW TARGET.",
-            style: Volt.body(
+            style: Ui.body(
               size: 12.5,
-              color: Volt.onVolt,
+              color: Ui.onVolt,
               weight: FontWeight.w800,
               letterSpacing: 0.4,
             ),
           ),
-          backgroundColor: Volt.volt,
+          backgroundColor: Ui.volt,
         ),
       );
     }
@@ -222,12 +222,12 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
     return name.isNotEmpty ? name[0] : 'P';
   }
 
-  Widget _buildVoltDrawer(BuildContext context) {
+  Widget _buildUiDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(right: Radius.circular(Volt.rCard)),
-        side: BorderSide(color: Volt.hairline),
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(Ui.rCard)),
+        side: BorderSide(color: Ui.hairline),
       ),
       child: SafeArea(
         child: Padding(
@@ -235,29 +235,28 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              VoltCard(
-                watermark: 'JB',
+              UiCard(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    VoltAvatar(_playerInitial(), size: 48, color: Volt.volt),
-                    const VoltGap(h: 16),
-                    VoltEyebrow(
+                    UiAvatar(_playerInitial(), size: 48, color: Ui.volt),
+                    const UiGap(h: 16),
+                    UiEyebrow(
                       widget.user.role == 'field_owner' ? 'FIELD OWNER' : 'PLAYER',
                     ),
-                    const VoltGap(h: 6),
-                    VoltTitle(_playerName(), size: 28),
-                    const VoltGap(h: 4),
+                    const UiGap(h: 6),
+                    UiTitle(_playerName(), size: 28),
+                    const UiGap(h: 4),
                     Text(
                       widget.user.email,
-                      style: Volt.body(size: 12, color: Volt.muted),
+                      style: Ui.body(size: 12, color: Ui.muted),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              const VoltGap(h: 20),
+              const UiGap(h: 20),
               _buildDrawerItem(
                 icon: Icons.person_outline,
                 title: "MY PROFILE",
@@ -296,13 +295,13 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
-                child: Divider(color: Volt.hairline, height: 1),
+                child: Divider(color: Ui.hairline, height: 1),
               ),
               if (widget.user.role == 'field_owner')
                 _buildDrawerItem(
                   icon: Icons.business_center_outlined,
                   title: "SWITCH TO OWNER HQ",
-                  accent: Volt.heatTint,
+                  accent: Ui.heatTint,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushReplacement(
@@ -316,7 +315,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                 _buildDrawerItem(
                   icon: Icons.storefront_outlined,
                   title: "PARTNER WITH US",
-                  accent: Volt.volt,
+                  accent: Ui.volt,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -328,9 +327,9 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                   },
                 ),
               const Spacer(),
-              VoltButton(
+              UiButton(
                 "LOGOUT",
-                variant: VoltButtonVariant.ghost,
+                variant: UiButtonVariant.ghost,
                 height: 50,
                 onTap: () async {
                   await AuthService.signOut();
@@ -356,12 +355,12 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
     required VoidCallback onTap,
     Color? accent,
   }) {
-    final color = accent ?? Volt.ink;
+    final color = accent ?? Ui.ink;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(Volt.rInner),
+        borderRadius: BorderRadius.circular(Ui.rInner),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -370,14 +369,14 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
             child: Row(
               children: [
                 Icon(icon, color: color, size: 20),
-                const VoltGap(w: 14),
+                const UiGap(w: 14),
                 Expanded(
                   child: Text(
                     title,
-                    style: Volt.display(size: 19, color: color, height: 1.0),
+                    style: Ui.display(size: 19, color: color, height: 1.0),
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Volt.muted, size: 18),
+                const Icon(Icons.chevron_right, color: Ui.muted, size: 18),
               ],
             ),
           ),
@@ -389,9 +388,9 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
   void _openFilterSheet(String filterType) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Volt.rCard)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
       ),
       builder: (BuildContext sheetContext) {
         final title = filterType == 'DISTANCE'
@@ -407,10 +406,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const VoltEyebrow('FILTER FEED'),
-                const VoltGap(h: 6),
-                VoltTitle(title, size: 30),
-                const VoltGap(h: 20),
+                const UiEyebrow('FILTER FEED'),
+                const UiGap(h: 6),
+                UiTitle(title, size: 30),
+                const UiGap(h: 20),
                 if (filterType == 'DISTANCE') ...[
                   _buildSheetOption(
                       sheetContext,
@@ -489,10 +488,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
         SnackBar(
           content: Text(
             "RADAR OFFLINE. ENABLE GPS OR DROP A PIN.",
-            style: Volt.body(
-                size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(
+                size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       Navigator.pop(sheetContext);
@@ -511,10 +510,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: isActive ? Volt.voltDim : Volt.surface2,
+        color: isActive ? Ui.voltDim : Ui.surface2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Volt.rInner),
-          side: BorderSide(color: isActive ? Volt.volt : Volt.hairline),
+          borderRadius: BorderRadius.circular(Ui.rInner),
+          side: BorderSide(color: isActive ? Ui.volt : Ui.hairline),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -531,17 +530,17 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 13,
                     weight: FontWeight.w800,
                     letterSpacing: 1.0,
-                    color: isActive ? Volt.volt : Volt.ink,
+                    color: isActive ? Ui.volt : Ui.ink,
                   ),
                 ),
                 if (isActive)
-                  const Icon(Icons.check_circle, color: Volt.volt, size: 20)
+                  const Icon(Icons.check_circle, color: Ui.volt, size: 20)
                 else
-                  const Icon(Icons.circle_outlined, color: Volt.muted, size: 20),
+                  const Icon(Icons.circle_outlined, color: Ui.muted, size: 20),
               ],
             ),
           ),
@@ -555,9 +554,9 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
     final isCustomLoc = _locationLabel.contains("CUSTOM");
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      drawer: _buildVoltDrawer(context),
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      drawer: _buildUiDrawer(context),
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,7 +564,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 12, Volt.pagePad, 0),
+                    Ui.pagePad, 12, Ui.pagePad, 0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -574,9 +573,9 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('PLAYER · ${_playerName()}'),
-                          const VoltGap(h: 4),
-                          const VoltTitle('THE FEED', size: 38),
+                          UiEyebrow('PLAYER · ${_playerName()}'),
+                          const UiGap(h: 4),
+                          const UiTitle('THE FEED', size: 38),
                         ],
                       ),
                     ),
@@ -591,7 +590,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                             final badge = unreadCount > 0
                                 ? (unreadCount > 9 ? '9+' : '$unreadCount')
                                 : null;
-                            return VoltIconButton(
+                            return UiIconButton(
                               Icons.notifications_none,
                               badge: badge,
                               onTap: () => Navigator.push(
@@ -604,14 +603,14 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                             );
                           },
                         ),
-                        const VoltGap(w: 10),
+                        const UiGap(w: 10),
                         Builder(
                           builder: (drawerCtx) => GestureDetector(
                             onTap: () => Scaffold.of(drawerCtx).openDrawer(),
-                            child: VoltAvatar(
+                            child: UiAvatar(
                               _playerInitial(),
                               size: 42,
-                              color: Volt.volt,
+                              color: Ui.volt,
                             ),
                           ),
                         ),
@@ -624,7 +623,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               // ---- Location Pill ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 0),
+                    Ui.pagePad, 14, Ui.pagePad, 0),
                 child: Row(
                   children: [
                     Expanded(
@@ -634,10 +633,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                           height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: Volt.surface,
-                            borderRadius: BorderRadius.circular(Volt.rPill),
+                            color: Ui.surface,
+                            borderRadius: BorderRadius.circular(Ui.rPill),
                             border: Border.all(
-                              color: isCustomLoc ? Volt.volt : Volt.hairline,
+                              color: isCustomLoc ? Ui.volt : Ui.hairline,
                             ),
                           ),
                           child: Row(
@@ -646,40 +645,40 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: isCustomLoc ? Volt.volt : Volt.heat,
+                                  color: isCustomLoc ? Ui.volt : Ui.heat,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
                                       color: isCustomLoc
-                                          ? Volt.voltDim
-                                          : Volt.heatDim,
+                                          ? Ui.voltDim
+                                          : Ui.heatDim,
                                       spreadRadius: 3,
                                     ),
                                   ],
                                 ),
                               ),
-                              const VoltGap(w: 10),
+                              const UiGap(w: 10),
                               Expanded(
                                 child: Text(
                                   'KUALA LUMPUR · $_locationLabel',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 10.5,
                                     weight: FontWeight.w800,
                                     letterSpacing: 1.2,
-                                    color: isCustomLoc ? Volt.volt : Volt.ink,
+                                    color: isCustomLoc ? Ui.volt : Ui.ink,
                                   ),
                                 ),
                               ),
-                              const VoltGap(w: 8),
+                              const UiGap(w: 8),
                               Text(
                                 'CHANGE',
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 9.5,
                                   weight: FontWeight.w800,
                                   letterSpacing: 1.2,
-                                  color: Volt.muted,
+                                  color: Ui.muted,
                                 ),
                               ),
                             ],
@@ -688,8 +687,8 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                       ),
                     ),
                     if (isCustomLoc) ...[
-                      const VoltGap(w: 8),
-                      VoltIconButton(
+                      const UiGap(w: 8),
+                      UiIconButton(
                         Icons.my_location,
                         size: 44,
                         onTap: _resetToLiveLocation,
@@ -700,33 +699,33 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               ),
 
               // ---- Filter Chips ----
-              const VoltGap(h: 14),
+              const UiGap(h: 14),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                 child: Row(
                   children: [
-                    VoltChip(
+                    UiChip(
                       _dateFilter,
                       selected: _dateFilter != "ALL DATES",
                       onTap: () => _openFilterSheet('DATE'),
                     ),
-                    const VoltGap(w: 8),
-                    VoltChip(
+                    const UiGap(w: 8),
+                    UiChip(
                       _formatFilter,
                       selected: _formatFilter != "ALL SQUADS",
                       onTap: () => _openFilterSheet('FORMAT'),
                     ),
-                    const VoltGap(w: 8),
-                    VoltChip(
+                    const UiGap(w: 8),
+                    UiChip(
                       _distanceFilter == 9999
                           ? "ANY DISTANCE"
                           : "< $_distanceFilter KM",
                       selected: _distanceFilter != 9999,
                       onTap: () => _openFilterSheet('DISTANCE'),
                     ),
-                    const VoltGap(w: 8),
-                    VoltChip(
+                    const UiGap(w: 8),
+                    UiChip(
                       "5V5",
                       selected: _formatFilter == "5v5",
                       onTap: () => setState(() {
@@ -737,7 +736,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                 ),
               ),
 
-              const VoltGap(h: 14),
+              const UiGap(h: 14),
 
               // ---- Match Feed ----
               Expanded(
@@ -746,11 +745,11 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const CircularProgressIndicator(color: Volt.volt),
-                            const VoltGap(h: 16),
+                            const CircularProgressIndicator(color: Ui.volt),
+                            const UiGap(h: 16),
                             Text(
                               "CALIBRATING RADAR...",
-                              style: Volt.eyebrow(color: Volt.muted),
+                              style: Ui.eyebrow(color: Ui.muted),
                             ),
                           ],
                         ),
@@ -762,14 +761,14 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                             return Center(
                               child: Text(
                                 "ERROR: ${snapshot.error}",
-                                style: Volt.body(color: Volt.red),
+                                style: Ui.body(color: Ui.red),
                               ),
                             );
                           }
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
                             return const Center(
-                              child: CircularProgressIndicator(color: Volt.volt),
+                              child: CircularProgressIndicator(color: Ui.volt),
                             );
                           }
 
@@ -832,8 +831,8 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                           if (filteredMatches.isEmpty) {
                             return Center(
                               child: Padding(
-                                padding: const EdgeInsets.all(Volt.pagePad),
-                                child: VoltPanel(
+                                padding: const EdgeInsets.all(Ui.pagePad),
+                                child: UiPanel(
                                   padding: const EdgeInsets.all(28),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -841,21 +840,21 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                                       const Icon(
                                         Icons.satellite_alt,
                                         size: 48,
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                       ),
-                                      const VoltGap(h: 14),
-                                      const VoltTitle(
+                                      const UiGap(h: 14),
+                                      const UiTitle(
                                         "NO MATCHES IN THIS CATEGORY.",
                                         size: 22,
                                         align: TextAlign.center,
                                       ),
-                                      const VoltGap(h: 6),
+                                      const UiGap(h: 6),
                                       Text(
                                         "Adjust your date, squad format, or radar range filters.",
                                         textAlign: TextAlign.center,
-                                        style: Volt.body(
+                                        style: Ui.body(
                                           size: 12.5,
-                                          color: Volt.muted,
+                                          color: Ui.muted,
                                         ),
                                       ),
                                     ],
@@ -867,7 +866,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
 
                           return ListView.builder(
                             padding: const EdgeInsets.fromLTRB(
-                                Volt.pagePad, 4, Volt.pagePad, 8),
+                                Ui.pagePad, 4, Ui.pagePad, 8),
                             itemCount: filteredMatches.length,
                             itemBuilder: (context, index) {
                               var match = filteredMatches[index];
@@ -923,11 +922,11 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               // ---- Bottom Dock ----
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: VoltDock(
+                child: UiDock(
                   currentIndex: 0,
                   items: [
-                    const VoltDockItem(Icons.bolt, 'Feed'),
-                    VoltDockItem(
+                    const UiDockItem(Icons.bolt, 'Feed'),
+                    UiDockItem(
                       Icons.calendar_today_outlined,
                       'Bookings',
                       onTap: () => Navigator.push(
@@ -937,7 +936,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                         ),
                       ),
                     ),
-                    VoltDockItem(
+                    UiDockItem(
                       Icons.bar_chart_rounded,
                       'Stats',
                       onTap: () => Navigator.push(
@@ -947,7 +946,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                         ),
                       ),
                     ),
-                    VoltDockItem(
+                    UiDockItem(
                       Icons.person_outline,
                       'Me',
                       onTap: () => Navigator.push(
@@ -1021,7 +1020,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
       ...facilities.take(2).map((f) => f.toString().toUpperCase()),
     ];
 
-    final avatarColors = [Volt.volt, Volt.heatTint, Volt.squadBlueTint];
+    final avatarColors = [Ui.volt, Ui.heatTint, Ui.squadBlueTint];
     final previewPlayers = joined.take(3).toList();
 
     void openDetails() {
@@ -1033,8 +1032,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
       );
     }
 
-    return VoltCard(
-      watermark: matchFormat,
+    return UiCard(
       onTap: openDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1050,19 +1048,19 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      VoltNumber(dayStr, size: 34, color: Volt.ink),
+                      UiNumber(dayStr, size: 34, color: Ui.ink),
                       if (monthStr.isNotEmpty) ...[
-                        const VoltGap(w: 6),
-                        VoltNumber(monthStr, size: 34, color: Volt.volt),
+                        const UiGap(w: 6),
+                        UiNumber(monthStr, size: 34, color: Ui.volt),
                       ],
                     ],
                   ),
-                  const VoltGap(h: 4),
+                  const UiGap(h: 4),
                   RichText(
                     text: TextSpan(
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 10,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w800,
                         letterSpacing: 1.5,
                       ),
@@ -1071,7 +1069,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                           TextSpan(text: '$weekdayStr · '),
                         TextSpan(
                           text: kickoffTime.toUpperCase(),
-                          style: const TextStyle(color: Volt.volt),
+                          style: const TextStyle(color: Ui.volt),
                         ),
                       ],
                     ),
@@ -1085,25 +1083,25 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      VoltNumber('RM$price', size: 34, color: Volt.volt),
-                      const VoltGap(w: 3),
+                      UiNumber('RM$price', size: 34, color: Ui.volt),
+                      const UiGap(w: 3),
                       Text(
                         '/TICKET',
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 10.5,
-                          color: Volt.ink.withValues(alpha: 0.7),
+                          color: Ui.ink.withValues(alpha: 0.7),
                           weight: FontWeight.w700,
                           letterSpacing: 0.4,
                         ),
                       ),
                     ],
                   ),
-                  const VoltGap(h: 4),
+                  const UiGap(h: 4),
                   Text(
                     matchFormat,
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 9,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w800,
                       letterSpacing: 1.8,
                     ),
@@ -1112,23 +1110,23 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               ),
             ],
           ),
-          const VoltGap(h: 14),
-          VoltTitle(fieldName, size: 27),
-          const VoltGap(h: 4),
+          const UiGap(h: 14),
+          UiTitle(fieldName, size: 27),
+          const UiGap(h: 4),
           Text(
             metaParts.join(' · '),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Volt.body(
+            style: Ui.body(
               size: 10.5,
-              color: Volt.muted,
+              color: Ui.muted,
               weight: FontWeight.w600,
               letterSpacing: 0.6,
             ),
           ),
-          const VoltGap(h: 16),
-          VoltProgress(slots > 0 ? joinedCount / slots : 0),
-          const VoltGap(h: 12),
+          const UiGap(h: 16),
+          UiProgress(slots > 0 ? joinedCount / slots : 0),
+          const UiGap(h: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1140,7 +1138,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                     for (int i = 0; i < previewPlayers.length; i++)
                       Positioned(
                         left: i * 24.0,
-                        child: VoltAvatar(
+                        child: UiAvatar(
                           _playerAvatarInitial(previewPlayers[i]),
                           color: avatarColors[i % avatarColors.length],
                         ),
@@ -1148,28 +1146,28 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                     if (!isFull)
                       Positioned(
                         left: previewPlayers.length * 24.0,
-                        child: const VoltAvatar('+', ghost: true),
+                        child: const UiAvatar('+', ghost: true),
                       ),
                   ],
                 ),
               ),
               RichText(
                 text: TextSpan(
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 9.5,
-                    color: Volt.muted,
+                    color: Ui.muted,
                     weight: FontWeight.w800,
                     letterSpacing: 1.3,
                   ),
                   children: [
                     TextSpan(
                       text: '$joinedCount',
-                      style: const TextStyle(color: Volt.ink),
+                      style: const TextStyle(color: Ui.ink),
                     ),
                     const TextSpan(text: ' JOINED · '),
                     TextSpan(
                       text: '$slotsLeft',
-                      style: const TextStyle(color: Volt.ink),
+                      style: const TextStyle(color: Ui.ink),
                     ),
                     const TextSpan(text: ' SLOTS LEFT'),
                   ],
@@ -1177,26 +1175,26 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               ),
             ],
           ),
-          const VoltGap(h: 16),
+          const UiGap(h: 16),
           Row(
             children: [
               Expanded(
-                child: VoltButton(
+                child: UiButton(
                   alreadyJoined
                       ? "YOU'RE IN"
                       : (isFull ? "SQUAD FULL" : "JOIN MATCH"),
                   arrow: !alreadyJoined && !isFull,
                   height: 46,
                   variant: alreadyJoined
-                      ? VoltButtonVariant.dark
+                      ? UiButtonVariant.dark
                       : (isFull
-                          ? VoltButtonVariant.ghost
-                          : VoltButtonVariant.primary),
+                          ? UiButtonVariant.ghost
+                          : UiButtonVariant.primary),
                   onTap: openDetails,
                 ),
               ),
-              const VoltGap(w: 10),
-              VoltIconButton(
+              const UiGap(w: 10),
+              UiIconButton(
                 Icons.location_on_outlined,
                 size: 46,
                 onTap: openDetails,
@@ -1244,10 +1242,10 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
     ];
 
     return Material(
-      color: Volt.surface,
+      color: Ui.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: Volt.hairline),
+        side: const BorderSide(color: Ui.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1265,13 +1263,13 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                 width: 40,
                 child: Column(
                   children: [
-                    VoltNumber(dayStr, size: 26, color: Volt.ink),
-                    const VoltGap(h: 2),
+                    UiNumber(dayStr, size: 26, color: Ui.ink),
+                    const UiGap(h: 2),
                     Text(
                       monthStr.isNotEmpty ? monthStr : 'TBA',
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 9,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w800,
                         letterSpacing: 1.4,
                       ),
@@ -1279,20 +1277,20 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                   ],
                 ),
               ),
-              const VoltGap(w: 14),
+              const UiGap(w: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    VoltTitle(fieldName, size: 19, maxLines: 1),
-                    const VoltGap(h: 3),
+                    UiTitle(fieldName, size: 19, maxLines: 1),
+                    const UiGap(h: 3),
                     Text(
                       metaParts.join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 10,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w700,
                         letterSpacing: 0.7,
                       ),
@@ -1300,29 +1298,29 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
                   ],
                 ),
               ),
-              const VoltGap(w: 12),
+              const UiGap(w: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  VoltNumber('RM$price', size: 23, color: Volt.volt),
-                  const VoltGap(h: 4),
+                  UiNumber('RM$price', size: 23, color: Ui.volt),
+                  const UiGap(h: 4),
                   if (alreadyJoined)
-                    const VoltTag("IN", tone: VoltTagTone.volt)
+                    const UiTag("IN", tone: UiTagTone.volt)
                   else if (isFull)
-                    const VoltTag("FULL", tone: VoltTagTone.orange)
+                    const UiTag("FULL", tone: UiTagTone.orange)
                   else
                     RichText(
                       text: TextSpan(
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 9.5,
-                          color: Volt.muted,
+                          color: Ui.muted,
                           weight: FontWeight.w800,
                           letterSpacing: 1.2,
                         ),
                         children: [
                           TextSpan(
                             text: '$slotsLeft ',
-                            style: const TextStyle(color: Volt.ink),
+                            style: const TextStyle(color: Ui.ink),
                           ),
                           const TextSpan(text: 'LEFT'),
                         ],

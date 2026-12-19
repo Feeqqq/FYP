@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/field_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../login_screen.dart';
 import '../player/player_home_screen.dart';
 import 'add_field_screen.dart';
@@ -18,10 +18,10 @@ class OwnerDashboard extends StatelessWidget {
 
   Widget _buildDrawer(BuildContext context) {
     return Drawer(
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(right: Radius.circular(Volt.rCard)),
-        side: BorderSide(color: Volt.hairline),
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(Ui.rCard)),
+        side: BorderSide(color: Ui.hairline),
       ),
       child: SafeArea(
         child: Column(
@@ -36,33 +36,33 @@ class OwnerDashboard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Volt.volt,
+                      color: Ui.volt,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.business_center_outlined,
                       size: 24,
-                      color: Volt.onVolt,
+                      color: Ui.onVolt,
                     ),
                   ),
-                  const VoltGap(h: 16),
-                  const VoltEyebrow('OWNER ACCOUNT'),
-                  const VoltGap(h: 6),
-                  VoltTitle(
+                  const UiGap(h: 16),
+                  const UiEyebrow('OWNER ACCOUNT'),
+                  const UiGap(h: 6),
+                  UiTitle(
                     user.businessName ?? "HQ",
                     size: 26,
                   ),
-                  const VoltGap(h: 4),
+                  const UiGap(h: 4),
                   Text(
                     user.email,
-                    style: Volt.body(size: 12, color: Volt.muted),
+                    style: Ui.body(size: 12, color: Ui.muted),
                   ),
                 ],
               ),
             ),
-            const Divider(color: Volt.hairline, height: 1),
-            const VoltGap(h: 12),
+            const Divider(color: Ui.hairline, height: 1),
+            const UiGap(h: 12),
 
             _buildDrawerItem(
               icon: Icons.sports_soccer_outlined,
@@ -98,7 +98,7 @@ class OwnerDashboard extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text("COMING SOON."),
-                    backgroundColor: Volt.surface2,
+                    backgroundColor: Ui.surface2,
                   ),
                 );
               },
@@ -107,9 +107,9 @@ class OwnerDashboard extends StatelessWidget {
             const Spacer(),
             Padding(
               padding: const EdgeInsets.all(20),
-              child: VoltButton(
+              child: UiButton(
                 'LOGOUT',
-                variant: VoltButtonVariant.ghost,
+                variant: UiButtonVariant.ghost,
                 height: 50,
                 onTap: () async {
                   await AuthService.signOut();
@@ -140,16 +140,16 @@ class OwnerDashboard extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Volt.surface2,
+          color: Ui.surface2,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Volt.hairline),
+          border: Border.all(color: Ui.hairline),
         ),
         alignment: Alignment.center,
-        child: Icon(icon, color: Volt.ink, size: 19),
+        child: Icon(icon, color: Ui.ink, size: 19),
       ),
       title: Text(
         title,
-        style: Volt.display(size: 19, color: Volt.ink),
+        style: Ui.display(size: 19, color: Ui.ink),
       ),
       onTap: onTap,
     );
@@ -162,11 +162,11 @@ class OwnerDashboard extends StatelessWidget {
     required VoidCallback onTap,
     bool primary = false,
   }) {
-    final bg = primary ? Volt.volt : Volt.surface;
-    final border = primary ? Volt.volt : Volt.hairline;
-    final fg = primary ? Volt.onVolt : Volt.ink;
-    final subColor = primary ? Volt.onVolt.withValues(alpha: 0.6) : Volt.muted;
-    final iconBg = primary ? Volt.onVolt.withValues(alpha: 0.12) : Volt.surface2;
+    final bg = primary ? Ui.volt : Ui.surface;
+    final border = primary ? Ui.volt : Ui.hairline;
+    final fg = primary ? Ui.onVolt : Ui.ink;
+    final subColor = primary ? Ui.onVolt.withValues(alpha: 0.6) : Ui.muted;
+    final iconBg = primary ? Ui.onVolt.withValues(alpha: 0.12) : Ui.surface2;
 
     return Material(
       color: bg,
@@ -192,15 +192,15 @@ class OwnerDashboard extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(icon, size: 18, color: fg),
               ),
-              const VoltGap(h: 18),
+              const UiGap(h: 18),
               Text(
                 title.toUpperCase(),
-                style: Volt.display(size: 19, color: fg, height: 0.95),
+                style: Ui.display(size: 19, color: fg, height: 0.95),
               ),
-              const VoltGap(h: 4),
+              const UiGap(h: 4),
               Text(
                 subtitle.toUpperCase(),
-                style: Volt.body(
+                style: Ui.body(
                   size: 9,
                   color: subColor,
                   weight: FontWeight.w800,
@@ -224,40 +224,40 @@ class OwnerDashboard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: hot ? Colors.transparent : Volt.hairline),
+        border: Border.all(color: hot ? Colors.transparent : Ui.hairline),
         gradient: hot
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Volt.volt, Volt.voltDark],
+                colors: [Ui.volt, Ui.voltDark],
               )
             : null,
-        color: hot ? null : Volt.surface,
+        color: hot ? null : Ui.surface,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label.toUpperCase(),
-            style: Volt.body(
+            style: Ui.body(
               size: 9,
-              color: hot ? Volt.onVolt.withValues(alpha: 0.6) : Volt.muted,
+              color: hot ? Ui.onVolt.withValues(alpha: 0.6) : Ui.muted,
               weight: FontWeight.w800,
               letterSpacing: 1.8,
             ),
           ),
-          const VoltGap(h: 10),
-          VoltNumber(
+          const UiGap(h: 10),
+          UiNumber(
             value,
             size: 38,
-            color: hot ? Volt.onVolt : Volt.ink,
+            color: hot ? Ui.onVolt : Ui.ink,
           ),
-          const VoltGap(h: 6),
+          const UiGap(h: 6),
           Text(
             foot.toUpperCase(),
-            style: Volt.body(
+            style: Ui.body(
               size: 9,
-              color: hot ? Volt.onVolt.withValues(alpha: 0.6) : Volt.muted,
+              color: hot ? Ui.onVolt.withValues(alpha: 0.6) : Ui.muted,
               weight: FontWeight.w700,
               letterSpacing: 1.1,
             ),
@@ -272,9 +272,9 @@ class OwnerDashboard extends StatelessWidget {
     final businessLabel = (user.businessName ?? "HQ").toUpperCase();
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
+      backgroundColor: Ui.canvas,
       drawer: _buildDrawer(context),
-      body: VoltBackground(
+      body: UiBackground(
         child: SafeArea(
           child: StreamBuilder<List<Map<String, dynamic>>>(
             stream: FieldRepository.watchFieldsByOwner(user.uid),
@@ -286,7 +286,7 @@ class OwnerDashboard extends StatelessWidget {
               final hasApproved = approvedCount > 0;
 
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                 child: Column(
                   children: [
                     // Header
@@ -296,29 +296,29 @@ class OwnerDashboard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Builder(
-                            builder: (ctx) => VoltIconButton(
+                            builder: (ctx) => UiIconButton(
                               Icons.menu,
                               onTap: () => Scaffold.of(ctx).openDrawer(),
                             ),
                           ),
-                          const VoltGap(w: 12),
+                          const UiGap(w: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                VoltEyebrow('OWNER · $businessLabel'),
-                                const VoltGap(h: 4),
-                                const VoltTitle('OWNER HQ.', size: 34),
+                                UiEyebrow('OWNER · $businessLabel'),
+                                const UiGap(h: 4),
+                                const UiTitle('OWNER HQ.', size: 34),
                               ],
                             ),
                           ),
                           if (docs.isNotEmpty) ...[
-                            const VoltGap(w: 8),
-                            VoltTag(
+                            const UiGap(w: 8),
+                            UiTag(
                               hasApproved ? 'APPROVED' : 'PENDING',
                               tone: hasApproved
-                                  ? VoltTagTone.volt
-                                  : VoltTagTone.orange,
+                                  ? UiTagTone.volt
+                                  : UiTagTone.orange,
                             ),
                           ],
                         ],
@@ -340,7 +340,7 @@ class OwnerDashboard extends StatelessWidget {
                                   hot: true,
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: _buildKpiTile(
                                   label: 'LIVE FIELDS',
@@ -353,7 +353,7 @@ class OwnerDashboard extends StatelessWidget {
                             ],
                           ),
 
-                          const VoltGap(h: 14),
+                          const UiGap(h: 14),
 
                           // 2x2 Quick Action grid
                           Row(
@@ -375,7 +375,7 @@ class OwnerDashboard extends StatelessWidget {
                                   },
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: _buildActionTile(
                                   icon: Icons.bar_chart_rounded,
@@ -394,7 +394,7 @@ class OwnerDashboard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const VoltGap(h: 12),
+                          const UiGap(h: 12),
                           Row(
                             children: [
                               Expanded(
@@ -413,7 +413,7 @@ class OwnerDashboard extends StatelessWidget {
                                   },
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: _buildActionTile(
                                   icon: Icons.settings_outlined,
@@ -423,7 +423,7 @@ class OwnerDashboard extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text("COMING SOON."),
-                                        backgroundColor: Volt.surface2,
+                                        backgroundColor: Ui.surface2,
                                       ),
                                     );
                                   },
@@ -432,20 +432,20 @@ class OwnerDashboard extends StatelessWidget {
                             ],
                           ),
 
-                          const VoltGap(h: 22),
-                          VoltSectionHeader(
+                          const UiGap(h: 22),
+                          UiSectionHeader(
                             'YOUR EMPIRE',
                             trailing: '${docs.length} TOTAL',
                           ),
-                          const VoltGap(h: 12),
+                          const UiGap(h: 12),
 
                           if (snapshot.hasError)
-                            VoltPanel(
+                            UiPanel(
                               child: Text(
                                 "ERROR:\n${snapshot.error}",
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 13,
-                                  color: Volt.red,
+                                  color: Ui.red,
                                   weight: FontWeight.w700,
                                 ),
                               ),
@@ -455,12 +455,12 @@ class OwnerDashboard extends StatelessWidget {
                               padding: EdgeInsets.symmetric(vertical: 36),
                               child: Center(
                                 child: CircularProgressIndicator(
-                                  color: Volt.volt,
+                                  color: Ui.volt,
                                 ),
                               ),
                             )
                           else if (docs.isEmpty)
-                            VoltPanel(
+                            UiPanel(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                                 vertical: 32,
@@ -470,21 +470,21 @@ class OwnerDashboard extends StatelessWidget {
                                   const Icon(
                                     Icons.stadium_outlined,
                                     size: 38,
-                                    color: Volt.muted,
+                                    color: Ui.muted,
                                   ),
-                                  const VoltGap(h: 12),
-                                  const VoltTitle(
+                                  const UiGap(h: 12),
+                                  const UiTitle(
                                     'NO ARENAS YET.',
                                     size: 22,
-                                    color: Volt.muted,
+                                    color: Ui.muted,
                                   ),
-                                  const VoltGap(h: 6),
+                                  const UiGap(h: 6),
                                   Text(
                                     'Tap + NEW FIELD to register your first venue.',
                                     textAlign: TextAlign.center,
-                                    style: Volt.body(
+                                    style: Ui.body(
                                       size: 12,
-                                      color: Volt.muted,
+                                      color: Ui.muted,
                                     ),
                                   ),
                                 ],
@@ -521,7 +521,7 @@ class OwnerDashboard extends StatelessWidget {
                                       content: Text(
                                         "ARENA PENDING APPROVAL.",
                                       ),
-                                      backgroundColor: Volt.surface2,
+                                      backgroundColor: Ui.surface2,
                                     ),
                                   );
                                 }
@@ -529,8 +529,7 @@ class OwnerDashboard extends StatelessWidget {
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 13),
-                                child: VoltCard(
-                                  watermark: 'HQ',
+                                child: UiCard(
                                   onTap: handleTap,
                                   child: Column(
                                     crossAxisAlignment:
@@ -543,35 +542,35 @@ class OwnerDashboard extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Expanded(
-                                            child: VoltTitle(
+                                            child: UiTitle(
                                               fieldName,
                                               size: 25,
                                             ),
                                           ),
-                                          const VoltGap(w: 10),
-                                          VoltTag(
+                                          const UiGap(w: 10),
+                                          UiTag(
                                             isApproved ? 'LIVE' : 'PENDING',
                                             tone: isApproved
-                                                ? VoltTagTone.volt
-                                                : VoltTagTone.orange,
+                                                ? UiTagTone.volt
+                                                : UiTagTone.orange,
                                           ),
                                         ],
                                       ),
-                                      const VoltGap(h: 8),
+                                      const UiGap(h: 8),
                                       Row(
                                         children: [
                                           const Icon(
                                             Icons.location_on_outlined,
                                             size: 14,
-                                            color: Volt.muted,
+                                            color: Ui.muted,
                                           ),
-                                          const VoltGap(w: 5),
+                                          const UiGap(w: 5),
                                           Expanded(
                                             child: Text(
                                               displayLocation.toUpperCase(),
-                                              style: Volt.body(
+                                              style: Ui.body(
                                                 size: 11,
-                                                color: Volt.muted,
+                                                color: Ui.muted,
                                                 weight: FontWeight.w700,
                                                 letterSpacing: 0.7,
                                               ),
@@ -581,14 +580,14 @@ class OwnerDashboard extends StatelessWidget {
                                           ),
                                         ],
                                       ),
-                                      const VoltGap(h: 16),
-                                      VoltButton(
+                                      const UiGap(h: 16),
+                                      UiButton(
                                         isApproved
                                             ? 'TAP TO MANAGE GAMES'
                                             : 'AWAITING ADMIN APPROVAL',
                                         variant: isApproved
-                                            ? VoltButtonVariant.primary
-                                            : VoltButtonVariant.dark,
+                                            ? UiButtonVariant.primary
+                                            : UiButtonVariant.dark,
                                         height: 44,
                                         arrow: isApproved,
                                         onTap: handleTap,
@@ -603,11 +602,11 @@ class OwnerDashboard extends StatelessWidget {
                     ),
 
                     // Floating pill dock
-                    VoltDock(
+                    UiDock(
                       currentIndex: 0,
                       items: [
-                        const VoltDockItem(Icons.bolt, 'Home'),
-                        VoltDockItem(
+                        const UiDockItem(Icons.bolt, 'Home'),
+                        UiDockItem(
                           Icons.add_box_outlined,
                           'New',
                           onTap: () {
@@ -619,7 +618,7 @@ class OwnerDashboard extends StatelessWidget {
                             );
                           },
                         ),
-                        VoltDockItem(
+                        UiDockItem(
                           Icons.bar_chart_rounded,
                           'Stats',
                           onTap: () {
@@ -631,7 +630,7 @@ class OwnerDashboard extends StatelessWidget {
                             );
                           },
                         ),
-                        VoltDockItem(
+                        UiDockItem(
                           Icons.sports_soccer_outlined,
                           'Feed',
                           onTap: () {

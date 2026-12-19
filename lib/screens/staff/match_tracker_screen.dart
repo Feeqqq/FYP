@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'dart:convert';
 import '../../data/match_repository.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class MatchTrackerScreen extends StatefulWidget {
   final String matchId;
@@ -37,10 +37,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           SnackBar(
             content: Text(
               'CHECK-IN FAILED: $e',
-              style: Volt.body(
-                  size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(
+                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -80,10 +80,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           SnackBar(
             content: Text(
               "MATCH FINALIZED. RESULTS DEPLOYED.",
-              style: Volt.body(
-                  size: 12.5, color: Volt.onVolt, weight: FontWeight.w800),
+              style: Ui.body(
+                  size: 12.5, color: Ui.onVolt, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.green,
+            backgroundColor: Ui.green,
           ),
         );
       }
@@ -93,10 +93,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           SnackBar(
             content: Text(
               "Error: $e",
-              style: Volt.body(
-                  size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(
+                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -120,8 +120,8 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: StreamBuilder<Map<String, dynamic>?>(
             stream: MatchRepository.watchMatch(widget.matchId),
@@ -131,21 +131,21 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 12, Volt.pagePad, 0),
+                          Ui.pagePad, 12, Ui.pagePad, 0),
                       child: Row(
                         children: [
-                          VoltIconButton(
+                          UiIconButton(
                             Icons.arrow_back,
                             onTap: () => Navigator.pop(context),
                           ),
-                          const VoltGap(w: 12),
+                          const UiGap(w: 12),
                           const Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                VoltEyebrow('STAFF · MATCH DAY'),
-                                VoltGap(h: 4),
-                                VoltTitle('GROUND CONTROL', size: 30),
+                                UiEyebrow('STAFF · MATCH DAY'),
+                                UiGap(h: 4),
+                                UiTitle('GROUND CONTROL', size: 30),
                               ],
                             ),
                           ),
@@ -154,7 +154,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                     ),
                     const Expanded(
                       child: Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       ),
                     ),
                   ],
@@ -223,25 +223,25 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   // ---- Header ----
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                        Volt.pagePad, 12, Volt.pagePad, 10),
+                        Ui.pagePad, 12, Ui.pagePad, 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            VoltIconButton(
+                            UiIconButton(
                               Icons.arrow_back,
                               onTap: () => Navigator.pop(context),
                             ),
-                            const VoltGap(w: 12),
+                            const UiGap(w: 12),
                             const Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  VoltEyebrow('STAFF · MATCH DAY'),
-                                  VoltGap(h: 4),
-                                  VoltTitle(
+                                  UiEyebrow('STAFF · MATCH DAY'),
+                                  UiGap(h: 4),
+                                  UiTitle(
                                     'GROUND CONTROL',
                                     size: 30,
                                     maxLines: 1,
@@ -249,23 +249,23 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                                 ],
                               ),
                             ),
-                            const VoltGap(w: 8),
-                            VoltTag(
+                            const UiGap(w: 8),
+                            UiTag(
                               isEnded ? 'ENDED' : 'LIVE',
                               tone: isEnded
-                                  ? VoltTagTone.neutral
-                                  : VoltTagTone.live,
+                                  ? UiTagTone.neutral
+                                  : UiTagTone.live,
                             ),
                           ],
                         ),
-                        const VoltGap(h: 10),
+                        const UiGap(h: 10),
                         Text(
                           metaLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Volt.body(
+                          style: Ui.body(
                             size: 10,
-                            color: Volt.muted,
+                            color: Ui.muted,
                             weight: FontWeight.w800,
                             letterSpacing: 1.4,
                           ),
@@ -278,7 +278,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 4, Volt.pagePad, 16),
+                          Ui.pagePad, 4, Ui.pagePad, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -291,26 +291,26 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                             isEnded,
                           ),
 
-                          const VoltGap(h: 14),
+                          const UiGap(h: 14),
 
                           // Mode actions row
                           Row(
                             children: [
                               Expanded(
-                                child: VoltButton(
+                                child: UiButton(
                                   'SCAN QR',
-                                  variant: VoltButtonVariant.dark,
+                                  variant: UiButtonVariant.dark,
                                   height: 46,
                                   onTap: () => _openScanner(context),
                                 ),
                               ),
-                              const VoltGap(w: 10),
+                              const UiGap(w: 10),
                               Expanded(
-                                child: VoltButton(
+                                child: UiButton(
                                   _activeTab == "CHECK-IN"
                                       ? 'TRACKER'
                                       : 'CHECK-IN',
-                                  variant: VoltButtonVariant.ghost,
+                                  variant: UiButtonVariant.ghost,
                                   height: 46,
                                   onTap: () => setState(() => _activeTab =
                                       _activeTab == "CHECK-IN"
@@ -321,22 +321,22 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                             ],
                           ),
 
-                          const VoltGap(h: 14),
+                          const UiGap(h: 14),
 
                           // Tab indicator chips
                           Row(
                             children: [
                               Expanded(
-                                child: VoltChip(
+                                child: UiChip(
                                   'PLAYERS LIST',
                                   selected: _activeTab == "CHECK-IN",
                                   onTap: () =>
                                       setState(() => _activeTab = "CHECK-IN"),
                                 ),
                               ),
-                              const VoltGap(w: 8),
+                              const UiGap(w: 8),
                               Expanded(
-                                child: VoltChip(
+                                child: UiChip(
                                   'MATCH STATS',
                                   selected: _activeTab == "STATS",
                                   onTap: () =>
@@ -346,7 +346,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                             ],
                           ),
 
-                          const VoltGap(h: 18),
+                          const UiGap(h: 18),
 
                           // Content
                           if (joined.isEmpty)
@@ -377,10 +377,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   // ---- Sticky bottom action ----
                   Container(
                     padding: const EdgeInsets.fromLTRB(
-                        Volt.pagePad, 12, Volt.pagePad, 16),
+                        Ui.pagePad, 12, Ui.pagePad, 16),
                     decoration: const BoxDecoration(
-                      color: Volt.canvas,
-                      border: Border(top: BorderSide(color: Volt.hairline)),
+                      color: Ui.canvas,
+                      border: Border(top: BorderSide(color: Ui.hairline)),
                     ),
                     child: _buildSaveStatsButton(
                       isEnded,
@@ -404,8 +404,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     int totalPlayers,
     bool isEnded,
   ) {
-    return VoltCard(
-      watermark: 'VS',
+    return UiCard(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       child: Column(
         children: [
@@ -416,12 +415,12 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
               Expanded(
                 child: Column(
                   children: [
-                    const VoltEyebrow('SQUAD BLUE', color: Volt.squadBlueTint),
-                    const VoltGap(h: 6),
-                    VoltNumber(
+                    const UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
+                    const UiGap(h: 6),
+                    UiNumber(
                       blueScore.toString(),
                       size: 54,
-                      color: Volt.volt,
+                      color: Ui.volt,
                     ),
                   ],
                 ),
@@ -431,9 +430,9 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                 child: Text(
                   isEnded ? 'FINAL\nENDED' : 'LIVE\nJUMBOTRON',
                   textAlign: TextAlign.center,
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 9,
-                    color: Volt.muted,
+                    color: Ui.muted,
                     weight: FontWeight.w800,
                     letterSpacing: 1.4,
                   ),
@@ -442,31 +441,31 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
               Expanded(
                 child: Column(
                   children: [
-                    const VoltEyebrow('SQUAD ORANGE',
-                        color: Volt.squadOrangeTint),
-                    const VoltGap(h: 6),
-                    VoltNumber(
+                    const UiEyebrow('SQUAD ORANGE',
+                        color: Ui.squadOrangeTint),
+                    const UiGap(h: 6),
+                    UiNumber(
                       orangeScore.toString(),
                       size: 54,
-                      color: Volt.squadOrangeTint,
+                      color: Ui.squadOrangeTint,
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const VoltGap(h: 14),
-          VoltProgress(totalPlayers == 0 ? 0 : arrivedPlayers / totalPlayers),
-          const VoltGap(h: 8),
+          const UiGap(h: 14),
+          UiProgress(totalPlayers == 0 ? 0 : arrivedPlayers / totalPlayers),
+          const UiGap(h: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const VoltEyebrow('SQUAD ARRIVED', color: Volt.muted),
+              const UiEyebrow('SQUAD ARRIVED', color: Ui.muted),
               Text(
                 "$arrivedPlayers / $totalPlayers IN",
-                style: Volt.body(
+                style: Ui.body(
                   size: 10,
-                  color: Volt.ink,
+                  color: Ui.ink,
                   weight: FontWeight.w800,
                   letterSpacing: 1.4,
                 ),
@@ -491,46 +490,46 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        VoltField(
+        UiField(
           hint: 'SEARCH PLAYER...',
           icon: Icons.search,
           onChanged: (val) => setState(() => _searchQuery = val),
         ),
-        const VoltGap(h: 18),
-        VoltSectionHeader(
+        const UiGap(h: 18),
+        UiSectionHeader(
           'CHECK-IN',
           trailing: '$arrivedPlayers / $totalPlayers IN',
         ),
-        const VoltGap(h: 12),
+        const UiGap(h: 12),
         if (squadBlue.isNotEmpty) ...[
           const Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: VoltEyebrow('SQUAD BLUE', color: Volt.squadBlueTint),
+            child: UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
           ),
-          VoltPanel(
+          UiPanel(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (int i = 0; i < squadBlue.length; i++) ...[
-                  if (i > 0) Container(height: 1, color: Volt.hairline),
+                  if (i > 0) Container(height: 1, color: Ui.hairline),
                   _buildCheckInRow(squadBlue[i], checkedIn, isBlue: true),
                 ],
               ],
             ),
           ),
-          const VoltGap(h: 16),
+          const UiGap(h: 16),
         ],
         if (squadOrange.isNotEmpty) ...[
           const Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: VoltEyebrow('SQUAD ORANGE', color: Volt.squadOrangeTint),
+            child: UiEyebrow('SQUAD ORANGE', color: Ui.squadOrangeTint),
           ),
-          VoltPanel(
+          UiPanel(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 for (int i = 0; i < squadOrange.length; i++) ...[
-                  if (i > 0) Container(height: 1, color: Volt.hairline),
+                  if (i > 0) Container(height: 1, color: Ui.hairline),
                   _buildCheckInRow(squadOrange[i], checkedIn, isBlue: false),
                 ],
               ],
@@ -566,18 +565,18 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
 
     return InkWell(
       onTap: () => _toggleCheckIn(email, isCheckedIn),
-      borderRadius: BorderRadius.circular(Volt.rInner),
+      borderRadius: BorderRadius.circular(Ui.rInner),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            VoltAvatar(
+            UiAvatar(
               initial,
               color: isCheckedIn
-                  ? Volt.volt
-                  : (isBlue ? Volt.squadBlueTint : Volt.squadOrangeTint),
+                  ? Ui.volt
+                  : (isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint),
             ),
-            const VoltGap(w: 12),
+            const UiGap(w: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,22 +585,22 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                     displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 13.5,
-                      color: Volt.ink,
+                      color: Ui.ink,
                       weight: FontWeight.w700,
                     ),
                   ),
-                  const VoltGap(h: 2),
+                  const UiGap(h: 2),
                   Text(
                     position == teamLabel
                         ? teamLabel
                         : '$position · $teamLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 9.5,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w800,
                       letterSpacing: 1.2,
                     ),
@@ -609,15 +608,15 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                 ],
               ),
             ),
-            const VoltGap(w: 10),
+            const UiGap(w: 10),
             Container(
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: isCheckedIn ? Volt.volt : Colors.transparent,
+                color: isCheckedIn ? Ui.volt : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isCheckedIn ? Volt.volt : Volt.hairlineStrong,
+                  color: isCheckedIn ? Ui.volt : Ui.hairlineStrong,
                   width: 1.5,
                 ),
               ),
@@ -625,7 +624,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
               child: Icon(
                 isCheckedIn ? Icons.check : Icons.add,
                 size: 16,
-                color: isCheckedIn ? Volt.onVolt : Volt.muted,
+                color: isCheckedIn ? Ui.onVolt : Ui.muted,
               ),
             ),
           ],
@@ -655,11 +654,11 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        VoltSectionHeader(
+        UiSectionHeader(
           'MATCH STATS',
           trailing: '${activeBlue.length + activeOrange.length} ON PITCH',
         ),
-        const VoltGap(h: 12),
+        const UiGap(h: 12),
         if (activeBlue.isEmpty && activeOrange.isEmpty)
           _buildEmptyState(
             "PITCH IS EMPTY.",
@@ -669,7 +668,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           if (activeBlue.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.only(left: 4, bottom: 8),
-              child: VoltEyebrow('SQUAD BLUE', color: Volt.squadBlueTint),
+              child: UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
             ),
             GridView.builder(
               shrinkWrap: true,
@@ -683,16 +682,16 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
               itemCount: activeBlue.length,
               itemBuilder: (context, index) => _buildGridCard(
                 activeBlue[index],
-                Volt.squadBlueTint,
+                Ui.squadBlueTint,
                 isEnded,
               ),
             ),
-            const VoltGap(h: 20),
+            const UiGap(h: 20),
           ],
           if (activeOrange.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.only(left: 4, bottom: 8),
-              child: VoltEyebrow('SQUAD ORANGE', color: Volt.squadOrangeTint),
+              child: UiEyebrow('SQUAD ORANGE', color: Ui.squadOrangeTint),
             ),
             GridView.builder(
               shrinkWrap: true,
@@ -706,7 +705,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
               itemCount: activeOrange.length,
               itemBuilder: (context, index) => _buildGridCard(
                 activeOrange[index],
-                Volt.squadOrangeTint,
+                Ui.squadOrangeTint,
                 isEnded,
               ),
             ),
@@ -733,7 +732,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(Volt.rInner),
+      borderRadius: BorderRadius.circular(Ui.rInner),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: isEnded
@@ -741,54 +740,54 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   SnackBar(
                     content: Text(
                       "MATCH ENDED. STATS LOCKED.",
-                      style: Volt.body(
+                      style: Ui.body(
                           size: 12.5,
-                          color: Volt.ink,
+                          color: Ui.ink,
                           weight: FontWeight.w800),
                     ),
-                    backgroundColor: Volt.surface2,
+                    backgroundColor: Ui.surface2,
                   ),
                 )
             : () => _showActionPad(email, fullName, teamColor),
-        child: VoltPanel(
+        child: UiPanel(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              VoltAvatar(initials, size: 42, color: teamColor),
-              const VoltGap(h: 8),
+              UiAvatar(initials, size: 42, color: teamColor),
+              const UiGap(h: 8),
               Text(
                 fullName,
                 maxLines: 1,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: Volt.body(
+                style: Ui.body(
                   size: 10.5,
-                  color: Volt.ink,
+                  color: Ui.ink,
                   weight: FontWeight.w800,
                   letterSpacing: 0.4,
                 ),
               ),
-              const VoltGap(h: 6),
+              const UiGap(h: 6),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 4,
                 runSpacing: 2,
                 children: [
                   if (goals > 0)
-                    _buildMiniStat("⚽$goals", Volt.volt),
+                    _buildMiniStat("⚽$goals", Ui.volt),
                   if (assists > 0)
-                    _buildMiniStat("👟$assists", Volt.squadBlueTint),
+                    _buildMiniStat("👟$assists", Ui.squadBlueTint),
                   if (yellow > 0)
-                    _buildMiniStat("🟨$yellow", Volt.volt),
+                    _buildMiniStat("🟨$yellow", Ui.volt),
                   if (red > 0)
-                    _buildMiniStat("🟥$red", Volt.red),
+                    _buildMiniStat("🟥$red", Ui.red),
                   if (goals == 0 && assists == 0 && yellow == 0 && red == 0)
                     Text(
                       "—",
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 10,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w700,
                       ),
                     ),
@@ -804,16 +803,16 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   Widget _buildMiniStat(String text, Color color) {
     return Text(
       text,
-      style: Volt.body(size: 10, color: color, weight: FontWeight.w800),
+      style: Ui.body(size: 10, color: color, weight: FontWeight.w800),
     );
   }
 
   void _showActionPad(String email, String playerName, Color teamColor) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Volt.rCard)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
       ),
       builder: (BuildContext context) {
         return SafeArea(
@@ -822,74 +821,74 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const VoltEyebrow('TAP TO ADD · HOLD TO UNDO',
-                    color: Volt.muted),
-                const VoltGap(h: 8),
-                VoltTitle(playerName, size: 28, color: teamColor),
-                const VoltGap(h: 20),
+                const UiEyebrow('TAP TO ADD · HOLD TO UNDO',
+                    color: Ui.muted),
+                const UiGap(h: 8),
+                UiTitle(playerName, size: 28, color: teamColor),
+                const UiGap(h: 20),
                 Row(
                   children: [
                     Expanded(
                       child: _buildActionBtn(
                         "GOAL",
                         "⚽",
-                        bg: Volt.volt,
-                        fg: Volt.onVolt,
-                        border: Volt.volt,
+                        bg: Ui.volt,
+                        fg: Ui.onVolt,
+                        border: Ui.volt,
                         email: email,
                         statType: 'goals',
                       ),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     Expanded(
                       child: _buildActionBtn(
                         "ASSIST",
                         "👟",
-                        bg: Volt.squadBlueDim,
-                        fg: Volt.squadBlueTint,
-                        border: Volt.squadBlue,
+                        bg: Ui.squadBlueDim,
+                        fg: Ui.squadBlueTint,
+                        border: Ui.squadBlue,
                         email: email,
                         statType: 'assists',
                       ),
                     ),
                   ],
                 ),
-                const VoltGap(h: 12),
+                const UiGap(h: 12),
                 Row(
                   children: [
                     Expanded(
                       child: _buildActionBtn(
                         "YELLOW",
                         "🟨",
-                        bg: Volt.voltDim,
-                        fg: Volt.volt,
-                        border: Volt.volt,
+                        bg: Ui.voltDim,
+                        fg: Ui.volt,
+                        border: Ui.volt,
                         email: email,
                         statType: 'yellow',
                       ),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     Expanded(
                       child: _buildActionBtn(
                         "RED",
                         "🟥",
-                        bg: Volt.heatDim,
-                        fg: Volt.red,
-                        border: Volt.red,
+                        bg: Ui.heatDim,
+                        fg: Ui.red,
+                        border: Ui.red,
                         email: email,
                         statType: 'red',
                       ),
                     ),
                   ],
                 ),
-                const VoltGap(h: 18),
+                const UiGap(h: 18),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Text(
                     "Hold any button to Undo (-1)",
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 12,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w600,
                     ),
                   ),
@@ -914,7 +913,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Volt.rInner),
+        borderRadius: BorderRadius.circular(Ui.rInner),
         side: BorderSide(color: border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -932,10 +931,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           child: Column(
             children: [
               Text(icon, style: const TextStyle(fontSize: 26)),
-              const VoltGap(h: 6),
+              const UiGap(h: 6),
               Text(
                 label,
-                style: Volt.body(
+                style: Ui.body(
                   size: 12,
                   color: fg,
                   weight: FontWeight.w800,
@@ -951,14 +950,14 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
 
   Widget _buildSaveStatsButton(bool isEnded, int finalBlue, int finalOrange) {
     if (isEnded) {
-      return const VoltButton(
+      return const UiButton(
         'MATCH FINALIZED',
-        variant: VoltButtonVariant.dark,
+        variant: UiButtonVariant.dark,
         height: 58,
         onTap: null,
       );
     }
-    return VoltButton(
+    return UiButton(
       'FINALIZE MATCH',
       arrow: true,
       height: 58,
@@ -970,19 +969,19 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   }
 
   Widget _buildEmptyState(String title, String subtitle) {
-    return VoltPanel(
+    return UiPanel(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.groups_outlined, size: 44, color: Volt.muted),
-          const VoltGap(h: 12),
-          VoltTitle(title, size: 22, align: TextAlign.center),
-          const VoltGap(h: 6),
+          const Icon(Icons.groups_outlined, size: 44, color: Ui.muted),
+          const UiGap(h: 12),
+          UiTitle(title, size: 22, align: TextAlign.center),
+          const UiGap(h: 6),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: Volt.body(size: 12.5, color: Volt.muted),
+            style: Ui.body(size: 12.5, color: Ui.muted),
           ),
         ],
       ),
@@ -1032,13 +1031,13 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
       SnackBar(
         content: Text(
           message,
-          style: Volt.body(
+          style: Ui.body(
             size: 12.5,
-            color: success ? Volt.onVolt : Volt.ink,
+            color: success ? Ui.onVolt : Ui.ink,
             weight: FontWeight.w800,
           ),
         ),
-        backgroundColor: success ? Volt.green : Volt.red,
+        backgroundColor: success ? Ui.green : Ui.red,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -1050,7 +1049,7 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
+      backgroundColor: Ui.canvas,
       body: Stack(
         children: [
           MobileScanner(
@@ -1066,30 +1065,30 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                  Volt.pagePad, 12, Volt.pagePad, 0),
-              child: VoltPanel(
+                  Ui.pagePad, 12, Ui.pagePad, 0),
+              child: UiPanel(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.close,
                       size: 38,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     const Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('GROUND CONTROL'),
-                          VoltGap(h: 2),
-                          VoltTitle('SCANNER ACTIVE', size: 22),
+                          UiEyebrow('GROUND CONTROL'),
+                          UiGap(h: 2),
+                          UiTitle('SCANNER ACTIVE', size: 22),
                         ],
                       ),
                     ),
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.flashlight_on,
                       size: 38,
                       onTap: () => cameraController.toggleTorch(),
@@ -1107,10 +1106,10 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
               height: 250,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: _isProcessing ? Volt.muted : Volt.volt,
+                  color: _isProcessing ? Ui.muted : Ui.volt,
                   width: 3,
                 ),
-                borderRadius: BorderRadius.circular(Volt.rCard),
+                borderRadius: BorderRadius.circular(Ui.rCard),
               ),
             ),
           ),
@@ -1118,31 +1117,31 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
           // Bottom match status card
           Positioned(
             bottom: 32,
-            left: Volt.pagePad,
-            right: Volt.pagePad,
+            left: Ui.pagePad,
+            right: Ui.pagePad,
             child: SafeArea(
               top: false,
-              child: VoltCard(
+              child: UiCard(
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    VoltTitle(
+                    UiTitle(
                       widget.matchTitle,
                       size: 22,
                       align: TextAlign.center,
                     ),
-                    const VoltGap(h: 10),
+                    const UiGap(h: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        VoltTag(
+                        UiTag(
                           _isProcessing ? 'PROCESSING' : 'READY',
                           tone: _isProcessing
-                              ? VoltTagTone.orange
-                              : VoltTagTone.volt,
+                              ? UiTagTone.orange
+                              : UiTagTone.volt,
                         ),
-                        const VoltGap(w: 10),
+                        const UiGap(w: 10),
                         Flexible(
                           child: Text(
                             _isProcessing
@@ -1150,10 +1149,10 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
                                 : "ALIGN TICKET IN SIGHTS",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Volt.body(
+                            style: Ui.body(
                               size: 11,
                               color:
-                                  _isProcessing ? Volt.heatTint : Volt.muted,
+                                  _isProcessing ? Ui.heatTint : Ui.muted,
                               weight: FontWeight.w800,
                               letterSpacing: 1.0,
                             ),

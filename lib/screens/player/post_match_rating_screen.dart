@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class PostMatchRatingScreen extends StatefulWidget {
   final String matchId;
@@ -68,13 +68,13 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
           SnackBar(
             content: Text(
               "REPUTATION SCORES LOCKED IN.",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.green,
+            backgroundColor: Ui.green,
           ),
         );
         Navigator.pop(context);
@@ -85,13 +85,13 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
           SnackBar(
             content: Text(
               "SYSTEM ERROR: $e",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isSubmitting = false);
@@ -102,8 +102,8 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,20 +111,20 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 12),
+                    Ui.pagePad, 14, Ui.pagePad, 12),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('POST-MATCH'),
-                        VoltGap(h: 4),
-                        VoltTitle('RATE SQUAD', size: 34),
+                        UiEyebrow('POST-MATCH'),
+                        UiGap(h: 4),
+                        UiTitle('RATE SQUAD', size: 34),
                       ],
                     ),
                   ],
@@ -137,7 +137,7 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -165,31 +165,31 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                         Expanded(
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.fromLTRB(
-                                Volt.pagePad, 8, Volt.pagePad, 20),
+                                Ui.pagePad, 8, Ui.pagePad, 20),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const VoltTitle("REPUTATION MATTERS.", size: 30),
-                                const VoltGap(h: 6),
+                                const UiTitle("REPUTATION MATTERS.", size: 30),
+                                const UiGap(h: 6),
                                 Text(
                                   "Rate your teammates to build the JomBola community. Opponents are optional.",
-                                  style: Volt.body(
-                                      size: 12.5, color: Volt.muted),
+                                  style: Ui.body(
+                                      size: 12.5, color: Ui.muted),
                                 ),
-                                const VoltGap(h: 24),
+                                const UiGap(h: 24),
 
                                 // --- TEAMMATES ---
-                                const VoltSectionHeader(
+                                const UiSectionHeader(
                                   "YOUR SQUAD",
                                   trailing: "REQUIRED",
                                 ),
-                                const VoltGap(h: 12),
+                                const UiGap(h: 12),
                                 if (teammates.isEmpty)
-                                  VoltPanel(
+                                  UiPanel(
                                     child: Text(
                                       "No teammates attended.",
-                                      style: Volt.body(
-                                          size: 12.5, color: Volt.muted),
+                                      style: Ui.body(
+                                          size: 12.5, color: Ui.muted),
                                     ),
                                   )
                                 else
@@ -205,20 +205,20 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                                     ),
                                   ),
 
-                                const VoltGap(h: 22),
+                                const UiGap(h: 22),
 
                                 // --- OPPONENTS ---
-                                const VoltSectionHeader(
+                                const UiSectionHeader(
                                   "OPPONENTS",
                                   trailing: "OPTIONAL",
                                 ),
-                                const VoltGap(h: 12),
+                                const UiGap(h: 12),
                                 if (opponents.isEmpty)
-                                  VoltPanel(
+                                  UiPanel(
                                     child: Text(
                                       "No opponents attended.",
-                                      style: Volt.body(
-                                          size: 12.5, color: Volt.muted),
+                                      style: Ui.body(
+                                          size: 12.5, color: Ui.muted),
                                     ),
                                   )
                                 else
@@ -241,14 +241,14 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                         // --- STICKY SUBMIT ---
                         Container(
                           padding: const EdgeInsets.fromLTRB(
-                              Volt.pagePad, 12, Volt.pagePad, 16),
+                              Ui.pagePad, 12, Ui.pagePad, 16),
                           decoration: const BoxDecoration(
-                            color: Volt.canvas,
+                            color: Ui.canvas,
                             border: Border(
-                              top: BorderSide(color: Volt.hairline),
+                              top: BorderSide(color: Ui.hairline),
                             ),
                           ),
-                          child: VoltButton(
+                          child: UiButton(
                             "SUBMIT RATING",
                             arrow: true,
                             height: 58,
@@ -265,13 +265,13 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                                         SnackBar(
                                           content: Text(
                                             "RATE ALL TEAMMATES TO CONTINUE.",
-                                            style: Volt.body(
+                                            style: Ui.body(
                                               size: 12.5,
-                                              color: Volt.ink,
+                                              color: Ui.ink,
                                               weight: FontWeight.w800,
                                             ),
                                           ),
-                                          backgroundColor: Volt.surface2,
+                                          backgroundColor: Ui.surface2,
                                         ),
                                       );
                                       return;
@@ -301,27 +301,27 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
     int currentStars = _ratings[email] ?? 0;
     String initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P';
 
-    return VoltCard(
+    return UiCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              VoltAvatar(
+              UiAvatar(
                 initial,
                 size: 38,
-                color: isTeammate ? Volt.volt : Volt.heatTint,
+                color: isTeammate ? Ui.volt : Ui.heatTint,
               ),
-              const VoltGap(w: 12),
-              Expanded(child: VoltTitle(name, size: 20)),
-              VoltTag(
+              const UiGap(w: 12),
+              Expanded(child: UiTitle(name, size: 20)),
+              UiTag(
                 position,
-                tone: isTeammate ? VoltTagTone.volt : VoltTagTone.neutral,
+                tone: isTeammate ? UiTagTone.volt : UiTagTone.neutral,
               ),
             ],
           ),
-          const VoltGap(h: 16),
+          const UiGap(h: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(5, (index) {
@@ -333,7 +333,7 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Icon(
                     active ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: active ? Volt.volt : Volt.muted,
+                    color: active ? Ui.volt : Ui.muted,
                     size: 38,
                   ),
                 ),
@@ -341,8 +341,8 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
             }),
           ),
           if (currentStars > 0) ...[
-            const VoltGap(h: 14),
-            VoltField(
+            const UiGap(h: 14),
+            UiField(
               controller: _comments[email],
               hint: "Add a quick note (Optional)...",
             ),

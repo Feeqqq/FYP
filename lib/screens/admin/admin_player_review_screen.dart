@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/review_repository.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class AdminPlayerReviewScreen extends StatefulWidget {
   const AdminPlayerReviewScreen({super.key});
@@ -37,25 +37,25 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
           builder: (BuildContext context) {
             final isSuspend = actionType == 'SUSPEND';
             return AlertDialog(
-              backgroundColor: Volt.surface,
+              backgroundColor: Ui.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Volt.rCard),
-                side: const BorderSide(color: Volt.hairlineStrong),
+                borderRadius: BorderRadius.circular(Ui.rCard),
+                side: const BorderSide(color: Ui.hairlineStrong),
               ),
-              title: VoltTitle(
+              title: UiTitle(
                 "$actionType PLAYER?",
                 size: 26,
-                color: isSuspend ? Volt.red : Volt.ink,
+                color: isSuspend ? Ui.red : Ui.ink,
               ),
               content: Text(
                 confirmationText,
-                style: Volt.body(size: 13.5, color: Volt.muted),
+                style: Ui.body(size: 13.5, color: Ui.muted),
               ),
               actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               actions: [
-                VoltButton(
+                UiButton(
                   "CANCEL",
-                  variant: VoltButtonVariant.ghost,
+                  variant: UiButtonVariant.ghost,
                   height: 44,
                   expand: false,
                   onTap: () => Navigator.pop(context, false),
@@ -68,7 +68,7 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                     onTap: () => Navigator.pop(context, true),
                   )
                 else
-                  VoltButton(
+                  UiButton(
                     "CONFIRM",
                     height: 44,
                     expand: false,
@@ -93,9 +93,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
             SnackBar(
               content: Text(
                 "ACTION LOGGED: $actionType",
-                style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+                style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
               ),
-              backgroundColor: Volt.green,
+              backgroundColor: Ui.green,
             ),
           );
         }
@@ -105,9 +105,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
             SnackBar(
               content: Text(
                 "ERROR: $e",
-                style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+                style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
               ),
-              backgroundColor: Volt.red,
+              backgroundColor: Ui.red,
             ),
           );
         }
@@ -120,8 +120,8 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
     final canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -137,47 +137,47 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                       // Header
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad,
+                          Ui.pagePad,
                           14,
-                          Volt.pagePad,
+                          Ui.pagePad,
                           0,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (canPop) ...[
-                              VoltIconButton(
+                              UiIconButton(
                                 Icons.arrow_back,
                                 onTap: () => Navigator.pop(context),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                             ],
                             const Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  VoltEyebrow("HQ · CONDUCT"),
-                                  VoltGap(h: 6),
-                                  VoltTitle("TRIBUNAL", size: 38),
+                                  UiEyebrow("HQ · CONDUCT"),
+                                  UiGap(h: 6),
+                                  UiTitle("TRIBUNAL", size: 38),
                                 ],
                               ),
                             ),
-                            VoltTag(
+                            UiTag(
                               "${pendingReports.length} OPEN",
                               tone: pendingReports.isEmpty
-                                  ? VoltTagTone.neutral
-                                  : VoltTagTone.red,
+                                  ? UiTagTone.neutral
+                                  : UiTagTone.red,
                             ),
                           ],
                         ),
                       ),
 
-                      const VoltGap(h: 16),
+                      const UiGap(h: 16),
 
                       // Notice banner
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
-                        child: VoltPanel(
+                        padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+                        child: UiPanel(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
@@ -188,30 +188,30 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: Volt.red.withValues(alpha: 0.14),
+                                  color: Ui.red.withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(11),
                                   border: Border.all(
-                                    color: Volt.red.withValues(alpha: 0.45),
+                                    color: Ui.red.withValues(alpha: 0.45),
                                   ),
                                 ),
                                 child: const Icon(
                                   Icons.gavel_outlined,
-                                  color: Volt.red,
+                                  color: Ui.red,
                                   size: 18,
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const VoltEyebrow("ACTION REQUIRED", color: Volt.red),
-                                    const VoltGap(h: 3),
+                                    const UiEyebrow("ACTION REQUIRED", color: Ui.red),
+                                    const UiGap(h: 3),
                                     Text(
                                       "Review poor player ratings (2 stars or below).",
-                                      style: Volt.body(
+                                      style: Ui.body(
                                         size: 12.5,
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                         weight: FontWeight.w600,
                                       ),
                                     ),
@@ -223,7 +223,7 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                         ),
                       ),
 
-                      const VoltGap(h: 14),
+                      const UiGap(h: 14),
 
                       // Reports feed
                       Expanded(
@@ -231,9 +231,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                             ? Center(
                                 child: Text(
                                   "DATABASE ERROR",
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 13,
-                                    color: Volt.red,
+                                    color: Ui.red,
                                     weight: FontWeight.w800,
                                   ),
                                 ),
@@ -241,7 +241,7 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                             : snapshot.connectionState == ConnectionState.waiting
                                 ? const Center(
                                     child: CircularProgressIndicator(
-                                      color: Volt.volt,
+                                      color: Ui.volt,
                                       strokeWidth: 3,
                                     ),
                                   )
@@ -249,9 +249,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                                     ? Center(
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: Volt.pagePad,
+                                            horizontal: Ui.pagePad,
                                           ),
-                                          child: VoltPanel(
+                                          child: UiPanel(
                                             padding: const EdgeInsets.symmetric(
                                               vertical: 40,
                                               horizontal: 24,
@@ -262,21 +262,21 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                                                 const Icon(
                                                   Icons.verified_user_outlined,
                                                   size: 52,
-                                                  color: Volt.hairlineStrong,
+                                                  color: Ui.hairlineStrong,
                                                 ),
-                                                const VoltGap(h: 14),
-                                                const VoltTitle(
+                                                const UiGap(h: 14),
+                                                const UiTitle(
                                                   "NO PENDING REPORTS.",
                                                   size: 22,
-                                                  color: Volt.muted,
+                                                  color: Ui.muted,
                                                   align: TextAlign.center,
                                                 ),
-                                                const VoltGap(h: 6),
+                                                const UiGap(h: 6),
                                                 Text(
                                                   "All conduct cases have been resolved.",
-                                                  style: Volt.body(
+                                                  style: Ui.body(
                                                     size: 13,
-                                                    color: Volt.muted,
+                                                    color: Ui.muted,
                                                   ),
                                                   textAlign: TextAlign.center,
                                                 ),
@@ -287,9 +287,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                                       )
                                     : ListView.builder(
                                         padding: const EdgeInsets.fromLTRB(
-                                          Volt.pagePad,
+                                          Ui.pagePad,
                                           0,
-                                          Volt.pagePad,
+                                          Ui.pagePad,
                                           24,
                                         ),
                                         itemCount: pendingReports.length,
@@ -322,32 +322,32 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
     final String matchContext = (data['matchFieldName'] ?? 'Unknown Match').toString();
     final String displayName = reportedEmail.split('@')[0].toUpperCase();
     final String initial = displayName.isNotEmpty ? displayName[0] : '?';
-    final Color ratingColor = rating <= 1 ? Volt.red : Volt.heat;
+    final Color ratingColor = rating <= 1 ? Ui.red : Ui.heat;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: VoltCard(
+      child: UiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                VoltAvatar(initial, color: rating <= 1 ? Volt.red : Volt.heatTint, size: 40),
-                const VoltGap(w: 12),
+                UiAvatar(initial, color: rating <= 1 ? Ui.red : Ui.heatTint, size: 40),
+                const UiGap(w: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      VoltTitle(displayName, size: 22),
-                      const VoltGap(h: 4),
+                      UiTitle(displayName, size: 22),
+                      const UiGap(h: 4),
                       Text(
                         "MATCH · ${matchContext.toUpperCase()}",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 10.5,
-                          color: Volt.muted,
+                          color: Ui.muted,
                           weight: FontWeight.w700,
                           letterSpacing: 0.6,
                         ),
@@ -355,66 +355,66 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                     ],
                   ),
                 ),
-                const VoltGap(w: 10),
+                const UiGap(w: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: ratingColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(Volt.rInner),
+                    borderRadius: BorderRadius.circular(Ui.rInner),
                     border: Border.all(color: ratingColor.withValues(alpha: 0.45)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      VoltNumber(rating.toString(), size: 28, color: ratingColor),
-                      const VoltGap(w: 4),
+                      UiNumber(rating.toString(), size: 28, color: ratingColor),
+                      const UiGap(w: 4),
                       Icon(Icons.star, color: ratingColor, size: 16),
                     ],
                   ),
                 ),
               ],
             ),
-            const VoltGap(h: 14),
-            VoltPanel(
+            const UiGap(h: 14),
+            UiPanel(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const VoltEyebrow("REVIEWER COMMENTS", color: Volt.muted),
-                  const VoltGap(h: 6),
+                  const UiEyebrow("REVIEWER COMMENTS", color: Ui.muted),
+                  const UiGap(h: 6),
                   Text(
                     '"$reason"',
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 13.5,
-                      color: Volt.ink,
+                      color: Ui.ink,
                       weight: FontWeight.w500,
                     ).copyWith(fontStyle: FontStyle.italic),
                   ),
                 ],
               ),
             ),
-            const VoltGap(h: 14),
+            const UiGap(h: 14),
             Row(
               children: [
                 Expanded(
-                  child: VoltButton(
+                  child: UiButton(
                     "DISMISS",
-                    variant: VoltButtonVariant.ghost,
+                    variant: UiButtonVariant.ghost,
                     height: 44,
                     onTap: () => _takeAction(reportId, targetUserId, 'DISMISS'),
                   ),
                 ),
-                const VoltGap(w: 8),
+                const UiGap(w: 8),
                 Expanded(
-                  child: VoltButton(
+                  child: UiButton(
                     "WARN",
-                    variant: VoltButtonVariant.dark,
+                    variant: UiButtonVariant.dark,
                     height: 44,
                     onTap: () => _takeAction(reportId, targetUserId, 'WARN'),
                   ),
                 ),
-                const VoltGap(w: 8),
+                const UiGap(w: 8),
                 Expanded(
                   child: _buildDangerPillButton(
                     "SUSPEND",
@@ -436,12 +436,12 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
     double height = 44,
     bool expand = true,
   }) {
-    final radius = BorderRadius.circular(Volt.rPill);
+    final radius = BorderRadius.circular(Ui.rPill);
     return Material(
-      color: Volt.red.withValues(alpha: 0.14),
+      color: Ui.red.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: Volt.red.withValues(alpha: 0.55)),
+        side: BorderSide(color: Ui.red.withValues(alpha: 0.55)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -456,9 +456,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                 label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Volt.body(
+                style: Ui.body(
                   size: 12.5,
-                  color: Volt.red,
+                  color: Ui.red,
                   weight: FontWeight.w800,
                   letterSpacing: 1.0,
                 ),

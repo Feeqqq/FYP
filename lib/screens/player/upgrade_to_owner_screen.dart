@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../owner/owner_dashboard.dart';
 
 class UpgradeToOwnerScreen extends StatefulWidget {
@@ -34,13 +34,13 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
         SnackBar(
           content: Text(
             "WE NEED YOUR DETAILS TO UPGRADE YOU.",
-            style: Volt.body(
+            style: Ui.body(
               size: 12.5,
-              color: Volt.ink,
+              color: Ui.ink,
               weight: FontWeight.w800,
             ),
           ),
-          backgroundColor: Volt.surface2,
+          backgroundColor: Ui.surface2,
         ),
       );
       return;
@@ -72,13 +72,13 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
           SnackBar(
             content: Text(
               "WELCOME TO THE BIG LEAGUES.",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.heat,
+            backgroundColor: Ui.heat,
           ),
         );
       }
@@ -88,13 +88,13 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
           SnackBar(
             content: Text(
               "Error: ${errorMessage(e)}",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isLoading = false);
@@ -105,38 +105,37 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-                Volt.pagePad, 14, Volt.pagePad, 32),
+                Ui.pagePad, 14, Ui.pagePad, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ---- Header ----
                 Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('PARTNER PROGRAM'),
-                        VoltGap(h: 4),
-                        VoltTitle('FIELD OWNER', size: 34),
+                        UiEyebrow('PARTNER PROGRAM'),
+                        UiGap(h: 4),
+                        UiTitle('FIELD OWNER', size: 34),
                       ],
                     ),
                   ],
                 ),
-                const VoltGap(h: 22),
+                const UiGap(h: 22),
 
                 // ---- Pitch Hero Card ----
-                VoltCard(
-                  watermark: 'HQ',
+                UiCard(
                   padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,55 +144,55 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: Volt.heatDim,
+                          color: Ui.heatDim,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: Volt.heat.withValues(alpha: 0.45),
+                            color: Ui.heat.withValues(alpha: 0.45),
                           ),
                         ),
                         alignment: Alignment.center,
                         child: const Icon(
                           Icons.business_center_outlined,
                           size: 24,
-                          color: Volt.heatTint,
+                          color: Ui.heatTint,
                         ),
                       ),
-                      const VoltGap(h: 18),
-                      const VoltTitle(
+                      const UiGap(h: 18),
+                      const UiTitle(
                         "TURN EMPTY\nSLOTS INTO\nREVENUE.",
                         size: 36,
                       ),
-                      const VoltGap(h: 10),
+                      const UiGap(h: 10),
                       Text(
                         "Upgrade to a Field Owner account today. List your arenas, manage games, and get paid.",
-                        style: Volt.body(size: 13, color: Volt.muted),
+                        style: Ui.body(size: 13, color: Ui.muted),
                       ),
                     ],
                   ),
                 ),
 
-                const VoltGap(h: 28),
+                const UiGap(h: 28),
 
                 // ---- Business Form ----
-                const VoltSectionHeader("BUSINESS DETAILS"),
-                const VoltGap(h: 14),
-                VoltField(
+                const UiSectionHeader("BUSINESS DETAILS"),
+                const UiGap(h: 14),
+                UiField(
                   controller: _businessNameController,
                   hint: "Arena / Brand Name",
                   icon: Icons.sports_soccer,
                 ),
-                const VoltGap(h: 12),
-                VoltField(
+                const UiGap(h: 12),
+                UiField(
                   controller: _phoneController,
                   hint: "Contact Number",
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                 ),
 
-                const VoltGap(h: 32),
+                const UiGap(h: 32),
 
                 // ---- Submit ----
-                VoltButton(
+                UiButton(
                   "BECOME A PARTNER",
                   arrow: true,
                   height: 58,

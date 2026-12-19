@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 // --- APP IMPORTS ---
 import '../models/user_model.dart';
 import '../services/authentication_service.dart';
-import '../theme/volt.dart';
-import '../widgets/volt.dart';
+import '../theme/ui.dart';
+import '../widgets/ui.dart';
 import 'login_screen.dart';
 import 'player/player_home_screen.dart';
 import 'owner/owner_dashboard.dart';
@@ -98,25 +98,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const VoltLogoMark(size: 64),
-                const VoltGap(h: 20),
-                const VoltTitle('JOMBOLA', size: 40),
-                const VoltGap(h: 8),
-                const VoltEyebrow('OWN THE PITCH', color: Volt.muted),
-                const VoltGap(h: 36),
+                const UiLogoMark(size: 64),
+                const UiGap(h: 20),
+                const UiTitle('JOMBOLA', size: 40),
+                const UiGap(h: 8),
+                const UiEyebrow('OWN THE PITCH', color: Ui.muted),
+                const UiGap(h: 36),
                 const SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.2,
-                    color: Volt.volt,
+                    color: Ui.volt,
                   ),
                 ),
               ],

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/match_repository.dart';
 import '../../data/payment_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import 'payment_webview_screen.dart';
 
 class PaymentCheckoutScreen extends StatefulWidget {
@@ -76,13 +76,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
             SnackBar(
               content: Text(
                 "PAYMENT CANCELLED OR FAILED.",
-                style: Volt.body(
+                style: Ui.body(
                   size: 12.5,
-                  color: Volt.ink,
+                  color: Ui.ink,
                   weight: FontWeight.w800,
                 ),
               ),
-              backgroundColor: Volt.red,
+              backgroundColor: Ui.red,
             ),
           );
           setState(() => _isProcessing = false);
@@ -94,13 +94,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           SnackBar(
             content: Text(
               "PAYMENT ERROR: $e",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isProcessing = false);
@@ -123,7 +123,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
               width: dashWidth,
               height: 1.5,
               decoration: BoxDecoration(
-                color: Volt.hairlineStrong,
+                color: Ui.hairlineStrong,
                 borderRadius: BorderRadius.circular(1),
               ),
             ),
@@ -145,65 +145,65 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     final bool isBlue = widget.selectedTeam.contains("BLUE");
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Stack(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 18),
+                    Ui.pagePad, 14, Ui.pagePad, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ---- Header ----
                     Row(
                       children: [
-                        VoltIconButton(
+                        UiIconButton(
                           Icons.arrow_back,
                           onTap: () => Navigator.pop(context),
                         ),
-                        const VoltGap(w: 14),
+                        const UiGap(w: 14),
                         const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            VoltEyebrow('STEP 2 OF 3'),
-                            VoltGap(h: 4),
-                            VoltTitle('LOCK IN', size: 38),
+                            UiEyebrow('STEP 2 OF 3'),
+                            UiGap(h: 4),
+                            UiTitle('LOCK IN', size: 38),
                           ],
                         ),
                       ],
                     ),
 
                     // ---- 3-Segment Progress ----
-                    const VoltGap(h: 14),
+                    const UiGap(h: 14),
                     Row(
                       children: [
                         Expanded(
                           child: Container(
                             height: 3,
                             decoration: BoxDecoration(
-                              color: Volt.volt,
+                              color: Ui.volt,
                               borderRadius: BorderRadius.circular(9),
                             ),
                           ),
                         ),
-                        const VoltGap(w: 7),
+                        const UiGap(w: 7),
                         Expanded(
                           child: Container(
                             height: 3,
                             decoration: BoxDecoration(
-                              color: Volt.volt,
+                              color: Ui.volt,
                               borderRadius: BorderRadius.circular(9),
                             ),
                           ),
                         ),
-                        const VoltGap(w: 7),
+                        const UiGap(w: 7),
                         Expanded(
                           child: Container(
                             height: 3,
                             decoration: BoxDecoration(
-                              color: Volt.hairlineStrong,
+                              color: Ui.hairlineStrong,
                               borderRadius: BorderRadius.circular(9),
                             ),
                           ),
@@ -212,8 +212,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                     ),
 
                     // ---- Mini Match Summary Row ----
-                    const VoltGap(h: 18),
-                    VoltPanel(
+                    const UiGap(h: 18),
+                    UiPanel(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 15, vertical: 13),
                       child: Row(
@@ -222,12 +222,12 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: isBlue ? Volt.squadBlueDim : Volt.heatDim,
+                              color: isBlue ? Ui.squadBlueDim : Ui.heatDim,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: isBlue
-                                    ? Volt.squadBlueTint.withValues(alpha: 0.4)
-                                    : Volt.heatTint.withValues(alpha: 0.4),
+                                    ? Ui.squadBlueTint.withValues(alpha: 0.4)
+                                    : Ui.heatTint.withValues(alpha: 0.4),
                               ),
                             ),
                             alignment: Alignment.center,
@@ -235,22 +235,22 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                               Icons.sports_soccer,
                               size: 20,
                               color: isBlue
-                                  ? Volt.squadBlueTint
-                                  : Volt.squadOrangeTint,
+                                  ? Ui.squadBlueTint
+                                  : Ui.squadOrangeTint,
                             ),
                           ),
-                          const VoltGap(w: 12),
+                          const UiGap(w: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                VoltTitle(widget.selectedTeam, size: 19),
-                                const VoltGap(h: 2),
+                                UiTitle(widget.selectedTeam, size: 19),
+                                const UiGap(h: 2),
                                 Text(
                                   widget.selectedPosition.toUpperCase(),
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 10,
-                                    color: Volt.muted,
+                                    color: Ui.muted,
                                     weight: FontWeight.w700,
                                     letterSpacing: 1.0,
                                   ),
@@ -258,26 +258,26 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                               ],
                             ),
                           ),
-                          VoltNumber('RM$compactPrice',
-                              size: 24, color: Volt.volt),
+                          UiNumber('RM$compactPrice',
+                              size: 24, color: Ui.volt),
                         ],
                       ),
                     ),
 
                     // ---- Assignment Chips (locked from Draft Room) ----
-                    const VoltGap(h: 20),
-                    const VoltEyebrow('SQUAD', color: Volt.muted),
-                    const VoltGap(h: 9),
+                    const UiGap(h: 20),
+                    const UiEyebrow('SQUAD', color: Ui.muted),
+                    const UiGap(h: 9),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        VoltChip(
+                        UiChip(
                           'SQUAD BLUE',
                           height: 40,
                           selected: isBlue,
                         ),
-                        VoltChip(
+                        UiChip(
                           'SQUAD ORANGE',
                           height: 40,
                           selected: !isBlue,
@@ -285,9 +285,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                       ],
                     ),
 
-                    const VoltGap(h: 16),
-                    const VoltEyebrow('POSITION', color: Volt.muted),
-                    const VoltGap(h: 9),
+                    const UiGap(h: 16),
+                    const UiEyebrow('POSITION', color: Ui.muted),
+                    const UiGap(h: 9),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -298,7 +298,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                           'DEFENDER',
                           'GOALKEEPER',
                         ])
-                          VoltChip(
+                          UiChip(
                             pos,
                             height: 40,
                             selected: widget.selectedPosition.toUpperCase() == pos,
@@ -307,8 +307,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                     ),
 
                     // ---- Receipt Card ----
-                    const VoltGap(h: 22),
-                    VoltCard(
+                    const UiGap(h: 22),
+                    UiCard(
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,31 +317,31 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                             "Match ticket",
                             "RM ${widget.price.toStringAsFixed(2)}",
                           ),
-                          const VoltGap(h: 10),
+                          const UiGap(h: 10),
                           _buildReceiptRow(
                             "FPX gateway",
                             "RM ${toyyibPayFee.toStringAsFixed(2)}",
                           ),
-                          const VoltGap(h: 10),
+                          const UiGap(h: 10),
                           _buildReceiptRow(
                             "JomBola player fee",
                             "RM ${jombolaPlayerFee.toStringAsFixed(2)}",
                           ),
-                          const VoltGap(h: 16),
+                          const UiGap(h: 16),
                           _buildDashedDivider(),
-                          const VoltGap(h: 16),
+                          const UiGap(h: 16),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               const Padding(
                                 padding: EdgeInsets.only(bottom: 6),
-                                child: VoltEyebrow("TOTAL", color: Volt.muted),
+                                child: UiEyebrow("TOTAL", color: Ui.muted),
                               ),
-                              VoltNumber(
+                              UiNumber(
                                 "RM ${totalAmount.toStringAsFixed(2)}",
                                 size: 50,
-                                color: Volt.volt,
+                                color: Ui.volt,
                               ),
                             ],
                           ),
@@ -352,25 +352,25 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                     const Spacer(),
 
                     // ---- Proceed CTA ----
-                    VoltButton(
+                    UiButton(
                       "PROCEED TO TOYYIBPAY",
                       arrow: true,
                       height: 60,
                       busy: _isProcessing,
                       onTap: _isProcessing ? null : _processPaymentAndJoin,
                     ),
-                    const VoltGap(h: 12),
+                    const UiGap(h: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.lock_outline,
-                            size: 13, color: Volt.muted),
-                        const VoltGap(w: 7),
+                            size: 13, color: Ui.muted),
+                        const UiGap(w: 7),
                         Text(
                           "ENCRYPTED · FPX · DUITNOW QR",
-                          style: Volt.body(
+                          style: Ui.body(
                             size: 9,
-                            color: Volt.muted,
+                            color: Ui.muted,
                             weight: FontWeight.w800,
                             letterSpacing: 1.5,
                           ),
@@ -383,19 +383,19 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
 
               if (_isProcessing)
                 Container(
-                  color: Volt.canvas.withValues(alpha: 0.85),
+                  color: Ui.canvas.withValues(alpha: 0.85),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const CircularProgressIndicator(
-                          color: Volt.volt,
+                          color: Ui.volt,
                           strokeWidth: 4,
                         ),
-                        const VoltGap(h: 20),
+                        const UiGap(h: 20),
                         Text(
                           "INITIATING SECURE GATEWAY...",
-                          style: Volt.eyebrow(color: Volt.ink),
+                          style: Ui.eyebrow(color: Ui.ink),
                         ),
                       ],
                     ),
@@ -414,17 +414,17 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       children: [
         Text(
           item,
-          style: Volt.body(
+          style: Ui.body(
             size: 12.5,
-            color: Volt.muted,
+            color: Ui.muted,
             weight: FontWeight.w600,
           ),
         ),
         Text(
           price,
-          style: Volt.body(
+          style: Ui.body(
             size: 13,
-            color: Volt.ink,
+            color: Ui.ink,
             weight: FontWeight.w700,
           ),
         ),

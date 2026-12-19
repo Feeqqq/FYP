@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class BoardingPassScreen extends StatelessWidget {
   final String matchId;
@@ -62,41 +62,41 @@ class BoardingPassScreen extends StatelessWidget {
             : 'PLAYER');
     final String initial = displayName.isNotEmpty ? displayName[0] : '?';
 
-    final VoltTagTone teamTone = team == 'SQUAD ORANGE'
-        ? VoltTagTone.orange
+    final UiTagTone teamTone = team == 'SQUAD ORANGE'
+        ? UiTagTone.orange
         : team == 'SQUAD BLUE'
-            ? VoltTagTone.blue
-            : VoltTagTone.neutral;
+            ? UiTagTone.blue
+            : UiTagTone.neutral;
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             children: [
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 12, Volt.pagePad, 4),
+                    Ui.pagePad, 12, Ui.pagePad, 4),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('MATCH DAY · ENTRY'),
-                          VoltGap(h: 4),
-                          VoltTitle('BOARDING PASS', size: 30, maxLines: 1),
+                          UiEyebrow('MATCH DAY · ENTRY'),
+                          UiGap(h: 4),
+                          UiTitle('BOARDING PASS', size: 30, maxLines: 1),
                         ],
                       ),
                     ),
-                    const VoltGap(w: 8),
-                    const VoltTag('VERIFIED', tone: VoltTagTone.volt),
+                    const UiGap(w: 8),
+                    const UiTag('VERIFIED', tone: UiTagTone.volt),
                   ],
                 ),
               ),
@@ -105,20 +105,19 @@ class BoardingPassScreen extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(Volt.pagePad),
+                    padding: const EdgeInsets.all(Ui.pagePad),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 380),
-                      child: VoltCard(
+                      child: UiCard(
                         padding: EdgeInsets.zero,
-                        watermark: watermark,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Volt ticket header
+                            // Ui ticket header
                             Container(
                               padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-                              color: Volt.volt,
+                              color: Ui.volt,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -126,31 +125,31 @@ class BoardingPassScreen extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      VoltEyebrow(
+                                      UiEyebrow(
                                         'JOMBOLA · BOARDING PASS',
-                                        color: Volt.onVolt,
+                                        color: Ui.onVolt,
                                       ),
                                       Icon(
                                         Icons.bolt,
-                                        color: Volt.onVolt,
+                                        color: Ui.onVolt,
                                         size: 20,
                                       ),
                                     ],
                                   ),
-                                  const VoltGap(h: 12),
-                                  VoltTitle(
+                                  const UiGap(h: 12),
+                                  UiTitle(
                                     fieldName,
                                     size: 32,
-                                    color: Volt.onVolt,
+                                    color: Ui.onVolt,
                                   ),
-                                  const VoltGap(h: 8),
+                                  const UiGap(h: 8),
                                   Text(
                                     date.isNotEmpty
                                         ? '${date.toUpperCase()} · ${time.toUpperCase()}'
                                         : time.toUpperCase(),
-                                    style: Volt.body(
+                                    style: Ui.body(
                                       size: 12,
-                                      color: Volt.onVolt,
+                                      color: Ui.onVolt,
                                       weight: FontWeight.w800,
                                       letterSpacing: 1.4,
                                     ),
@@ -167,23 +166,23 @@ class BoardingPassScreen extends StatelessWidget {
                                 child: Container(
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
-                                    color: Volt.ink,
+                                    color: Ui.ink,
                                     borderRadius:
-                                        BorderRadius.circular(Volt.rInner),
+                                        BorderRadius.circular(Ui.rInner),
                                   ),
                                   child: QrImageView(
                                     data: securePayload,
                                     version: QrVersions.auto,
                                     size: 220.0,
-                                    backgroundColor: Volt.ink,
+                                    backgroundColor: Ui.ink,
                                     eyeStyle: const QrEyeStyle(
                                       eyeShape: QrEyeShape.square,
-                                      color: Volt.onVolt,
+                                      color: Ui.onVolt,
                                     ),
                                     dataModuleStyle: const QrDataModuleStyle(
                                       dataModuleShape:
                                           QrDataModuleShape.square,
-                                      color: Volt.onVolt,
+                                      color: Ui.onVolt,
                                     ),
                                   ),
                                 ),
@@ -201,16 +200,16 @@ class BoardingPassScreen extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      VoltAvatar(
+                                      UiAvatar(
                                         initial,
                                         size: 40,
                                         color: team == 'SQUAD ORANGE'
-                                            ? Volt.squadOrangeTint
+                                            ? Ui.squadOrangeTint
                                             : team == 'SQUAD BLUE'
-                                                ? Volt.squadBlueTint
-                                                : Volt.volt,
+                                                ? Ui.squadBlueTint
+                                                : Ui.volt,
                                       ),
-                                      const VoltGap(w: 12),
+                                      const UiGap(w: 12),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -220,19 +219,19 @@ class BoardingPassScreen extends StatelessWidget {
                                               displayName,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: Volt.display(
+                                              style: Ui.display(
                                                 size: 22,
-                                                color: Volt.ink,
+                                                color: Ui.ink,
                                               ),
                                             ),
-                                            const VoltGap(h: 2),
+                                            const UiGap(h: 2),
                                             Text(
                                               user.email.toUpperCase(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: Volt.body(
+                                              style: Ui.body(
                                                 size: 10.5,
-                                                color: Volt.muted,
+                                                color: Ui.muted,
                                                 weight: FontWeight.w700,
                                                 letterSpacing: 0.6,
                                               ),
@@ -243,9 +242,9 @@ class BoardingPassScreen extends StatelessWidget {
                                     ],
                                   ),
 
-                                  const VoltGap(h: 16),
-                                  Container(height: 1, color: Volt.hairline),
-                                  const VoltGap(h: 16),
+                                  const UiGap(h: 16),
+                                  Container(height: 1, color: Ui.hairline),
+                                  const UiGap(h: 16),
 
                                   Row(
                                     crossAxisAlignment:
@@ -256,36 +255,36 @@ class BoardingPassScreen extends StatelessWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const VoltEyebrow(
+                                            const UiEyebrow(
                                               'TEAM',
-                                              color: Volt.muted,
+                                              color: Ui.muted,
                                             ),
-                                            const VoltGap(h: 6),
-                                            VoltTag(
+                                            const UiGap(h: 6),
+                                            UiTag(
                                               team ?? 'UNASSIGNED',
                                               tone: teamTone,
                                             ),
                                           ],
                                         ),
                                       ),
-                                      const VoltGap(w: 12),
+                                      const UiGap(w: 12),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.end,
                                           children: [
-                                            const VoltEyebrow(
+                                            const UiEyebrow(
                                               'POSITION',
-                                              color: Volt.muted,
+                                              color: Ui.muted,
                                             ),
-                                            const VoltGap(h: 8),
+                                            const UiGap(h: 8),
                                             Text(
                                               positionLabel,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: Volt.body(
+                                              style: Ui.body(
                                                 size: 12.5,
-                                                color: Volt.ink,
+                                                color: Ui.ink,
                                                 weight: FontWeight.w800,
                                                 letterSpacing: 1.0,
                                               ),
@@ -296,12 +295,12 @@ class BoardingPassScreen extends StatelessWidget {
                                     ],
                                   ),
 
-                                  const VoltGap(h: 20),
+                                  const UiGap(h: 20),
 
                                   Center(
                                     child: Text(
                                       'PRESENT TO JOMBOLA STAFF',
-                                      style: Volt.eyebrow(color: Volt.muted),
+                                      style: Ui.eyebrow(color: Ui.muted),
                                     ),
                                   ),
                                 ],
@@ -347,7 +346,7 @@ class _TicketPerforation extends StatelessWidget {
                     (_) => Container(
                       width: dashWidth,
                       height: 1.5,
-                      color: Volt.hairlineStrong,
+                      color: Ui.hairlineStrong,
                     ),
                   ),
                 );
@@ -360,9 +359,9 @@ class _TicketPerforation extends StatelessWidget {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: Volt.canvas,
+                color: Ui.canvas,
                 shape: BoxShape.circle,
-                border: Border.all(color: Volt.hairline),
+                border: Border.all(color: Ui.hairline),
               ),
             ),
           ),
@@ -372,9 +371,9 @@ class _TicketPerforation extends StatelessWidget {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: Volt.canvas,
+                color: Ui.canvas,
                 shape: BoxShape.circle,
-                border: Border.all(color: Volt.hairline),
+                border: Border.all(color: Ui.hairline),
               ),
             ),
           ),

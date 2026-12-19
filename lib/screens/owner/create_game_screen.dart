@@ -4,8 +4,8 @@ import '../../data/field_repository.dart';
 import '../../data/match_repository.dart';
 import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class CreateGameScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -75,10 +75,10 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Volt.volt,
-              onPrimary: Volt.onVolt,
-              surface: Volt.surface,
-              onSurface: Volt.ink,
+              primary: Ui.volt,
+              onPrimary: Ui.onVolt,
+              surface: Ui.surface,
+              onSurface: Ui.ink,
             ),
           ),
           child: child!,
@@ -104,10 +104,10 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Volt.volt,
-              onPrimary: Volt.onVolt,
-              surface: Volt.surface,
-              onSurface: Volt.ink,
+              primary: Ui.volt,
+              onPrimary: Ui.onVolt,
+              surface: Ui.surface,
+              onSurface: Ui.ink,
             ),
           ),
           child: MediaQuery(
@@ -142,7 +142,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("FILL ALL PROTOCOLS."),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -225,9 +225,9 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
           const SnackBar(
             content: Text(
               "MATCH IS LIVE.",
-              style: TextStyle(color: Volt.onVolt),
+              style: TextStyle(color: Ui.onVolt),
             ),
-            backgroundColor: Volt.volt,
+            backgroundColor: Ui.volt,
           ),
         );
         Navigator.pop(context);
@@ -237,7 +237,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: ${errorMessage(e)}"),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isLoading = false);
@@ -253,12 +253,12 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
     double potentialRevenue = ownerCutPerPlayer * _calculatedSlots;
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: Volt.pagePad,
+              horizontal: Ui.pagePad,
               vertical: 14,
             ),
             child: Column(
@@ -267,50 +267,50 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                 // Header
                 Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const VoltEyebrow('HOST BATTLE'),
-                          const VoltGap(h: 4),
-                          VoltTitle(widget.fieldName, size: 27),
+                          const UiEyebrow('HOST BATTLE'),
+                          const UiGap(h: 4),
+                          UiTitle(widget.fieldName, size: 27),
                         ],
                       ),
                     ),
                   ],
                 ),
 
-                const VoltGap(h: 26),
+                const UiGap(h: 26),
 
-                const VoltSectionHeader('MATCH FORMAT'),
-                const VoltGap(h: 12),
+                const UiSectionHeader('MATCH FORMAT'),
+                const UiGap(h: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         '11v11',
                         selected: _selectedFormat == "11v11",
                         height: 44,
                         onTap: () => _updateFormat("11v11"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         '9v9',
                         selected: _selectedFormat == "9v9",
                         height: 44,
                         onTap: () => _updateFormat("9v9"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         '5v5',
                         selected: _selectedFormat == "5v5",
                         height: 44,
@@ -319,26 +319,26 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                     ),
                   ],
                 ),
-                const VoltGap(h: 12),
+                const UiGap(h: 12),
 
-                VoltPanel(
+                UiPanel(
                   child: Column(
                     children: [
-                      VoltTitle(
+                      UiTitle(
                         'TOTAL CAPACITY: $_calculatedSlots PLAYERS',
                         size: 18,
                       ),
-                      const VoltGap(h: 6),
+                      const UiGap(h: 6),
                       Text(
                         _getFormatDescription(),
-                        style: Volt.body(size: 12, color: Volt.muted),
+                        style: Ui.body(size: 12, color: Ui.muted),
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ),
                 ),
 
-                const VoltGap(h: 24),
+                const UiGap(h: 24),
 
                 Row(
                   children: [
@@ -352,7 +352,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                         onTap: () => _selectDate(context),
                       ),
                     ),
-                    const VoltGap(w: 12),
+                    const UiGap(w: 12),
                     Expanded(
                       child: _buildPickerField(
                         hint: _timeController.text.isEmpty
@@ -366,14 +366,14 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                   ],
                 ),
 
-                const VoltGap(h: 22),
+                const UiGap(h: 22),
 
-                const VoltEyebrow(
+                const UiEyebrow(
                   'PRICE PER PLAYER (RM)',
-                  color: Volt.muted,
+                  color: Ui.muted,
                 ),
-                const VoltGap(h: 8),
-                VoltField(
+                const UiGap(h: 8),
+                UiField(
                   controller: _priceController,
                   hint: '20.00',
                   icon: Icons.sell_outlined,
@@ -381,78 +381,77 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                       const TextInputType.numberWithOptions(decimal: true),
                 ),
 
-                const VoltGap(h: 28),
+                const UiGap(h: 28),
 
                 // Owner revenue ticket
                 if (_currentPrice > 0) ...[
-                  VoltCard(
-                    watermark: _selectedFormat,
+                  UiCard(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Center(
-                          child: VoltEyebrow(
+                          child: UiEyebrow(
                             'YOUR ESTIMATED PAYOUT',
-                            color: Volt.muted,
+                            color: Ui.muted,
                           ),
                         ),
-                        const VoltGap(h: 10),
+                        const UiGap(h: 10),
                         Center(
-                          child: VoltNumber(
+                          child: UiNumber(
                             'RM ${potentialRevenue.toStringAsFixed(2)}',
                             size: 46,
-                            color: Volt.volt,
+                            color: Ui.volt,
                           ),
                         ),
-                        const VoltGap(h: 14),
-                        const Divider(color: Volt.hairline, height: 1),
-                        const VoltGap(h: 14),
+                        const UiGap(h: 14),
+                        const Divider(color: Ui.hairline, height: 1),
+                        const UiGap(h: 14),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'YOUR SET PRICE:',
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 12,
-                                color: Volt.muted,
+                                color: Ui.muted,
                                 weight: FontWeight.w700,
                               ),
                             ),
                             Text(
                               'RM ${_currentPrice.toStringAsFixed(2)}',
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 13,
-                                color: Volt.ink,
+                                color: Ui.ink,
                                 weight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
-                        const VoltGap(h: 8),
+                        const UiGap(h: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'OWNER PLATFORM FEE:',
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 12,
-                                color: Volt.muted,
+                                color: Ui.muted,
                                 weight: FontWeight.w700,
                               ),
                             ),
                             Text(
                               '- RM ${jombolaOwnerFee.toStringAsFixed(2)}',
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 13,
-                                color: Volt.red,
+                                color: Ui.red,
                                 weight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
-                        const VoltGap(h: 12),
-                        VoltPanel(
+                        const UiGap(h: 12),
+                        UiPanel(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
@@ -462,17 +461,17 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                             children: [
                               Text(
                                 'YOU TAKE HOME:',
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 11.5,
-                                  color: Volt.ink,
+                                  color: Ui.ink,
                                   weight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 'RM ${ownerCutPerPlayer.toStringAsFixed(2)} / PLAYER',
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 11.5,
-                                  color: Volt.volt,
+                                  color: Ui.volt,
                                   weight: FontWeight.w800,
                                 ),
                               ),
@@ -482,17 +481,17 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                       ],
                     ),
                   ),
-                  const VoltGap(h: 20),
+                  const UiGap(h: 20),
                 ],
 
-                VoltButton(
+                UiButton(
                   'DEPLOY MATCH TO FEED',
                   arrow: true,
                   height: 58,
                   busy: _isLoading,
                   onTap: _hostGame,
                 ),
-                const VoltGap(h: 16),
+                const UiGap(h: 16),
               ],
             ),
           ),
@@ -525,14 +524,14 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        VoltEyebrow(label, color: Volt.muted),
-        const VoltGap(h: 8),
+        UiEyebrow(label, color: Ui.muted),
+        const UiGap(h: 8),
         Material(
-          color: hasData ? Volt.voltDim : Volt.surface,
+          color: hasData ? Ui.voltDim : Ui.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Volt.rInner),
+            borderRadius: BorderRadius.circular(Ui.rInner),
             side: BorderSide(
-              color: hasData ? Volt.volt : Volt.hairline,
+              color: hasData ? Ui.volt : Ui.hairline,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -551,17 +550,17 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: hasData
-                            ? Volt.display(size: 20, color: Volt.volt)
-                            : Volt.body(
+                            ? Ui.display(size: 20, color: Ui.volt)
+                            : Ui.body(
                                 size: 12.5,
-                                color: Volt.muted,
+                                color: Ui.muted,
                                 weight: FontWeight.w700,
                               ),
                       ),
                     ),
                     Icon(
                       icon,
-                      color: hasData ? Volt.volt : Volt.muted,
+                      color: hasData ? Ui.volt : Ui.muted,
                       size: 18,
                     ),
                   ],

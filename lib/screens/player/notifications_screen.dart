@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/notification_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -26,8 +26,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,27 +35,27 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 12),
+                    Ui.pagePad, 14, Ui.pagePad, 12),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('INCOMING · ALERTS'),
-                          VoltGap(h: 4),
-                          VoltTitle('RADAR', size: 36),
+                          UiEyebrow('INCOMING · ALERTS'),
+                          UiGap(h: 4),
+                          UiTitle('RADAR', size: 36),
                         ],
                       ),
                     ),
                     Tooltip(
                       message: "Mark all as read",
-                      child: VoltIconButton(
+                      child: UiIconButton(
                         Icons.done_all,
                         onTap: _markAllAsRead,
                       ),
@@ -74,13 +74,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       return Center(
                         child: Text(
                           "COMMUNICATION OFFLINE.",
-                          style: Volt.eyebrow(color: Volt.red),
+                          style: Ui.eyebrow(color: Ui.red),
                         ),
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -92,7 +92,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 6, Volt.pagePad, 24),
+                          Ui.pagePad, 6, Ui.pagePad, 24),
                       itemCount: notifications.length,
                       itemBuilder: (context, index) {
                         var data = notifications[index];
@@ -119,31 +119,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     String title = (data['title'] ?? 'Incoming Transmission').toString();
     String message = (data['message'] ?? '').toString();
 
-    Color accentColor = Volt.volt;
-    Color bgTint = Volt.voltDim;
+    Color accentColor = Ui.volt;
+    Color bgTint = Ui.voltDim;
     IconData icon = Icons.notifications_none;
-    VoltTagTone tagTone = VoltTagTone.neutral;
+    UiTagTone tagTone = UiTagTone.neutral;
 
     if (type == 'MATCH') {
-      accentColor = Volt.volt;
-      bgTint = Volt.voltDim;
+      accentColor = Ui.volt;
+      bgTint = Ui.voltDim;
       icon = Icons.sports_soccer;
-      tagTone = VoltTagTone.volt;
+      tagTone = UiTagTone.volt;
     } else if (type == 'PAYMENT') {
-      accentColor = Volt.squadBlueTint;
-      bgTint = Volt.squadBlueDim;
+      accentColor = Ui.squadBlueTint;
+      bgTint = Ui.squadBlueDim;
       icon = Icons.receipt_long;
-      tagTone = VoltTagTone.blue;
+      tagTone = UiTagTone.blue;
     } else if (type == 'ALERT') {
-      accentColor = Volt.red;
-      bgTint = Volt.red.withValues(alpha: 0.14);
+      accentColor = Ui.red;
+      bgTint = Ui.red.withValues(alpha: 0.14);
       icon = Icons.warning_amber_rounded;
-      tagTone = VoltTagTone.red;
+      tagTone = UiTagTone.red;
     } else if (type == 'SYSTEM') {
-      accentColor = Volt.heatTint;
-      bgTint = Volt.heatDim;
+      accentColor = Ui.heatTint;
+      bgTint = Ui.heatDim;
       icon = Icons.memory;
-      tagTone = VoltTagTone.orange;
+      tagTone = UiTagTone.orange;
     }
 
     final inner = Row(
@@ -153,22 +153,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: isRead ? Volt.surface2 : bgTint,
+            color: isRead ? Ui.surface2 : bgTint,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isRead
-                  ? Volt.hairline
+                  ? Ui.hairline
                   : accentColor.withValues(alpha: 0.45),
             ),
           ),
           alignment: Alignment.center,
           child: Icon(
             icon,
-            color: isRead ? Volt.muted : accentColor,
+            color: isRead ? Ui.muted : accentColor,
             size: 20,
           ),
         ),
-        const VoltGap(w: 14),
+        const UiGap(w: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,31 +176,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  VoltTag(type, tone: isRead ? VoltTagTone.neutral : tagTone),
+                  UiTag(type, tone: isRead ? UiTagTone.neutral : tagTone),
                   if (!isRead)
                     Container(
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Volt.volt,
+                        color: Ui.volt,
                         shape: BoxShape.circle,
                       ),
                     ),
                 ],
               ),
-              const VoltGap(h: 8),
-              VoltTitle(
+              const UiGap(h: 8),
+              UiTitle(
                 title,
                 size: 19,
-                color: isRead ? Volt.muted : Volt.ink,
+                color: isRead ? Ui.muted : Ui.ink,
               ),
               if (message.isNotEmpty) ...[
-                const VoltGap(h: 4),
+                const UiGap(h: 4),
                 Text(
                   message,
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 12.5,
-                    color: isRead ? Volt.muted.withValues(alpha: 0.75) : Volt.muted,
+                    color: isRead ? Ui.muted.withValues(alpha: 0.75) : Ui.muted,
                     weight: isRead ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
@@ -214,11 +214,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (isRead) {
       return Opacity(
         opacity: 0.72,
-        child: VoltPanel(padding: const EdgeInsets.all(14), child: inner),
+        child: UiPanel(padding: const EdgeInsets.all(14), child: inner),
       );
     }
 
-    return VoltCard(
+    return UiCard(
       padding: const EdgeInsets.all(16),
       onTap: () => _markAsRead(docId),
       child: inner,
@@ -228,20 +228,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Volt.pagePad),
-        child: VoltPanel(
+        padding: const EdgeInsets.all(Ui.pagePad),
+        child: UiPanel(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.radar, size: 48, color: Volt.muted),
-              const VoltGap(h: 14),
-              const VoltTitle("RADAR CLEAR.", size: 24),
-              const VoltGap(h: 6),
+              const Icon(Icons.radar, size: 48, color: Ui.muted),
+              const UiGap(h: 14),
+              const UiTitle("RADAR CLEAR.", size: 24),
+              const UiGap(h: 6),
               Text(
                 "No new incoming transmissions.",
                 textAlign: TextAlign.center,
-                style: Volt.body(size: 12.5, color: Volt.muted),
+                style: Ui.body(size: 12.5, color: Ui.muted),
               ),
             ],
           ),

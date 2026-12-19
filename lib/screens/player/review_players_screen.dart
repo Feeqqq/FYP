@@ -5,8 +5,8 @@ import '../../data/profile_repository.dart';
 import '../../data/review_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class ReviewPlayersScreen extends StatefulWidget {
   final String gameId;
@@ -36,8 +36,8 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,20 +45,20 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 12),
+                    Ui.pagePad, 14, Ui.pagePad, 12),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('POST-MATCH'),
-                        VoltGap(h: 4),
-                        VoltTitle('SQUAD REVIEW', size: 34),
+                        UiEyebrow('POST-MATCH'),
+                        UiGap(h: 4),
+                        UiTitle('SQUAD REVIEW', size: 34),
                       ],
                     ),
                   ],
@@ -72,7 +72,7 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                     final currentUser = _currentUser;
                     if (!matchSnap.hasData || currentUser == null) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -85,8 +85,8 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                     if (teammates.isEmpty) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(Volt.pagePad),
-                          child: VoltPanel(
+                          padding: const EdgeInsets.all(Ui.pagePad),
+                          child: UiPanel(
                             padding: const EdgeInsets.all(28),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -94,10 +94,10 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                                 const Icon(
                                   Icons.person_off_outlined,
                                   size: 48,
-                                  color: Volt.muted,
+                                  color: Ui.muted,
                                 ),
-                                const VoltGap(h: 14),
-                                const VoltTitle(
+                                const UiGap(h: 14),
+                                const UiTitle(
                                   "NO TEAMMATES TO REVIEW.",
                                   size: 22,
                                   align: TextAlign.center,
@@ -114,8 +114,8 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
-                              Volt.pagePad, 8, Volt.pagePad, 16),
-                          child: VoltTitle(
+                              Ui.pagePad, 8, Ui.pagePad, 16),
+                          child: UiTitle(
                             "RATE YOUR SQUAD\nAT ${widget.fieldName.toUpperCase()}",
                             size: 26,
                           ),
@@ -123,7 +123,7 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                         Expanded(
                           child: ListView.builder(
                             padding: const EdgeInsets.fromLTRB(
-                                Volt.pagePad, 0, Volt.pagePad, 24),
+                                Ui.pagePad, 0, Ui.pagePad, 24),
                             itemCount: teammates.length,
                             itemBuilder: (context, index) {
                               String targetEmail = teammates[index];
@@ -151,12 +151,12 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 12),
                                     child: Material(
-                                      color: Volt.surface,
+                                      color: Ui.surface,
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
-                                            BorderRadius.circular(Volt.rInner),
+                                            BorderRadius.circular(Ui.rInner),
                                         side: const BorderSide(
-                                            color: Volt.hairline),
+                                            color: Ui.hairline),
                                       ),
                                       clipBehavior: Clip.antiAlias,
                                       child: InkWell(
@@ -170,30 +170,30 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                                           padding: const EdgeInsets.all(14),
                                           child: Row(
                                             children: [
-                                              VoltAvatar(
+                                              UiAvatar(
                                                 initial,
                                                 size: 40,
-                                                color: Volt.squadBlueTint,
+                                                color: Ui.squadBlueTint,
                                               ),
-                                              const VoltGap(w: 14),
+                                              const UiGap(w: 14),
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    VoltTitle(displayName,
+                                                    UiTitle(displayName,
                                                         size: 19),
-                                                    const VoltGap(h: 2),
-                                                    const VoltEyebrow(
+                                                    const UiGap(h: 2),
+                                                    const UiEyebrow(
                                                       "TAP TO RATE",
-                                                      color: Volt.muted,
+                                                      color: Ui.muted,
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                               const Icon(
                                                 Icons.rate_review_outlined,
-                                                color: Volt.volt,
+                                                color: Ui.volt,
                                                 size: 20,
                                               ),
                                             ],
@@ -235,21 +235,21 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              backgroundColor: Volt.surface,
+              backgroundColor: Ui.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Volt.rCard),
-                side: const BorderSide(color: Volt.hairline),
+                borderRadius: BorderRadius.circular(Ui.rCard),
+                side: const BorderSide(color: Ui.hairline),
               ),
-              title: VoltTitle("RATE $playerName", size: 26),
+              title: UiTitle("RATE $playerName", size: 26),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const VoltEyebrow(
+                  const UiEyebrow(
                     "SPORTSMANSHIP RATING (REQUIRED)",
-                    color: Volt.muted,
+                    color: Ui.muted,
                   ),
-                  const VoltGap(h: 12),
+                  const UiGap(h: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(5, (index) {
@@ -258,14 +258,14 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                         onTap: () => setState(() => selectedRating = index + 1),
                         child: Icon(
                           active ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: active ? Volt.volt : Volt.muted,
+                          color: active ? Ui.volt : Ui.muted,
                           size: 38,
                         ),
                       );
                     }),
                   ),
-                  const VoltGap(h: 20),
-                  VoltField(
+                  const UiGap(h: 20),
+                  UiField(
                     controller: commentController,
                     hint: "LEAVE A COMMENT",
                     maxLines: 3,
@@ -275,9 +275,9 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                       padding: const EdgeInsets.only(top: 10),
                       child: Text(
                         "SELECT A STAR RATING.",
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 11.5,
-                          color: Volt.red,
+                          color: Ui.red,
                           weight: FontWeight.w800,
                         ),
                       ),
@@ -289,16 +289,16 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: VoltButton(
+                      child: UiButton(
                         "CANCEL",
-                        variant: VoltButtonVariant.ghost,
+                        variant: UiButtonVariant.ghost,
                         height: 44,
                         onTap: () => Navigator.pop(context),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltButton(
+                      child: UiButton(
                         "SUBMIT",
                         height: 44,
                         busy: isSubmitting && selectedRating > 0,
@@ -341,13 +341,13 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                                     SnackBar(
                                       content: Text(
                                         "REVIEW SECURED.",
-                                        style: Volt.body(
+                                        style: Ui.body(
                                           size: 12.5,
-                                          color: Volt.ink,
+                                          color: Ui.ink,
                                           weight: FontWeight.w800,
                                         ),
                                       ),
-                                      backgroundColor: Volt.green,
+                                      backgroundColor: Ui.green,
                                     ),
                                   );
                                 }

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/profile_repository.dart';
 import '../data/supabase_client.dart';
 import '../models/user_model.dart';
-import '../theme/volt.dart';
-import '../widgets/volt.dart';
+import '../theme/ui.dart';
+import '../widgets/ui.dart';
 
 class ProfileScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -39,13 +39,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         SnackBar(
           content: Text(
             "ENTER A PITCH NAME.",
-            style: Volt.body(
+            style: Ui.body(
               size: 12.5,
-              color: Volt.ink,
+              color: Ui.ink,
               weight: FontWeight.w800,
             ),
           ),
-          backgroundColor: Volt.surface2,
+          backgroundColor: Ui.surface2,
         ),
       );
       return;
@@ -64,13 +64,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SnackBar(
             content: Text(
               "DOSSIER UPDATED.",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.green,
+            backgroundColor: Ui.green,
           ),
         );
         Navigator.pop(context);
@@ -81,13 +81,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SnackBar(
             content: Text(
               "Error: ${errorMessage(e)}",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isLoading = false);
@@ -104,38 +104,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String initial = baseName.isNotEmpty ? baseName[0].toUpperCase() : 'P';
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-                Volt.pagePad, 14, Volt.pagePad, 32),
+                Ui.pagePad, 14, Ui.pagePad, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ---- Header ----
                 Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('IDENTITY'),
-                        VoltGap(h: 4),
-                        VoltTitle('YOUR PROFILE', size: 36),
+                        UiEyebrow('IDENTITY'),
+                        UiGap(h: 4),
+                        UiTitle('YOUR PROFILE', size: 36),
                       ],
                     ),
                   ],
                 ),
-                const VoltGap(h: 24),
+                const UiGap(h: 24),
 
                 // --- 1. LOCKED ID CARD ---
-                VoltCard(
-                  watermark: initial,
+                UiCard(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,40 +142,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          VoltAvatar(
+                          UiAvatar(
                             initial,
                             size: 50,
-                            color: isOwner ? Volt.heat : Volt.volt,
+                            color: isOwner ? Ui.heat : Ui.volt,
                           ),
-                          VoltTag(
+                          UiTag(
                             isOwner ? "FIELD OWNER" : "PLAYER",
                             tone: isOwner
-                                ? VoltTagTone.orange
-                                : VoltTagTone.volt,
+                                ? UiTagTone.orange
+                                : UiTagTone.volt,
                           ),
                         ],
                       ),
-                      const VoltGap(h: 22),
-                      const VoltEyebrow(
+                      const UiGap(h: 22),
+                      const UiEyebrow(
                         "ACCOUNT EMAIL (LOCKED)",
-                        color: Volt.muted,
+                        color: Ui.muted,
                       ),
-                      const VoltGap(h: 6),
+                      const UiGap(h: 6),
                       Text(
                         widget.user.email,
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 14.5,
-                          color: Volt.ink.withValues(alpha: 0.8),
+                          color: Ui.ink.withValues(alpha: 0.8),
                           weight: FontWeight.w600,
                         ),
                       ),
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 18),
-                        child: Divider(color: Volt.hairline, height: 1),
+                        child: Divider(color: Ui.hairline, height: 1),
                       ),
-                      const VoltEyebrow("KNOWN AS", color: Volt.muted),
-                      const VoltGap(h: 10),
-                      VoltField(
+                      const UiEyebrow("KNOWN AS", color: Ui.muted),
+                      const UiGap(h: 10),
+                      UiField(
                         controller: _nameController,
                         hint: "ENTER NAME",
                         icon: Icons.badge_outlined,
@@ -186,18 +185,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
 
-                const VoltGap(h: 28),
+                const UiGap(h: 28),
 
                 // --- 2. PREFERRED POSITION ---
-                const VoltSectionHeader(
+                const UiSectionHeader(
                   "PREFERRED POSITION",
                   trailing: "FUTURE ALERTS",
                 ),
-                const VoltGap(h: 14),
+                const UiGap(h: 14),
                 Row(
                   children: [
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "ATTACKER",
                         height: 46,
                         selected: _selectedPosition == "ATTACKER",
@@ -205,9 +204,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             setState(() => _selectedPosition = "ATTACKER"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "MIDFIELDER",
                         height: 46,
                         selected: _selectedPosition == "MIDFIELDER",
@@ -217,11 +216,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
-                const VoltGap(h: 10),
+                const UiGap(h: 10),
                 Row(
                   children: [
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "DEFENDER",
                         height: 46,
                         selected: _selectedPosition == "DEFENDER",
@@ -229,9 +228,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             setState(() => _selectedPosition = "DEFENDER"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "GOALKEEPER",
                         height: 46,
                         selected: _selectedPosition == "GOALKEEPER",
@@ -242,10 +241,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
 
-                const VoltGap(h: 36),
+                const UiGap(h: 36),
 
                 // --- 3. SAVE BUTTON ---
-                VoltButton(
+                UiButton(
                   "SAVE",
                   arrow: true,
                   height: 58,

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/profile_repository.dart';
 import '../data/supabase_client.dart';
 import '../services/authentication_service.dart';
-import '../theme/volt.dart';
-import '../widgets/volt.dart';
+import '../theme/ui.dart';
+import '../widgets/ui.dart';
 
 class OwnerApplyScreen extends StatefulWidget {
   const OwnerApplyScreen({super.key});
@@ -22,7 +22,7 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("WE NEED A BUSINESS NAME!"),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -47,9 +47,9 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
           const SnackBar(
             content: Text(
               "APPLICATION SENT TO HQ!",
-              style: TextStyle(color: Volt.onVolt),
+              style: TextStyle(color: Ui.onVolt),
             ),
-            backgroundColor: Volt.volt,
+            backgroundColor: Ui.volt,
           ),
         );
       }
@@ -58,7 +58,7 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: ${errorMessage(e)}"),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isSubmitting = false);
@@ -69,12 +69,12 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: Volt.pagePad,
+              horizontal: Ui.pagePad,
               vertical: 16,
             ),
             child: Column(
@@ -83,29 +83,28 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
                 // Header
                 Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('PARTNER WITH US'),
-                          VoltGap(h: 4),
-                          VoltTitle('OWNER APPLY', size: 27),
+                          UiEyebrow('PARTNER WITH US'),
+                          UiGap(h: 4),
+                          UiTitle('OWNER APPLY', size: 27),
                         ],
                       ),
                     ),
                   ],
                 ),
 
-                const VoltGap(h: 24),
+                const UiGap(h: 24),
 
                 // Hero card
-                VoltCard(
-                  watermark: 'HQ',
+                UiCard(
                   padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,30 +113,30 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: Volt.voltDim,
+                          color: Ui.voltDim,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Volt.hairlineStrong),
+                          border: Border.all(color: Ui.hairlineStrong),
                         ),
                         alignment: Alignment.center,
                         child: const Icon(
                           Icons.handshake_outlined,
                           size: 26,
-                          color: Volt.volt,
+                          color: Ui.volt,
                         ),
                       ),
-                      const VoltGap(h: 20),
-                      const VoltTitle('BECOME AN', size: 42),
-                      const VoltTitle(
+                      const UiGap(h: 20),
+                      const UiTitle('BECOME AN', size: 42),
+                      const UiTitle(
                         'ARENA BOSS.',
                         size: 42,
-                        color: Volt.volt,
+                        color: Ui.volt,
                       ),
-                      const VoltGap(h: 14),
+                      const UiGap(h: 14),
                       Text(
                         'Upgrade your account to host matches, manage fields, and collect revenue directly through JomBola.',
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 13,
-                          color: Volt.muted,
+                          color: Ui.muted,
                           height: 1.5,
                         ),
                       ),
@@ -145,20 +144,20 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
                   ),
                 ),
 
-                const VoltGap(h: 28),
-                const VoltSectionHeader('BUSINESS DETAILS'),
-                const VoltGap(h: 12),
+                const UiGap(h: 28),
+                const UiSectionHeader('BUSINESS DETAILS'),
+                const UiGap(h: 12),
 
-                VoltField(
+                UiField(
                   controller: _businessNameController,
                   hint: 'Registered Business Name',
                   icon: Icons.business_outlined,
                   textCapitalization: TextCapitalization.characters,
                 ),
 
-                const VoltGap(h: 24),
+                const UiGap(h: 24),
 
-                VoltButton(
+                UiButton(
                   'SUBMIT APPLICATION',
                   onTap: _submitApplication,
                   arrow: true,

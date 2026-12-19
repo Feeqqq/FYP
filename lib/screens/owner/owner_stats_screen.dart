@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class OwnerStatsScreen extends StatelessWidget {
   final JomBolaUser user;
@@ -13,33 +13,33 @@ class OwnerStatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             children: [
               // Header
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  Volt.pagePad,
+                  Ui.pagePad,
                   14,
-                  Volt.pagePad,
+                  Ui.pagePad,
                   8,
                 ),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('ARENA ANALYTICS'),
-                          VoltGap(h: 4),
-                          VoltTitle('FINANCIAL OVERVIEW.', size: 27),
+                          UiEyebrow('ARENA ANALYTICS'),
+                          UiGap(h: 4),
+                          UiTitle('FINANCIAL OVERVIEW.', size: 27),
                         ],
                       ),
                     ),
@@ -54,18 +54,18 @@ class OwnerStatsScreen extends StatelessWidget {
                     if (snapshot.hasError) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(Volt.pagePad),
-                          child: const VoltTitle(
+                          padding: const EdgeInsets.all(Ui.pagePad),
+                          child: const UiTitle(
                             'RADAR INTERFERENCE.',
                             size: 22,
-                            color: Volt.red,
+                            color: Ui.red,
                           ),
                         ),
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -96,7 +96,7 @@ class OwnerStatsScreen extends StatelessWidget {
 
                     return SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: Volt.pagePad,
+                        horizontal: Ui.pagePad,
                         vertical: 12,
                       ),
                       child: Column(
@@ -104,19 +104,19 @@ class OwnerStatsScreen extends StatelessWidget {
                         children: [
                           Text(
                             "LIVE TELEMETRY FROM YOUR ARENAS.",
-                            style: Volt.eyebrow(color: Volt.muted),
+                            style: Ui.eyebrow(color: Ui.muted),
                           ),
-                          const VoltGap(h: 18),
+                          const UiGap(h: 18),
 
-                          // Volt hero revenue card
+                          // Ui hero revenue card
                           Container(
                             padding: const EdgeInsets.all(22),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Volt.rCard),
+                              borderRadius: BorderRadius.circular(Ui.rCard),
                               gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [Volt.volt, Volt.voltDark],
+                                colors: [Ui.volt, Ui.voltDark],
                               ),
                             ),
                             child: Column(
@@ -126,9 +126,9 @@ class OwnerStatsScreen extends StatelessWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const VoltEyebrow(
+                                    const UiEyebrow(
                                       'GROSS VOLUME (RM)',
-                                      color: Volt.onVolt,
+                                      color: Ui.onVolt,
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
@@ -136,15 +136,15 @@ class OwnerStatsScreen extends StatelessWidget {
                                         vertical: 5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Volt.onVolt,
+                                        color: Ui.onVolt,
                                         borderRadius:
-                                            BorderRadius.circular(Volt.rPill),
+                                            BorderRadius.circular(Ui.rPill),
                                       ),
                                       child: Text(
                                         'ALL TIME',
-                                        style: Volt.body(
+                                        style: Ui.body(
                                           size: 9,
-                                          color: Volt.volt,
+                                          color: Ui.volt,
                                           weight: FontWeight.w800,
                                           letterSpacing: 1.2,
                                         ),
@@ -152,18 +152,18 @@ class OwnerStatsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                const VoltGap(h: 14),
-                                VoltNumber(
+                                const UiGap(h: 14),
+                                UiNumber(
                                   totalRevenue.toStringAsFixed(2),
                                   size: 56,
-                                  color: Volt.onVolt,
+                                  color: Ui.onVolt,
                                 ),
-                                const VoltGap(h: 8),
+                                const UiGap(h: 8),
                                 Text(
                                   'FROM LEDGER · $matchesHosted MATCHES',
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 10,
-                                    color: Volt.onVolt.withValues(alpha: 0.6),
+                                    color: Ui.onVolt.withValues(alpha: 0.6),
                                     weight: FontWeight.w700,
                                     letterSpacing: 1.1,
                                   ),
@@ -172,9 +172,9 @@ class OwnerStatsScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const VoltGap(h: 24),
-                          const VoltSectionHeader('PERFORMANCE METRICS'),
-                          const VoltGap(h: 12),
+                          const UiGap(h: 24),
+                          const UiSectionHeader('PERFORMANCE METRICS'),
+                          const UiGap(h: 12),
 
                           Row(
                             children: [
@@ -183,26 +183,25 @@ class OwnerStatsScreen extends StatelessWidget {
                                   "TOTAL MATCHES",
                                   matchesHosted.toString(),
                                   Icons.sports_soccer_outlined,
-                                  Volt.ink,
+                                  Ui.ink,
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: _buildMetricCard(
                                   "PLAYERS DEPLOYED",
                                   totalPlayersHosted.toString(),
                                   Icons.group_outlined,
-                                  Volt.volt,
+                                  Ui.volt,
                                 ),
                               ),
                             ],
                           ),
 
-                          const VoltGap(h: 14),
+                          const UiGap(h: 14),
 
                           // Fill rate card
-                          VoltCard(
-                            watermark: '${fillRate.round()}%',
+                          UiCard(
                             padding: const EdgeInsets.all(20),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,47 +212,47 @@ class OwnerStatsScreen extends StatelessWidget {
                                       width: 48,
                                       height: 48,
                                       decoration: BoxDecoration(
-                                        color: Volt.squadBlueDim,
+                                        color: Ui.squadBlueDim,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Volt.squadBlue,
+                                          color: Ui.squadBlue,
                                         ),
                                       ),
                                       alignment: Alignment.center,
                                       child: const Icon(
                                         Icons.pie_chart_outline,
-                                        color: Volt.squadBlueTint,
+                                        color: Ui.squadBlueTint,
                                         size: 24,
                                       ),
                                     ),
-                                    const VoltGap(w: 16),
+                                    const UiGap(w: 16),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          const VoltEyebrow(
+                                          const UiEyebrow(
                                             'AVERAGE FILL RATE',
-                                            color: Volt.muted,
+                                            color: Ui.muted,
                                           ),
-                                          const VoltGap(h: 6),
+                                          const UiGap(h: 6),
                                           Row(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.baseline,
                                             textBaseline:
                                                 TextBaseline.alphabetic,
                                             children: [
-                                              VoltNumber(
+                                              UiNumber(
                                                 '${fillRate.toStringAsFixed(1)}%',
                                                 size: 36,
                                               ),
-                                              const VoltGap(w: 8),
+                                              const UiGap(w: 8),
                                               Flexible(
                                                 child: Text(
                                                   '($totalPlayersHosted / $totalCapacityOffered slots)',
-                                                  style: Volt.body(
+                                                  style: Ui.body(
                                                     size: 11,
-                                                    color: Volt.muted,
+                                                    color: Ui.muted,
                                                     weight: FontWeight.w700,
                                                   ),
                                                   overflow:
@@ -267,13 +266,13 @@ class OwnerStatsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                const VoltGap(h: 16),
-                                VoltProgress(fillRate / 100),
+                                const UiGap(h: 16),
+                                UiProgress(fillRate / 100),
                               ],
                             ),
                           ),
 
-                          const VoltGap(h: 28),
+                          const UiGap(h: 28),
                         ],
                       ),
                     );
@@ -293,7 +292,7 @@ class OwnerStatsScreen extends StatelessWidget {
     IconData icon,
     Color valueColor,
   ) {
-    return VoltPanel(
+    return UiPanel(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,21 +301,21 @@ class OwnerStatsScreen extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Volt.surface2,
+              color: Ui.surface2,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Volt.hairline),
+              border: Border.all(color: Ui.hairline),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, color: Volt.ink, size: 18),
+            child: Icon(icon, color: Ui.ink, size: 18),
           ),
-          const VoltGap(h: 16),
-          VoltNumber(value, size: 38, color: valueColor),
-          const VoltGap(h: 6),
+          const UiGap(h: 16),
+          UiNumber(value, size: 38, color: valueColor),
+          const UiGap(h: 6),
           Text(
             title.toUpperCase(),
-            style: Volt.body(
+            style: Ui.body(
               size: 9.5,
-              color: Volt.muted,
+              color: Ui.muted,
               weight: FontWeight.w800,
               letterSpacing: 1.4,
             ),

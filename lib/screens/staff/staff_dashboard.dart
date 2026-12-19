@@ -3,8 +3,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../login_screen.dart';
 import 'match_tracker_screen.dart';
 
@@ -81,8 +81,8 @@ class _StaffDashboardState extends State<StaffDashboard> {
     String staffId = widget.user.email.split('@')[0].toUpperCase();
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,7 +90,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 0),
+                    Ui.pagePad, 14, Ui.pagePad, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -102,19 +102,19 @@ class _StaffDashboardState extends State<StaffDashboard> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              VoltEyebrow('STAFF · MATCH DAY'),
-                              VoltGap(h: 6),
-                              VoltTitle('GROUND CONTROL', size: 38),
+                              UiEyebrow('STAFF · MATCH DAY'),
+                              UiGap(h: 6),
+                              UiTitle('GROUND CONTROL', size: 38),
                             ],
                           ),
                         ),
-                        const VoltGap(w: 10),
+                        const UiGap(w: 10),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const VoltTag('LIVE', tone: VoltTagTone.live),
-                            const VoltGap(w: 8),
-                            VoltIconButton(
+                            const UiTag('LIVE', tone: UiTagTone.live),
+                            const UiGap(w: 8),
+                            UiIconButton(
                               Icons.logout,
                               size: 40,
                               onTap: () async {
@@ -133,17 +133,17 @@ class _StaffDashboardState extends State<StaffDashboard> {
                         ),
                       ],
                     ),
-                    const VoltGap(h: 12),
+                    const UiGap(h: 12),
                     Row(
                       children: [
-                        VoltTag('STAFF ID: $staffId',
-                            tone: VoltTagTone.neutral),
-                        const VoltGap(w: 10),
+                        UiTag('STAFF ID: $staffId',
+                            tone: UiTagTone.neutral),
+                        const UiGap(w: 10),
                         Text(
                           'MATCH MANIFEST',
-                          style: Volt.body(
+                          style: Ui.body(
                             size: 10,
-                            color: Volt.muted,
+                            color: Ui.muted,
                             weight: FontWeight.w800,
                             letterSpacing: 1.6,
                           ),
@@ -154,25 +154,25 @@ class _StaffDashboardState extends State<StaffDashboard> {
                 ),
               ),
 
-              const VoltGap(h: 16),
+              const UiGap(h: 16),
 
               // ---- Filter chips ----
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                    const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                 child: Row(
                   children: [
                     _buildFilterPill("TODAY"),
-                    const VoltGap(w: 8),
+                    const UiGap(w: 8),
                     _buildFilterPill("TOMORROW"),
-                    const VoltGap(w: 8),
+                    const UiGap(w: 8),
                     _buildFilterPill("ALL SCHEDULED"),
                   ],
                 ),
               ),
 
-              const VoltGap(h: 16),
+              const UiGap(h: 16),
 
               // ---- Match list ----
               Expanded(
@@ -182,13 +182,13 @@ class _StaffDashboardState extends State<StaffDashboard> {
                     if (snapshot.hasError) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(Volt.pagePad),
+                          padding: const EdgeInsets.all(Ui.pagePad),
                           child: Text(
                             "ERROR: ${snapshot.error}",
                             textAlign: TextAlign.center,
-                            style: Volt.body(
+                            style: Ui.body(
                               size: 13,
-                              color: Volt.red,
+                              color: Ui.red,
                               weight: FontWeight.w800,
                             ),
                           ),
@@ -197,7 +197,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -224,7 +224,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
 
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 2, Volt.pagePad, 24),
+                          Ui.pagePad, 2, Ui.pagePad, 24),
                       itemCount: filteredMatches.length,
                       itemBuilder: (context, index) {
                         var match = filteredMatches[index];
@@ -248,7 +248,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
 
   Widget _buildFilterPill(String label) {
     bool isActive = _activeFilter == label;
-    return VoltChip(
+    return UiChip(
       label,
       selected: isActive,
       onTap: () => setState(() => _activeFilter = label),
@@ -290,8 +290,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
       );
     }
 
-    return VoltCard(
-      watermark: watermark,
+    return UiCard(
       onTap: openGroundControl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,19 +307,19 @@ class _StaffDashboardState extends State<StaffDashboard> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      VoltNumber(dayLabel, size: 32, color: Volt.ink),
+                      UiNumber(dayLabel, size: 32, color: Ui.ink),
                       if (monthLabel.isNotEmpty) ...[
-                        const VoltGap(w: 6),
-                        VoltTitle(monthLabel, size: 22, color: Volt.volt),
+                        const UiGap(w: 6),
+                        UiTitle(monthLabel, size: 22, color: Ui.volt),
                       ],
                     ],
                   ),
-                  const VoltGap(h: 4),
+                  const UiGap(h: 4),
                   Text(
                     time.toUpperCase(),
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 10,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w800,
                       letterSpacing: 1.6,
                     ),
@@ -330,16 +329,16 @@ class _StaffDashboardState extends State<StaffDashboard> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  VoltTag(
+                  UiTag(
                     isEnded ? 'ENDED' : 'LIVE',
-                    tone: isEnded ? VoltTagTone.neutral : VoltTagTone.live,
+                    tone: isEnded ? UiTagTone.neutral : UiTagTone.live,
                   ),
-                  const VoltGap(h: 8),
+                  const UiGap(h: 8),
                   Text(
                     "$joinedCount / $slots BOOKED",
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 10,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w800,
                       letterSpacing: 1.2,
                     ),
@@ -349,38 +348,38 @@ class _StaffDashboardState extends State<StaffDashboard> {
             ],
           ),
 
-          const VoltGap(h: 14),
+          const UiGap(h: 14),
 
-          VoltTitle(fieldName, size: 27),
+          UiTitle(fieldName, size: 27),
 
-          const VoltGap(h: 12),
+          const UiGap(h: 12),
 
-          VoltProgress(slots == 0 ? 0 : joinedCount / slots),
+          UiProgress(slots == 0 ? 0 : joinedCount / slots),
 
-          const VoltGap(h: 12),
+          const UiGap(h: 12),
 
           // Location & pinpoint panel
-          VoltPanel(
+          UiPanel(
             padding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             child: Row(
               children: [
                 const Icon(Icons.location_on_outlined,
-                    color: Volt.volt, size: 20),
-                const VoltGap(w: 10),
+                    color: Ui.volt, size: 20),
+                const UiGap(w: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const VoltEyebrow('VENUE LOCATION', color: Volt.muted),
-                      const VoltGap(h: 3),
+                      const UiEyebrow('VENUE LOCATION', color: Ui.muted),
+                      const UiGap(h: 3),
                       Text(
                         displayLocation.toUpperCase(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 12.5,
-                          color: Volt.ink,
+                          color: Ui.ink,
                           weight: FontWeight.w700,
                         ),
                       ),
@@ -388,8 +387,8 @@ class _StaffDashboardState extends State<StaffDashboard> {
                   ),
                 ),
                 if (latitude != 0.0) ...[
-                  const VoltGap(w: 8),
-                  VoltIconButton(
+                  const UiGap(w: 8),
+                  UiIconButton(
                     Icons.pin_drop_outlined,
                     size: 38,
                     onTap: () =>
@@ -400,9 +399,9 @@ class _StaffDashboardState extends State<StaffDashboard> {
             ),
           ),
 
-          const VoltGap(h: 14),
+          const UiGap(h: 14),
 
-          VoltButton(
+          UiButton(
             'OPEN GROUND CONTROL',
             arrow: true,
             height: 46,
@@ -416,23 +415,23 @@ class _StaffDashboardState extends State<StaffDashboard> {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Volt.pagePad),
-        child: VoltPanel(
+        padding: const EdgeInsets.all(Ui.pagePad),
+        child: UiPanel(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.sports_soccer_outlined,
-                  size: 48, color: Volt.muted),
-              const VoltGap(h: 14),
-              VoltTitle(
+                  size: 48, color: Ui.muted),
+              const UiGap(h: 14),
+              UiTitle(
                 _activeFilter == "ALL SCHEDULED"
                     ? "NO MATCHES PENDING."
                     : "SHIFT CLEAR.",
                 size: 24,
                 align: TextAlign.center,
               ),
-              const VoltGap(h: 6),
+              const UiGap(h: 6),
               Text(
                 _activeFilter == "TODAY"
                     ? "No matches scheduled for today."
@@ -440,7 +439,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
                         ? "No matches scheduled for tomorrow."
                         : "The manifest is completely empty.",
                 textAlign: TextAlign.center,
-                style: Volt.body(size: 12.5, color: Volt.muted),
+                style: Ui.body(size: 12.5, color: Ui.muted),
               ),
             ],
           ),

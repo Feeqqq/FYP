@@ -4,8 +4,8 @@ import 'package:latlong2/latlong.dart';
 import '../../data/field_repository.dart';
 import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import 'map_picker_screen.dart';
 
 class AddFieldScreen extends StatefulWidget {
@@ -66,9 +66,9 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
           const SnackBar(
             content: Text(
               "SATELLITE COORDINATES LOCKED.",
-              style: TextStyle(color: Volt.onVolt),
+              style: TextStyle(color: Ui.onVolt),
             ),
-            backgroundColor: Volt.volt,
+            backgroundColor: Ui.volt,
           ),
         );
       }
@@ -80,7 +80,7 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("FILL ALL INFORMATION."),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -90,7 +90,7 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("YOU MUST DROP A PIN ON THE MAP."),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -119,9 +119,9 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
           const SnackBar(
             content: Text(
               "SENT TO HQ FOR APPROVAL.",
-              style: TextStyle(color: Volt.onVolt),
+              style: TextStyle(color: Ui.onVolt),
             ),
-            backgroundColor: Volt.volt,
+            backgroundColor: Ui.volt,
           ),
         );
         Navigator.pop(context);
@@ -131,7 +131,7 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error: ${errorMessage(e)}"),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isLoading = false);
@@ -144,12 +144,12 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
     final hasCoords = _latitude != null && _longitude != null;
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: Volt.pagePad,
+              horizontal: Ui.pagePad,
               vertical: 14,
             ),
             child: Column(
@@ -158,50 +158,49 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
                 // Header
                 Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          VoltEyebrow('NEW ARENA'),
-                          VoltGap(h: 4),
-                          VoltTitle('BUILD YOUR EMPIRE.', size: 27),
+                          UiEyebrow('NEW ARENA'),
+                          UiGap(h: 4),
+                          UiTitle('BUILD YOUR EMPIRE.', size: 27),
                         ],
                       ),
                     ),
                   ],
                 ),
 
-                const VoltGap(h: 26),
+                const UiGap(h: 26),
 
-                VoltField(
+                UiField(
                   controller: _nameController,
                   hint: 'Arena Name (e.g. KV Rhino)',
                   icon: Icons.sports_soccer_outlined,
                 ),
-                const VoltGap(h: 12),
-                VoltField(
+                const UiGap(h: 12),
+                UiField(
                   controller: _locationController,
                   hint: 'City / Area (e.g. Petaling Jaya)',
                   icon: Icons.location_city_outlined,
                 ),
 
-                const VoltGap(h: 28),
+                const UiGap(h: 28),
 
-                const VoltSectionHeader('RADAR PIN DROP'),
-                const VoltGap(h: 6),
+                const UiSectionHeader('RADAR PIN DROP'),
+                const UiGap(h: 6),
                 Text(
                   "Drop a pin to set your arena's location.\nThis is used for player radar AND auto-generates your Google Maps link.",
-                  style: Volt.body(size: 12, color: Volt.muted, height: 1.5),
+                  style: Ui.body(size: 12, color: Ui.muted, height: 1.5),
                 ),
-                const VoltGap(h: 12),
+                const UiGap(h: 12),
 
-                VoltCard(
-                  watermark: hasCoords ? 'GPS' : null,
+                UiCard(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
@@ -209,10 +208,10 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: hasCoords ? Volt.voltDim : Volt.heatDim,
+                          color: hasCoords ? Ui.voltDim : Ui.heatDim,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: hasCoords ? Volt.volt : Volt.heat,
+                            color: hasCoords ? Ui.volt : Ui.heat,
                           ),
                         ),
                         alignment: Alignment.center,
@@ -221,31 +220,31 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
                               ? Icons.satellite_alt
                               : Icons.map_outlined,
                           size: 26,
-                          color: hasCoords ? Volt.volt : Volt.heatTint,
+                          color: hasCoords ? Ui.volt : Ui.heatTint,
                         ),
                       ),
-                      const VoltGap(h: 14),
-                      VoltTitle(
+                      const UiGap(h: 14),
+                      UiTitle(
                         hasCoords ? 'COORDINATES LOCKED' : 'GPS NOT SET',
                         size: 22,
-                        color: hasCoords ? Volt.volt : Volt.ink,
+                        color: hasCoords ? Ui.volt : Ui.ink,
                       ),
                       if (hasCoords) ...[
-                        const VoltGap(h: 6),
+                        const UiGap(h: 6),
                         Text(
                           "LAT: ${_latitude!.toStringAsFixed(4)} | LNG: ${_longitude!.toStringAsFixed(4)}",
-                          style: Volt.eyebrow(color: Volt.muted),
+                          style: Ui.eyebrow(color: Ui.muted),
                         ),
-                        const VoltGap(h: 6),
-                        VoltTag('MAPS LINK AUTO-GENERATED',
-                            tone: VoltTagTone.volt),
+                        const UiGap(h: 6),
+                        UiTag('MAPS LINK AUTO-GENERATED',
+                            tone: UiTagTone.volt),
                       ],
-                      const VoltGap(h: 18),
-                      VoltButton(
+                      const UiGap(h: 18),
+                      UiButton(
                         hasCoords ? 'ADJUST ON MAP' : 'OPEN INTERACTIVE MAP',
                         variant: hasCoords
-                            ? VoltButtonVariant.dark
-                            : VoltButtonVariant.primary,
+                            ? UiButtonVariant.dark
+                            : UiButtonVariant.primary,
                         height: 46,
                         arrow: !hasCoords,
                         onTap: _openMapPicker,
@@ -254,15 +253,15 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
                   ),
                 ),
 
-                const VoltGap(h: 28),
-                const VoltSectionHeader('FACILITIES'),
-                const VoltGap(h: 12),
+                const UiGap(h: 28),
+                const UiSectionHeader('FACILITIES'),
+                const UiGap(h: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: _availableFacilities
                       .map(
-                        (f) => VoltChip(
+                        (f) => UiChip(
                           f,
                           selected: _selectedFacilities.contains(f),
                           onTap: () => _toggleFacility(f),
@@ -271,16 +270,16 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
                       .toList(),
                 ),
 
-                const VoltGap(h: 36),
+                const UiGap(h: 36),
 
-                VoltButton(
+                UiButton(
                   'SUBMIT TO HQ',
                   arrow: true,
                   height: 58,
                   busy: _isLoading,
                   onTap: _submitArena,
                 ),
-                const VoltGap(h: 16),
+                const UiGap(h: 16),
               ],
             ),
           ),

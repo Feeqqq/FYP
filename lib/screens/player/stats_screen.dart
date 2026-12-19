@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/match_repository.dart';
 import '../../data/review_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class StatsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -105,20 +105,20 @@ class _StatsScreenState extends State<StatsScreen> {
     }
 
     String tierName = "UNRANKED";
-    VoltTagTone tierTone = VoltTagTone.neutral;
+    UiTagTone tierTone = UiTagTone.neutral;
     if (gamesPlayed > 0) {
       if (avgRating >= 4.5 && gamesPlayed >= 5) {
         tierName = "ELITE ICON";
-        tierTone = VoltTagTone.volt;
+        tierTone = UiTagTone.volt;
       } else if (avgRating >= 4.0) {
         tierName = "PROSPECT";
-        tierTone = VoltTagTone.blue;
+        tierTone = UiTagTone.blue;
       } else if (avgRating >= 3.0) {
         tierName = "SOLID SQUADMATE";
-        tierTone = VoltTagTone.volt;
+        tierTone = UiTagTone.volt;
       } else {
         tierName = "ROOKIE";
-        tierTone = VoltTagTone.red;
+        tierTone = UiTagTone.red;
       }
     }
 
@@ -147,8 +147,8 @@ class _StatsScreenState extends State<StatsScreen> {
     String initial = displayName.isNotEmpty ? displayName[0] : 'P';
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,20 +156,20 @@ class _StatsScreenState extends State<StatsScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 12),
+                    Ui.pagePad, 14, Ui.pagePad, 12),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('PLAYER · CAREER'),
-                        VoltGap(h: 4),
-                        VoltTitle('THE EGO BOARD', size: 34),
+                        UiEyebrow('PLAYER · CAREER'),
+                        UiGap(h: 4),
+                        UiTitle('THE EGO BOARD', size: 34),
                       ],
                     ),
                   ],
@@ -182,18 +182,18 @@ class _StatsScreenState extends State<StatsScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
                     if (snapshot.hasError) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(Volt.pagePad),
+                          padding: const EdgeInsets.all(Ui.pagePad),
                           child: Text(
                             "ERROR LOADING ARCHIVES: ${snapshot.error}",
                             textAlign: TextAlign.center,
-                            style: Volt.body(
-                              color: Volt.red,
+                            style: Ui.body(
+                              color: Ui.red,
                               weight: FontWeight.w700,
                             ),
                           ),
@@ -205,13 +205,12 @@ class _StatsScreenState extends State<StatsScreen> {
 
                     return SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 8, Volt.pagePad, 32),
+                          Ui.pagePad, 8, Ui.pagePad, 32),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // --- 1. PLAYER ID HERO CARD ---
-                          VoltCard(
-                            watermark: initial,
+                          UiCard(
                             padding: const EdgeInsets.all(24),
                             child: Column(
                               children: [
@@ -220,45 +219,45 @@ class _StatsScreenState extends State<StatsScreen> {
                                   runSpacing: 8,
                                   alignment: WrapAlignment.center,
                                   children: [
-                                    VoltTag(
+                                    UiTag(
                                       stats['style'],
-                                      tone: VoltTagTone.neutral,
+                                      tone: UiTagTone.neutral,
                                     ),
-                                    VoltTag(
+                                    UiTag(
                                       stats['tierName'],
-                                      tone: stats['tierTone'] as VoltTagTone,
+                                      tone: stats['tierTone'] as UiTagTone,
                                     ),
                                   ],
                                 ),
-                                const VoltGap(h: 22),
-                                VoltAvatar(initial,
-                                    size: 56, color: Volt.volt),
-                                const VoltGap(h: 14),
-                                VoltTitle(displayName, size: 38),
-                                const VoltGap(h: 20),
+                                const UiGap(h: 22),
+                                UiAvatar(initial,
+                                    size: 56, color: Ui.volt),
+                                const UiGap(h: 14),
+                                UiTitle(displayName, size: 38),
+                                const UiGap(h: 20),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18, vertical: 10),
                                   decoration: BoxDecoration(
-                                    color: Volt.voltDim,
+                                    color: Ui.voltDim,
                                     borderRadius:
-                                        BorderRadius.circular(Volt.rPill),
-                                    border: Border.all(color: Volt.volt),
+                                        BorderRadius.circular(Ui.rPill),
+                                    border: Border.all(color: Ui.volt),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       const Icon(
                                         Icons.verified,
-                                        color: Volt.volt,
+                                        color: Ui.volt,
                                         size: 16,
                                       ),
-                                      const VoltGap(w: 8),
+                                      const UiGap(w: 8),
                                       Text(
                                         "${stats['games']} MATCHES PLAYED",
-                                        style: Volt.body(
+                                        style: Ui.body(
                                           size: 11,
-                                          color: Volt.volt,
+                                          color: Ui.volt,
                                           weight: FontWeight.w800,
                                           letterSpacing: 1.2,
                                         ),
@@ -269,13 +268,13 @@ class _StatsScreenState extends State<StatsScreen> {
                               ],
                             ),
                           ),
-                          const VoltGap(h: 16),
+                          const UiGap(h: 16),
 
                           // --- 2. REPUTATION & WIN RATE ---
                           Row(
                             children: [
                               Expanded(
-                                child: VoltPanel(
+                                child: UiPanel(
                                   padding: const EdgeInsets.all(18),
                                   child: Column(
                                     children: [
@@ -285,42 +284,42 @@ class _StatsScreenState extends State<StatsScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.center,
                                         children: [
-                                          VoltNumber(
+                                          UiNumber(
                                             stats['rating'].toStringAsFixed(1),
                                             size: 40,
                                           ),
-                                          const VoltGap(w: 4),
+                                          const UiGap(w: 4),
                                           const Icon(
                                             Icons.star_rounded,
-                                            color: Volt.volt,
+                                            color: Ui.volt,
                                             size: 26,
                                           ),
                                         ],
                                       ),
-                                      const VoltGap(h: 8),
-                                      VoltEyebrow(
+                                      const UiGap(h: 8),
+                                      UiEyebrow(
                                         "${stats['reviewCount']} REVIEWS",
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
-                                child: VoltPanel(
+                                child: UiPanel(
                                   padding: const EdgeInsets.all(18),
                                   child: Column(
                                     children: [
-                                      VoltNumber(
+                                      UiNumber(
                                         "${stats['winRate'].toStringAsFixed(0)}%",
                                         size: 40,
-                                        color: Volt.volt,
+                                        color: Ui.volt,
                                       ),
-                                      const VoltGap(h: 8),
-                                      const VoltEyebrow(
+                                      const UiGap(h: 8),
+                                      const UiEyebrow(
                                         "WIN RATE",
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                       ),
                                     ],
                                   ),
@@ -328,10 +327,10 @@ class _StatsScreenState extends State<StatsScreen> {
                               ),
                             ],
                           ),
-                          const VoltGap(h: 12),
+                          const UiGap(h: 12),
 
                           // --- 3. W / D / L BAR ---
-                          VoltPanel(
+                          UiPanel(
                             padding: const EdgeInsets.all(18),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,60 +341,60 @@ class _StatsScreenState extends State<StatsScreen> {
                                   children: [
                                     Text(
                                       "${stats['wins']} W",
-                                      style: Volt.body(
+                                      style: Ui.body(
                                         size: 12,
-                                        color: Volt.green,
+                                        color: Ui.green,
                                         weight: FontWeight.w800,
                                         letterSpacing: 0.8,
                                       ),
                                     ),
                                     Text(
                                       "${stats['draws']} D",
-                                      style: Volt.body(
+                                      style: Ui.body(
                                         size: 12,
-                                        color: Volt.muted,
+                                        color: Ui.muted,
                                         weight: FontWeight.w800,
                                         letterSpacing: 0.8,
                                       ),
                                     ),
                                     Text(
                                       "${stats['losses']} L",
-                                      style: Volt.body(
+                                      style: Ui.body(
                                         size: 12,
-                                        color: Volt.red,
+                                        color: Ui.red,
                                         weight: FontWeight.w800,
                                         letterSpacing: 0.8,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const VoltGap(h: 10),
+                                const UiGap(h: 10),
                                 ClipRRect(
                                   borderRadius:
-                                      BorderRadius.circular(Volt.rPill),
+                                      BorderRadius.circular(Ui.rPill),
                                   child: SizedBox(
                                     height: 8,
                                     child: stats['games'] == 0
-                                        ? Container(color: Volt.hairlineStrong)
+                                        ? Container(color: Ui.hairlineStrong)
                                         : Row(
                                             children: [
                                               if (stats['wins'] > 0)
                                                 Expanded(
                                                   flex: stats['wins'],
                                                   child: Container(
-                                                      color: Volt.green),
+                                                      color: Ui.green),
                                                 ),
                                               if (stats['draws'] > 0)
                                                 Expanded(
                                                   flex: stats['draws'],
                                                   child: Container(
-                                                      color: Volt.muted),
+                                                      color: Ui.muted),
                                                 ),
                                               if (stats['losses'] > 0)
                                                 Expanded(
                                                   flex: stats['losses'],
                                                   child: Container(
-                                                      color: Volt.red),
+                                                      color: Ui.red),
                                                 ),
                                             ],
                                           ),
@@ -404,46 +403,46 @@ class _StatsScreenState extends State<StatsScreen> {
                               ],
                             ),
                           ),
-                          const VoltGap(h: 26),
+                          const UiGap(h: 26),
 
                           // --- 4. POSITIONAL MASTERY ---
-                          const VoltSectionHeader("POSITIONAL MASTERY"),
-                          const VoltGap(h: 12),
-                          VoltPanel(
+                          const UiSectionHeader("POSITIONAL MASTERY"),
+                          const UiGap(h: 12),
+                          UiPanel(
                             padding: const EdgeInsets.all(18),
                             child: Column(
                               children: [
                                 _buildPositionalRow(
                                   "ATTACKER",
                                   stats['positionStats']['ATTACKER'],
-                                  Volt.heat,
+                                  Ui.heat,
                                 ),
-                                const VoltGap(h: 18),
+                                const UiGap(h: 18),
                                 _buildPositionalRow(
                                   "MIDFIELDER",
                                   stats['positionStats']['MIDFIELDER'],
-                                  Volt.volt,
+                                  Ui.volt,
                                 ),
-                                const VoltGap(h: 18),
+                                const UiGap(h: 18),
                                 _buildPositionalRow(
                                   "DEFENDER",
                                   stats['positionStats']['DEFENDER'],
-                                  Volt.squadBlue,
+                                  Ui.squadBlue,
                                 ),
-                                const VoltGap(h: 18),
+                                const UiGap(h: 18),
                                 _buildPositionalRow(
                                   "GOALKEEPER",
                                   stats['positionStats']['GOALKEEPER'],
-                                  Volt.muted,
+                                  Ui.muted,
                                 ),
                               ],
                             ),
                           ),
-                          const VoltGap(h: 26),
+                          const UiGap(h: 26),
 
                           // --- 5. PITCH PERFORMANCE ---
-                          const VoltSectionHeader("PITCH PERFORMANCE"),
-                          const VoltGap(h: 12),
+                          const UiSectionHeader("PITCH PERFORMANCE"),
+                          const UiGap(h: 12),
                           Row(
                             children: [
                               Expanded(
@@ -451,21 +450,21 @@ class _StatsScreenState extends State<StatsScreen> {
                                   "GOALS",
                                   stats['goals'].toString(),
                                   Icons.sports_soccer,
-                                  Volt.volt,
+                                  Ui.volt,
                                 ),
                               ),
-                              const VoltGap(w: 12),
+                              const UiGap(w: 12),
                               Expanded(
                                 child: _buildGridStat(
                                   "ASSISTS",
                                   stats['assists'].toString(),
                                   Icons.directions_run,
-                                  Volt.squadBlueTint,
+                                  Ui.squadBlueTint,
                                 ),
                               ),
                             ],
                           ),
-                          const VoltGap(h: 12),
+                          const UiGap(h: 12),
                           _buildDisciplineStat(stats['yellow'], stats['red']),
                         ],
                       ),
@@ -505,29 +504,29 @@ class _StatsScreenState extends State<StatsScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const VoltGap(w: 8),
-                VoltTitle(title, size: 17),
+                const UiGap(w: 8),
+                UiTitle(title, size: 17),
               ],
             ),
             Text(
               "${winRate.toStringAsFixed(0)}% WIN RATE",
-              style: Volt.body(
+              style: Ui.body(
                 size: 10.5,
-                color: games == 0 ? Volt.muted : themeColor,
+                color: games == 0 ? Ui.muted : themeColor,
                 weight: FontWeight.w800,
                 letterSpacing: 1.0,
               ),
             ),
           ],
         ),
-        const VoltGap(h: 8),
+        const UiGap(h: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(Volt.rPill),
+          borderRadius: BorderRadius.circular(Ui.rPill),
           child: SizedBox(
             height: 6,
             child: Stack(
               children: [
-                Container(color: Volt.hairlineStrong),
+                Container(color: Ui.hairlineStrong),
                 if (games > 0 && wins > 0)
                   FractionallySizedBox(
                     widthFactor: (wins / games).clamp(0.0, 1.0),
@@ -537,12 +536,12 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
           ),
         ),
-        const VoltGap(h: 5),
+        const UiGap(h: 5),
         Text(
           "$games MATCHES PLAYED",
-          style: Volt.body(
+          style: Ui.body(
             size: 9.5,
-            color: Volt.muted,
+            color: Ui.muted,
             weight: FontWeight.w700,
             letterSpacing: 1.0,
           ),
@@ -557,7 +556,7 @@ class _StatsScreenState extends State<StatsScreen> {
     IconData icon,
     Color color,
   ) {
-    return VoltPanel(
+    return UiPanel(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,17 +571,17 @@ class _StatsScreenState extends State<StatsScreen> {
             alignment: Alignment.center,
             child: Icon(icon, color: color, size: 18),
           ),
-          const VoltGap(h: 14),
-          VoltNumber(value, size: 36, color: Volt.ink),
-          const VoltGap(h: 4),
-          VoltEyebrow(label, color: Volt.muted),
+          const UiGap(h: 14),
+          UiNumber(value, size: 36, color: Ui.ink),
+          const UiGap(h: 4),
+          UiEyebrow(label, color: Ui.muted),
         ],
       ),
     );
   }
 
   Widget _buildDisciplineStat(int yellow, int red) {
-    return VoltPanel(
+    return UiPanel(
       padding: const EdgeInsets.all(18),
       child: Row(
         children: [
@@ -590,41 +589,41 @@ class _StatsScreenState extends State<StatsScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Volt.surface2,
+              color: Ui.surface2,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Volt.hairline),
+              border: Border.all(color: Ui.hairline),
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.style, color: Volt.ink, size: 18),
+            child: const Icon(Icons.style, color: Ui.ink, size: 18),
           ),
-          const VoltGap(w: 14),
+          const UiGap(w: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const VoltEyebrow("DISCIPLINARY RECORD", color: Volt.muted),
-                const VoltGap(h: 6),
+                const UiEyebrow("DISCIPLINARY RECORD", color: Ui.muted),
+                const UiGap(h: 6),
                 Row(
                   children: [
-                    VoltNumber(yellow.toString(), size: 28, color: Volt.volt),
-                    const VoltGap(w: 6),
+                    UiNumber(yellow.toString(), size: 28, color: Ui.volt),
+                    const UiGap(w: 6),
                     Text(
                       "YELLOW",
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 10.5,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),
                     ),
-                    const VoltGap(w: 18),
-                    VoltNumber(red.toString(), size: 28, color: Volt.red),
-                    const VoltGap(w: 6),
+                    const UiGap(w: 18),
+                    UiNumber(red.toString(), size: 28, color: Ui.red),
+                    const UiGap(w: 6),
                     Text(
                       "RED",
-                      style: Volt.body(
+                      style: Ui.body(
                         size: 10.5,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),

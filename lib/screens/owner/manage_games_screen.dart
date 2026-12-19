@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/match_repository.dart';
 import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../staff/match_tracker_screen.dart';
 import 'create_game_screen.dart';
 
@@ -40,39 +40,39 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              backgroundColor: Volt.surface,
+              backgroundColor: Ui.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Volt.rCard),
-                side: const BorderSide(color: Volt.hairline),
+                borderRadius: BorderRadius.circular(Ui.rCard),
+                side: const BorderSide(color: Ui.hairline),
               ),
-              title: const VoltTitle(
+              title: const UiTitle(
                 'CANCEL MATCH?',
                 size: 26,
-                color: Volt.red,
+                color: Ui.red,
               ),
               content: Text(
                 joinedCount > 0
                     ? "WARNING: There are $joinedCount players booked. You must manually refund/notify them. Delete anyway?"
                     : "Are you sure you want to pull this match off the feed?",
-                style: Volt.body(size: 13, color: Volt.muted),
+                style: Ui.body(size: 13, color: Ui.muted),
               ),
               actionsPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               actions: [
                 Row(
                   children: [
                     Expanded(
-                      child: VoltButton(
+                      child: UiButton(
                         'NEVERMIND',
-                        variant: VoltButtonVariant.ghost,
+                        variant: UiButtonVariant.ghost,
                         height: 44,
                         onTap: () => Navigator.of(dialogContext).pop(false),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltButton(
+                      child: UiButton(
                         'YES',
-                        variant: VoltButtonVariant.dark,
+                        variant: UiButtonVariant.dark,
                         height: 44,
                         onTap: () => Navigator.of(dialogContext).pop(true),
                       ),
@@ -92,7 +92,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("MATCH PURGED."),
-              backgroundColor: Volt.red,
+              backgroundColor: Ui.red,
             ),
           );
         }
@@ -101,7 +101,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("Error: ${errorMessage(e)}"),
-              backgroundColor: Volt.red,
+              backgroundColor: Ui.red,
             ),
           );
         }
@@ -121,10 +121,10 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Volt.surface,
+      backgroundColor: Ui.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Volt.rCard)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
       ),
       builder: (BuildContext sheetContext) {
         return Padding(
@@ -137,67 +137,67 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const VoltEyebrow('MATCH SETTINGS'),
-                const VoltGap(h: 6),
-                const VoltTitle('ADJUST PRICING', size: 32),
-                const VoltGap(h: 20),
+                const UiEyebrow('MATCH SETTINGS'),
+                const UiGap(h: 6),
+                const UiTitle('ADJUST PRICING', size: 32),
+                const UiGap(h: 20),
 
                 // Locked specs panel
-                VoltPanel(
+                UiPanel(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const VoltEyebrow(
+                          const UiEyebrow(
                             'MATCH FORMAT',
-                            color: Volt.muted,
+                            color: Ui.muted,
                           ),
-                          const VoltGap(h: 6),
-                          VoltTitle(lockedFormat, size: 22),
+                          const UiGap(h: 6),
+                          UiTitle(lockedFormat, size: 22),
                         ],
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const VoltEyebrow(
+                          const UiEyebrow(
                             'LOCKED CAPACITY',
-                            color: Volt.muted,
+                            color: Ui.muted,
                           ),
-                          const VoltGap(h: 6),
-                          VoltTitle('$lockedSlots PLAYERS', size: 22),
+                          const UiGap(h: 6),
+                          UiTitle('$lockedSlots PLAYERS', size: 22),
                         ],
                       ),
                     ],
                   ),
                 ),
-                const VoltGap(h: 10),
+                const UiGap(h: 10),
                 Text(
                   "* Format and Capacity cannot be changed once a match is live. To change these, cancel the match and host a new one.",
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 11,
-                    color: Volt.heatTint,
+                    color: Ui.heatTint,
                     weight: FontWeight.w600,
                   ),
                 ),
-                const VoltGap(h: 20),
+                const UiGap(h: 20),
 
-                const VoltEyebrow(
+                const UiEyebrow(
                   'NEW TICKET PRICE (RM)',
-                  color: Volt.muted,
+                  color: Ui.muted,
                 ),
-                const VoltGap(h: 8),
-                VoltField(
+                const UiGap(h: 8),
+                UiField(
                   controller: priceController,
                   hint: '20.00',
                   icon: Icons.sell_outlined,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                 ),
-                const VoltGap(h: 24),
+                const UiGap(h: 24),
 
-                VoltButton(
+                UiButton(
                   'UPDATE PRICING',
                   arrow: true,
                   height: 56,
@@ -216,9 +216,9 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                         const SnackBar(
                           content: Text(
                             "PRICE UPDATED FOR NEW TICKETS.",
-                            style: TextStyle(color: Volt.onVolt),
+                            style: TextStyle(color: Ui.onVolt),
                           ),
-                          backgroundColor: Volt.volt,
+                          backgroundColor: Ui.volt,
                         ),
                       );
                     }
@@ -238,33 +238,33 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             children: [
               // Header
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  Volt.pagePad,
+                  Ui.pagePad,
                   14,
-                  Volt.pagePad,
+                  Ui.pagePad,
                   14,
                 ),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const VoltEyebrow('MANAGE GAMES'),
-                          const VoltGap(h: 4),
-                          VoltTitle(widget.fieldName, size: 27),
+                          const UiEyebrow('MANAGE GAMES'),
+                          const UiGap(h: 4),
+                          UiTitle(widget.fieldName, size: 27),
                         ],
                       ),
                     ),
@@ -275,24 +275,24 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
               // Pill Tab Bar
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  Volt.pagePad,
+                  Ui.pagePad,
                   0,
-                  Volt.pagePad,
+                  Ui.pagePad,
                   14,
                 ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         'LIVE BATTLES',
                         selected: _activeTab == "LIVE",
                         height: 40,
                         onTap: () => setState(() => _activeTab = "LIVE"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         'COMPLETED',
                         selected: _activeTab == "ARCHIVE",
                         height: 40,
@@ -311,12 +311,12 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                     if (snapshot.hasError) {
                       return Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(Volt.pagePad),
-                          child: VoltPanel(
-                            child: const VoltTitle(
+                          padding: const EdgeInsets.all(Ui.pagePad),
+                          child: UiPanel(
+                            child: const UiTitle(
                               'DATABASE ERROR',
                               size: 20,
-                              color: Volt.red,
+                              color: Ui.red,
                             ),
                           ),
                         ),
@@ -324,7 +324,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -339,9 +339,9 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
-                        Volt.pagePad,
+                        Ui.pagePad,
                         4,
-                        Volt.pagePad,
+                        Ui.pagePad,
                         16,
                       ),
                       itemCount: displayMatches.length,
@@ -391,8 +391,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: VoltCard(
-        watermark: format,
+      child: UiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -400,52 +399,52 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                VoltTag(
+                UiTag(
                   date,
-                  tone: isEnded ? VoltTagTone.neutral : VoltTagTone.orange,
+                  tone: isEnded ? UiTagTone.neutral : UiTagTone.orange,
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    VoltTag(
+                    UiTag(
                       isEnded
                           ? 'MATCH COMPLETED'
                           : '$joinedCount / $slots BOOKED',
-                      tone: isEnded ? VoltTagTone.neutral : VoltTagTone.volt,
+                      tone: isEnded ? UiTagTone.neutral : UiTagTone.volt,
                     ),
                     if (!isEnded && totalEarned > 0) ...[
-                      const VoltGap(h: 6),
-                      VoltTag(
+                      const UiGap(h: 6),
+                      UiTag(
                         '+ RM ${totalEarned.toStringAsFixed(2)} PENDING',
-                        tone: VoltTagTone.orange,
+                        tone: UiTagTone.orange,
                       ),
                     ],
                   ],
                 ),
               ],
             ),
-            const VoltGap(h: 14),
-            VoltNumber(
+            const UiGap(h: 14),
+            UiNumber(
               time,
               size: 40,
-              color: isEnded ? Volt.muted : Volt.ink,
+              color: isEnded ? Ui.muted : Ui.ink,
             ),
-            const VoltGap(h: 6),
+            const UiGap(h: 6),
             Text(
               '$format BATTLE',
-              style: Volt.eyebrow(color: Volt.muted),
+              style: Ui.eyebrow(color: Ui.muted),
             ),
 
             if (!isEnded) ...[
-              const VoltGap(h: 14),
-              VoltProgress(slots > 0 ? joinedCount / slots : 0.0),
-              const VoltGap(h: 16),
+              const UiGap(h: 14),
+              UiProgress(slots > 0 ? joinedCount / slots : 0.0),
+              const UiGap(h: 16),
               Row(
                 children: [
                   Expanded(
-                    child: VoltButton(
+                    child: UiButton(
                       'EDIT PRICING',
-                      variant: VoltButtonVariant.dark,
+                      variant: UiButtonVariant.dark,
                       height: 44,
                       onTap: () => _showEditMatchSheet(
                         context,
@@ -456,19 +455,19 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                       ),
                     ),
                   ),
-                  const VoltGap(w: 10),
+                  const UiGap(w: 10),
                   Expanded(
-                    child: VoltButton(
+                    child: UiButton(
                       'CANCEL MATCH',
-                      variant: VoltButtonVariant.ghost,
+                      variant: UiButtonVariant.ghost,
                       height: 44,
                       onTap: () => _deleteMatch(context, matchId, joinedCount),
                     ),
                   ),
                 ],
               ),
-              const VoltGap(h: 10),
-              VoltButton(
+              const UiGap(h: 10),
+              UiButton(
                 'OPEN STAFF PORTAL',
                 arrow: true,
                 height: 46,
@@ -483,34 +482,34 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                 ),
               ),
             ] else ...[
-              const VoltGap(h: 16),
-              VoltPanel(
+              const UiGap(h: 16),
+              UiPanel(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow(
+                        UiEyebrow(
                           isPaid ? 'FUNDS SETTLED' : 'READY FOR PAYOUT',
-                          color: isPaid ? Volt.muted : Volt.volt,
+                          color: isPaid ? Ui.muted : Ui.volt,
                         ),
-                        const VoltGap(h: 6),
-                        VoltNumber(
+                        const UiGap(h: 6),
+                        UiNumber(
                           'RM ${totalEarned.toStringAsFixed(2)}',
                           size: 30,
-                          color: isPaid ? Volt.muted : Volt.volt,
+                          color: isPaid ? Ui.muted : Ui.volt,
                         ),
                       ],
                     ),
                     if (isPaid)
                       const Icon(
                         Icons.check_circle,
-                        color: Volt.volt,
+                        color: Ui.volt,
                         size: 28,
                       )
                     else
-                      const VoltTag('PENDING ADMIN', tone: VoltTagTone.orange),
+                      const UiTag('PENDING ADMIN', tone: UiTagTone.orange),
                   ],
                 ),
               ),
@@ -524,8 +523,8 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Volt.pagePad),
-        child: VoltPanel(
+        padding: const EdgeInsets.all(Ui.pagePad),
+        child: UiPanel(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -535,13 +534,13 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                     ? Icons.event_busy_outlined
                     : Icons.inventory_2_outlined,
                 size: 46,
-                color: Volt.muted,
+                color: Ui.muted,
               ),
-              const VoltGap(h: 14),
-              VoltTitle(
+              const UiGap(h: 14),
+              UiTitle(
                 _activeTab == "LIVE" ? "NO LIVE GAMES." : "ARCHIVE EMPTY.",
                 size: 22,
-                color: Volt.muted,
+                color: Ui.muted,
               ),
             ],
           ),
@@ -552,8 +551,8 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
   Widget _buildBottomAction(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 20),
-      child: VoltButton(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+      child: UiButton(
         'CREATE NEW GAME',
         arrow: true,
         height: 56,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/splash_screen.dart';
-import 'theme/volt.dart';
+import 'theme/ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'JomBola',
       debugShowCheckedModeBanner: false,
-      theme: Volt.theme(),
+      theme: Ui.theme(),
       home: SplashScreen(),
     );
   }

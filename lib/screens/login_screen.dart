@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import '../data/supabase_client.dart';
 import '../models/user_model.dart';
 import '../services/authentication_service.dart';
-import '../theme/volt.dart';
-import '../widgets/volt.dart';
+import '../theme/ui.dart';
+import '../widgets/ui.dart';
 import 'player/player_home_screen.dart';
 import 'owner/owner_dashboard.dart';
 import 'admin/hq_dashboard_screen.dart';
@@ -31,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("FILL ALL FIELDS."),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("LOGIN FAILED."),
-              backgroundColor: Volt.red,
+              backgroundColor: Ui.red,
             ),
           );
           setState(() => _isLoading = false);
@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage(e)),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
         setState(() => _isLoading = false);
@@ -126,14 +126,14 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: Volt.pagePad,
+                  horizontal: Ui.pagePad,
                   vertical: 20,
                 ),
                 child: ConstrainedBox(
@@ -145,87 +145,87 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Brand header
-                        const VoltGap(h: 8),
+                        const UiGap(h: 8),
                         const Row(
                           children: [
-                            VoltLogoMark(size: 42),
-                            VoltGap(w: 11),
-                            VoltTitle('JOMBOLA', size: 25),
+                            UiLogoMark(size: 42),
+                            UiGap(w: 11),
+                            UiTitle('JOMBOLA', size: 25),
                           ],
                         ),
 
-                        const VoltGap(h: 52),
+                        const UiGap(h: 52),
 
                         // Hero display headline
-                        VoltTitle(
+                        UiTitle(
                           _isLogin ? 'FIND YOUR\nGAME.' : 'JOIN THE\nSQUAD.',
                           size: 56,
                           maxLines: 2,
                         ),
-                        const VoltTitle(
+                        const UiTitle(
                           'OWN THE PITCH.',
                           size: 56,
-                          color: Volt.volt,
+                          color: Ui.volt,
                           maxLines: 2,
                         ),
-                        const VoltGap(h: 16),
+                        const UiGap(h: 16),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 290),
                           child: Text(
                             _isLogin
                                 ? 'Book futsal pitches around you, jump into open squads, pay in seconds.'
                                 : 'Enter the arena and create your player account in seconds.',
-                            style: Volt.body(
+                            style: Ui.body(
                               size: 12.5,
-                              color: Volt.muted,
+                              color: Ui.muted,
                               height: 1.55,
                             ),
                           ),
                         ),
 
                         const Spacer(),
-                        const VoltGap(h: 36),
+                        const UiGap(h: 36),
 
                         // Inputs
-                        VoltField(
+                        UiField(
                           controller: _emailController,
                           hint: 'EMAIL',
                           icon: Icons.mail_outline,
                           keyboardType: TextInputType.emailAddress,
                         ),
-                        const VoltGap(h: 12),
-                        VoltField(
+                        const UiGap(h: 12),
+                        UiField(
                           controller: _passwordController,
                           hint: 'PASSWORD',
                           icon: Icons.lock_outline,
                           obscure: true,
                         ),
-                        const VoltGap(h: 14),
+                        const UiGap(h: 14),
 
                         // Primary CTA
-                        VoltButton(
+                        UiButton(
                           _isLogin ? 'LOG IN' : 'CREATE ACCOUNT',
                           onTap: _authenticate,
                           arrow: true,
                           height: 58,
                           busy: _isLoading,
                         ),
-                        const VoltGap(h: 10),
+                        const UiGap(h: 10),
 
                         // Toggle Login / Create account
-                        VoltButton(
+                        UiButton(
                           _isLogin ? 'CREATE ACCOUNT' : 'LOG IN',
                           onTap: _isLoading
                               ? null
                               : () => setState(() => _isLogin = !_isLogin),
-                          variant: VoltButtonVariant.ghost,
+                          variant: UiButtonVariant.ghost,
                         ),
-                        const VoltGap(h: 20),
+                        const UiGap(h: 20),
 
                         // Footer
                         Text.rich(
                           TextSpan(
-                            style: Volt.eyebrow(color: Volt.muted).copyWith(
+                            style: Ui.eyebrow(color: Ui.muted).copyWith(
                               fontSize: 9.5,
                               letterSpacing: 1.6,
                               fontWeight: FontWeight.w700,
@@ -234,18 +234,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextSpan(text: 'SECURED BY '),
                               TextSpan(
                                 text: 'SUPABASE',
-                                style: TextStyle(color: Volt.ink),
+                                style: TextStyle(color: Ui.ink),
                               ),
                               TextSpan(text: ' · PAYMENTS BY '),
                               TextSpan(
                                 text: 'TOYYIBPAY',
-                                style: TextStyle(color: Volt.ink),
+                                style: TextStyle(color: Ui.ink),
                               ),
                             ],
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const VoltGap(h: 4),
+                        const UiGap(h: 4),
                       ],
                     ),
                   ),

@@ -8,9 +8,9 @@ import '../../data/profile_repository.dart';
 import '../../data/review_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
+import '../../theme/ui.dart';
 import '../../utils/notification_service.dart';
-import '../../widgets/volt.dart';
+import '../../widgets/ui.dart';
 import '../login_screen.dart';
 
 class HQDashboardScreen extends StatefulWidget {
@@ -64,9 +64,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         SnackBar(
           content: Text(
             "NO GPS LINK PROVIDED.",
-            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
       return;
@@ -78,9 +78,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         SnackBar(
           content: Text(
             "INVALID LINK FORMAT.",
-            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.red,
+          backgroundColor: Ui.red,
         ),
       );
     }
@@ -123,13 +123,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               isApproved ? "NEW FIELD HAS BEEN ADDED" : "APPLICATION TERMINATED.",
-              style: Volt.body(
+              style: Ui.body(
                 size: 12.5,
-                color: Volt.ink,
+                color: Ui.ink,
                 weight: FontWeight.w800,
               ),
             ),
-            backgroundColor: isApproved ? Volt.green : Volt.red,
+            backgroundColor: isApproved ? Ui.green : Ui.red,
           ),
         );
       }
@@ -139,9 +139,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               "SYSTEM ERROR: $e",
-              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.surface2,
+            backgroundColor: Ui.surface2,
           ),
         );
       }
@@ -159,9 +159,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         SnackBar(
           content: Text(
             "FILL ALL INFORMATION BEFORE BROADCASTING.",
-            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.surface2,
+          backgroundColor: Ui.surface2,
         ),
       );
       return;
@@ -197,9 +197,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               "TRANSMISSION SENT TO $count USERS.",
-              style: Volt.body(size: 12.5, color: Volt.onVolt, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.onVolt, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.volt,
+            backgroundColor: Ui.volt,
           ),
         );
       }
@@ -209,9 +209,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               "BROADCAST FAILED: $e",
-              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -230,9 +230,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               !isCurrentlyBanned ? "USER SUSPENDED." : "USER REINSTATED.",
-              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: !isCurrentlyBanned ? Volt.red : Volt.green,
+            backgroundColor: !isCurrentlyBanned ? Ui.red : Ui.green,
           ),
         );
       }
@@ -242,9 +242,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           SnackBar(
             content: Text(
               "ERROR: $e",
-              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -261,8 +261,8 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         : 'A';
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Stack(
             children: [
@@ -272,9 +272,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                   // Header
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      Volt.pagePad,
+                      Ui.pagePad,
                       14,
-                      Volt.pagePad,
+                      Ui.pagePad,
                       0,
                     ),
                     child: Row(
@@ -284,18 +284,18 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const VoltEyebrow('HQ · ADMIN'),
-                              const VoltGap(h: 6),
-                              const VoltTitle('COMMAND\nCENTRE', size: 38),
+                              const UiEyebrow('HQ · ADMIN'),
+                              const UiGap(h: 6),
+                              const UiTitle('COMMAND\nCENTRE', size: 38),
                             ],
                           ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            VoltAvatar(adminInitial, color: Volt.squadBlueTint, size: 42),
-                            const VoltGap(w: 8),
-                            VoltIconButton(
+                            UiAvatar(adminInitial, color: Ui.squadBlueTint, size: 42),
+                            const UiGap(w: 8),
+                            UiIconButton(
                               Icons.logout,
                               onTap: () async {
                                 await AuthService.signOut();
@@ -314,31 +314,31 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                     ),
                   ),
 
-                  const VoltGap(h: 16),
+                  const UiGap(h: 16),
 
                   // 3-KPI Band
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                    padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                     child: _buildKpiBand(),
                   ),
 
-                  const VoltGap(h: 16),
+                  const UiGap(h: 16),
 
                   // Pill tab selector
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                    padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                     child: Row(
                       children: [
                         Expanded(child: _buildTab(0, "ARENAS")),
-                        const VoltGap(w: 8),
+                        const UiGap(w: 8),
                         Expanded(child: _buildTab(1, "BROADCAST")),
-                        const VoltGap(w: 8),
+                        const UiGap(w: 8),
                         Expanded(child: _buildTab(2, "USERS")),
                       ],
                     ),
                   ),
 
-                  const VoltGap(h: 12),
+                  const UiGap(h: 12),
 
                   // Active tab content
                   Expanded(
@@ -356,19 +356,19 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
               if (_isProcessing)
                 Container(
-                  color: Volt.canvas.withValues(alpha: 0.85),
+                  color: Ui.canvas.withValues(alpha: 0.85),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const CircularProgressIndicator(
-                          color: Volt.volt,
+                          color: Ui.volt,
                           strokeWidth: 4,
                         ),
-                        const VoltGap(h: 20),
+                        const UiGap(h: 20),
                         Text(
                           "EXECUTING HQ DIRECTIVE...",
-                          style: Volt.eyebrow(color: Volt.ink),
+                          style: Ui.eyebrow(color: Ui.ink),
                         ),
                       ],
                     ),
@@ -400,16 +400,16 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
             final pendingCount =
                 fieldsSnap.hasData ? (fieldsSnap.data ?? const []).length.toString() : '—';
 
-            return VoltPanel(
+            return UiPanel(
               padding: EdgeInsets.zero,
               child: IntrinsicHeight(
                 child: Row(
                   children: [
-                    Expanded(child: _buildKpiCell(totalUsers, 'USERS', Volt.ink)),
-                    const VerticalDivider(width: 1, thickness: 1, color: Volt.hairline),
-                    Expanded(child: _buildKpiCell(playersCount, 'PLAYERS', Volt.ink)),
-                    const VerticalDivider(width: 1, thickness: 1, color: Volt.hairline),
-                    Expanded(child: _buildKpiCell(pendingCount, 'PENDING', Volt.volt)),
+                    Expanded(child: _buildKpiCell(totalUsers, 'USERS', Ui.ink)),
+                    const VerticalDivider(width: 1, thickness: 1, color: Ui.hairline),
+                    Expanded(child: _buildKpiCell(playersCount, 'PLAYERS', Ui.ink)),
+                    const VerticalDivider(width: 1, thickness: 1, color: Ui.hairline),
+                    Expanded(child: _buildKpiCell(pendingCount, 'PENDING', Ui.volt)),
                   ],
                 ),
               ),
@@ -426,13 +426,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          VoltNumber(value, size: 30, color: valueColor),
-          const VoltGap(h: 5),
+          UiNumber(value, size: 30, color: valueColor),
+          const UiGap(h: 5),
           Text(
             label,
-            style: Volt.body(
+            style: Ui.body(
               size: 8.5,
-              color: Volt.muted,
+              color: Ui.muted,
               weight: FontWeight.w800,
               letterSpacing: 1.7,
             ),
@@ -444,9 +444,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
   Widget _buildFooterCounts() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(Volt.pagePad, 12, Volt.pagePad, 14),
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 14),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Volt.hairline)),
+        border: Border(top: BorderSide(color: Ui.hairline)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -473,9 +473,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   Widget _buildFooterStat(String prefix, String count, String suffix) {
     return RichText(
       text: TextSpan(
-        style: Volt.body(
+        style: Ui.body(
           size: 9.5,
-          color: Volt.muted,
+          color: Ui.muted,
           weight: FontWeight.w800,
           letterSpacing: 1.5,
         ),
@@ -483,9 +483,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           TextSpan(text: '$prefix · '),
           TextSpan(
             text: count,
-            style: Volt.body(
+            style: Ui.body(
               size: 9.5,
-              color: Volt.ink,
+              color: Ui.ink,
               weight: FontWeight.w800,
               letterSpacing: 1.5,
             ),
@@ -497,7 +497,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   }
 
   Widget _buildTab(int index, String label) {
-    return VoltChip(
+    return UiChip(
       label,
       selected: _activeTab == index,
       height: 38,
@@ -516,44 +516,44 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
           return Center(
             child: Text(
               "DATABASE CONNECTION FAILED.",
-              style: Volt.body(size: 13, color: Volt.red, weight: FontWeight.w800),
+              style: Ui.body(size: 13, color: Ui.red, weight: FontWeight.w800),
             ),
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(color: Volt.volt, strokeWidth: 3),
+            child: CircularProgressIndicator(color: Ui.volt, strokeWidth: 3),
           );
         }
 
         final requests = snapshot.data ?? [];
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 20),
+          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
           children: [
-            VoltSectionHeader(
+            UiSectionHeader(
               'FIELD APPROVALS',
               trailing: '${requests.length} WAITING',
             ),
-            const VoltGap(h: 12),
+            const UiGap(h: 12),
             if (requests.isEmpty)
-              VoltPanel(
+              UiPanel(
                 padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.security, size: 52, color: Volt.hairlineStrong),
-                    const VoltGap(h: 14),
-                    const VoltTitle(
+                    const Icon(Icons.security, size: 52, color: Ui.hairlineStrong),
+                    const UiGap(h: 14),
+                    const UiTitle(
                       "PERIMETER SECURE.",
                       size: 22,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       align: TextAlign.center,
                     ),
-                    const VoltGap(h: 6),
+                    const UiGap(h: 6),
                     Text(
                       "No pending arena applications.",
-                      style: Volt.body(size: 13, color: Volt.muted),
+                      style: Ui.body(size: 13, color: Ui.muted),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -578,7 +578,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: VoltCard(
+      child: UiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -589,15 +589,15 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      VoltTitle(arenaName, size: 21),
-                      const VoltGap(h: 5),
+                      UiTitle(arenaName, size: 21),
+                      const UiGap(h: 5),
                       Text(
                         'OWNER · ${ownerEmail.toUpperCase()}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Volt.body(
+                        style: Ui.body(
                           size: 10.5,
-                          color: Volt.muted,
+                          color: Ui.muted,
                           weight: FontWeight.w700,
                           letterSpacing: 0.6,
                         ),
@@ -605,22 +605,22 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                     ],
                   ),
                 ),
-                const VoltGap(w: 10),
-                const VoltTag('PENDING', tone: VoltTagTone.orange),
+                const UiGap(w: 10),
+                const UiTag('PENDING', tone: UiTagTone.orange),
               ],
             ),
-            const VoltGap(h: 10),
+            const UiGap(h: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.location_on_outlined, size: 15, color: Volt.muted),
-                const VoltGap(w: 6),
+                const Icon(Icons.location_on_outlined, size: 15, color: Ui.muted),
+                const UiGap(w: 6),
                 Expanded(
                   child: Text(
                     location.toUpperCase(),
-                    style: Volt.body(
+                    style: Ui.body(
                       size: 10.5,
-                      color: Volt.muted,
+                      color: Ui.muted,
                       weight: FontWeight.w600,
                       letterSpacing: 0.5,
                     ),
@@ -628,11 +628,11 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                 ),
               ],
             ),
-            const VoltGap(h: 12),
+            const UiGap(h: 12),
             Material(
-              color: Volt.squadBlueDim,
+              color: Ui.squadBlueDim,
               shape: const StadiumBorder(
-                side: BorderSide(color: Volt.squadBlue),
+                side: BorderSide(color: Ui.squadBlue),
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -642,12 +642,12 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.radar, color: Volt.squadBlueTint, size: 14),
-                      const VoltGap(w: 6),
+                      const Icon(Icons.radar, color: Ui.squadBlueTint, size: 14),
+                      const UiGap(w: 6),
                       Text(
                         "VERIFY GPS LINK",
-                        style: Volt.body(
-                          color: Volt.squadBlueTint,
+                        style: Ui.body(
+                          color: Ui.squadBlueTint,
                           weight: FontWeight.w800,
                           size: 10,
                           letterSpacing: 1.0,
@@ -659,32 +659,32 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
               ),
             ),
             if (facilities.isNotEmpty) ...[
-              const VoltGap(h: 12),
-              const Divider(color: Volt.hairline, height: 1),
-              const VoltGap(h: 12),
+              const UiGap(h: 12),
+              const Divider(color: Ui.hairline, height: 1),
+              const UiGap(h: 12),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: facilities
-                    .map((f) => VoltTag(f.toString(), tone: VoltTagTone.neutral))
+                    .map((f) => UiTag(f.toString(), tone: UiTagTone.neutral))
                     .toList(),
               ),
             ],
-            const VoltGap(h: 14),
+            const UiGap(h: 14),
             Row(
               children: [
                 Expanded(
-                  child: VoltButton(
+                  child: UiButton(
                     "APPROVE",
                     height: 44,
                     onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, true),
                   ),
                 ),
-                const VoltGap(w: 8),
+                const UiGap(w: 8),
                 Expanded(
-                  child: VoltButton(
+                  child: UiButton(
                     "REJECT",
-                    variant: VoltButtonVariant.ghost,
+                    variant: UiButtonVariant.ghost,
                     height: 44,
                     onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, false),
                   ),
@@ -706,53 +706,53 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         _broadcastTarget == 'ALL' ? 'SEND TO ALL' : 'SEND TO $_broadcastTarget';
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 20),
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VoltSectionHeader('BROADCAST', trailing: audienceLabel),
-          const VoltGap(h: 12),
-          VoltCard(
+          UiSectionHeader('BROADCAST', trailing: audienceLabel),
+          const UiGap(h: 12),
+          UiCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const VoltTitle("SYSTEM NOTIFICATION", size: 22),
-                const VoltGap(h: 6),
+                const UiTitle("SYSTEM NOTIFICATION", size: 22),
+                const UiGap(h: 6),
                 Text(
                   "Push a direct notification to user devices.",
-                  style: Volt.body(size: 12.5, color: Volt.muted),
+                  style: Ui.body(size: 12.5, color: Ui.muted),
                 ),
-                const VoltGap(h: 18),
-                const VoltEyebrow("TARGET AUDIENCE", color: Volt.muted),
-                const VoltGap(h: 8),
+                const UiGap(h: 18),
+                const UiEyebrow("TARGET AUDIENCE", color: Ui.muted),
+                const UiGap(h: 8),
                 Row(
                   children: [
                     Expanded(child: _buildTargetChip("ALL")),
-                    const VoltGap(w: 8),
+                    const UiGap(w: 8),
                     Expanded(child: _buildTargetChip("PLAYERS")),
-                    const VoltGap(w: 8),
+                    const UiGap(w: 8),
                     Expanded(child: _buildTargetChip("OWNERS")),
                   ],
                 ),
-                const VoltGap(h: 18),
-                const VoltEyebrow("TRANSMISSION TITLE", color: Volt.muted),
-                const VoltGap(h: 8),
-                VoltField(
+                const UiGap(h: 18),
+                const UiEyebrow("TRANSMISSION TITLE", color: Ui.muted),
+                const UiGap(h: 8),
+                UiField(
                   controller: _broadcastTitleController,
                   hint: "e.g., SERVER MAINTENANCE",
                   icon: Icons.campaign_outlined,
                   textCapitalization: TextCapitalization.characters,
                 ),
-                const VoltGap(h: 14),
-                const VoltEyebrow("MESSAGE PAYLOAD", color: Volt.muted),
-                const VoltGap(h: 8),
-                VoltField(
+                const UiGap(h: 14),
+                const UiEyebrow("MESSAGE PAYLOAD", color: Ui.muted),
+                const UiGap(h: 8),
+                UiField(
                   controller: _broadcastMsgController,
                   hint: "Type your announcement here...",
                   maxLines: 4,
                 ),
-                const VoltGap(h: 18),
-                VoltButton(
+                const UiGap(h: 18),
+                UiButton(
                   buttonLabel,
                   height: 46,
                   arrow: true,
@@ -767,7 +767,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   }
 
   Widget _buildTargetChip(String label) {
-    return VoltChip(
+    return UiChip(
       label,
       selected: _broadcastTarget == label,
       height: 36,
@@ -782,8 +782,8 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 12),
-          child: VoltField(
+          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 12),
+          child: UiField(
             hint: "SEARCH USERS BY EMAIL...",
             icon: Icons.search,
             onChanged: (val) => setState(() => _userSearchQuery = val.toLowerCase()),
@@ -797,13 +797,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                 return Center(
                   child: Text(
                     "SYSTEM OFFLINE.",
-                    style: Volt.body(size: 13, color: Volt.red, weight: FontWeight.w800),
+                    style: Ui.body(size: 13, color: Ui.red, weight: FontWeight.w800),
                   ),
                 );
               }
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child: CircularProgressIndicator(color: Volt.volt, strokeWidth: 3),
+                  child: CircularProgressIndicator(color: Ui.volt, strokeWidth: 3),
                 );
               }
 
@@ -817,15 +817,15 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                 return Center(
                   child: Text(
                     "NO PERSONNEL FOUND.",
-                    style: Volt.display(size: 20, color: Volt.muted),
+                    style: Ui.display(size: 20, color: Ui.muted),
                   ),
                 );
               }
 
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(Volt.pagePad, 0, Volt.pagePad, 20),
+                padding: const EdgeInsets.fromLTRB(Ui.pagePad, 0, Ui.pagePad, 20),
                 itemCount: filteredUsers.length,
-                separatorBuilder: (_, _) => const VoltGap(h: 10),
+                separatorBuilder: (_, _) => const UiGap(h: 10),
                 itemBuilder: (context, index) {
                   final data = filteredUsers[index];
                   final bool isBanned = data['isBanned'] ?? false;
@@ -835,19 +835,19 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                   final String initial = email.isNotEmpty ? email[0].toUpperCase() : '?';
 
                   final Color avatarColor = isBanned
-                      ? Volt.muted
+                      ? Ui.muted
                       : (rawRole == 'ADMIN' || rawRole == 'STAFF')
-                          ? Volt.volt
+                          ? Ui.volt
                           : rawRole == 'FIELD_OWNER'
-                              ? Volt.heatTint
-                              : Volt.squadBlueTint;
+                              ? Ui.heatTint
+                              : Ui.squadBlueTint;
 
-                  return VoltPanel(
+                  return UiPanel(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     child: Row(
                       children: [
-                        VoltAvatar(initial, color: avatarColor, size: 38),
-                        const VoltGap(w: 12),
+                        UiAvatar(initial, color: avatarColor, size: 38),
+                        const UiGap(w: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -856,16 +856,16 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                                 email,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 13.5,
-                                  color: isBanned ? Volt.muted : Volt.ink,
+                                  color: isBanned ? Ui.muted : Ui.ink,
                                   weight: FontWeight.w700,
                                 ).copyWith(
                                   decoration:
                                       isBanned ? TextDecoration.lineThrough : null,
                                 ),
                               ),
-                              const VoltGap(h: 6),
+                              const UiGap(h: 6),
                               Wrap(
                                 spacing: 6,
                                 runSpacing: 6,
@@ -874,15 +874,15 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                             ],
                           ),
                         ),
-                        const VoltGap(w: 8),
+                        const UiGap(w: 8),
                         Switch(
                           value: isBanned,
-                          activeThumbColor: Volt.onVolt,
-                          activeTrackColor: Volt.volt,
-                          inactiveThumbColor: Volt.muted,
-                          inactiveTrackColor: Volt.surface2,
+                          activeThumbColor: Ui.onVolt,
+                          activeTrackColor: Ui.volt,
+                          inactiveThumbColor: Ui.muted,
+                          inactiveTrackColor: Ui.surface2,
                           trackOutlineColor:
-                              WidgetStateProperty.all(Volt.hairlineStrong),
+                              WidgetStateProperty.all(Ui.hairlineStrong),
                           onChanged: (val) =>
                               _toggleUserBan(data['id'].toString(), !val),
                         ),
@@ -900,17 +900,17 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
   List<Widget> _buildUserBadges(String role, {required bool isBanned}) {
     final List<Widget> badges = [
-      const VoltTag("PLAYER", tone: VoltTagTone.blue),
+      const UiTag("PLAYER", tone: UiTagTone.blue),
     ];
 
     if (role == 'FIELD_OWNER') {
-      badges.add(const VoltTag("FIELD OWNER", tone: VoltTagTone.orange));
+      badges.add(const UiTag("FIELD OWNER", tone: UiTagTone.orange));
     } else if (role == 'STAFF' || role == 'ADMIN') {
-      badges.add(VoltTag(role, tone: VoltTagTone.volt));
+      badges.add(UiTag(role, tone: UiTagTone.volt));
     }
 
     if (isBanned) {
-      badges.add(const VoltTag("SUSPENDED", tone: VoltTagTone.red));
+      badges.add(const UiTag("SUSPENDED", tone: UiTagTone.red));
     }
 
     return badges;

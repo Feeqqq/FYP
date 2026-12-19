@@ -3,8 +3,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../boarding_pass_screen.dart';
 import 'post_match_rating_screen.dart';
 
@@ -60,10 +60,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         SnackBar(
           content: Text(
             "NO GPS LINK AVAILABLE FOR THIS ARENA.",
-            style: Volt.body(
-                size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            style: Ui.body(
+                size: 12.5, color: Ui.ink, weight: FontWeight.w800),
           ),
-          backgroundColor: Volt.surface2,
+          backgroundColor: Ui.surface2,
         ),
       );
       return;
@@ -76,10 +76,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           SnackBar(
             content: Text(
               "COULD NOT LAUNCH GPS APP.",
-              style: Volt.body(
-                  size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+              style: Ui.body(
+                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
             ),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -89,8 +89,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,20 +98,20 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 14, Volt.pagePad, 0),
+                    Ui.pagePad, 14, Ui.pagePad, 0),
                 child: Row(
                   children: [
-                    VoltIconButton(
+                    UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const VoltGap(w: 14),
+                    const UiGap(w: 14),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        VoltEyebrow('PLAYER · SCHEDULE'),
-                        VoltGap(h: 4),
-                        VoltTitle('MY BOOKINGS', size: 36),
+                        UiEyebrow('PLAYER · SCHEDULE'),
+                        UiGap(h: 4),
+                        UiTitle('MY BOOKINGS', size: 36),
                       ],
                     ),
                   ],
@@ -121,20 +121,20 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               // ---- Tab Switcher ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Volt.pagePad, 18, Volt.pagePad, 14),
+                    Ui.pagePad, 18, Ui.pagePad, 14),
                 child: Row(
                   children: [
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "UPCOMING",
                         height: 40,
                         selected: _activeTab == "UPCOMING",
                         onTap: () => setState(() => _activeTab = "UPCOMING"),
                       ),
                     ),
-                    const VoltGap(w: 10),
+                    const UiGap(w: 10),
                     Expanded(
-                      child: VoltChip(
+                      child: UiChip(
                         "PAST GAMES",
                         height: 40,
                         selected: _activeTab == "PAST",
@@ -154,13 +154,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                       return Center(
                         child: Text(
                           "COMMUNICATION ERROR.",
-                          style: Volt.eyebrow(color: Volt.red),
+                          style: Ui.eyebrow(color: Ui.red),
                         ),
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: Volt.volt),
+                        child: CircularProgressIndicator(color: Ui.volt),
                       );
                     }
 
@@ -198,7 +198,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
-                          Volt.pagePad, 4, Volt.pagePad, 24),
+                          Ui.pagePad, 4, Ui.pagePad, 24),
                       itemCount: displayList.length,
                       itemBuilder: (context, index) {
                         var matchData = displayList[index];
@@ -251,20 +251,20 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     bool hasRatedAlready = ratedBy.contains(widget.user.email);
 
     String btnText;
-    VoltButtonVariant btnVariant;
+    UiButtonVariant btnVariant;
     bool showArrow;
 
     if (!isPast) {
       btnText = "VIEW MATCH QR";
-      btnVariant = VoltButtonVariant.primary;
+      btnVariant = UiButtonVariant.primary;
       showArrow = true;
     } else if (hasRatedAlready) {
       btnText = "SQUAD RATED";
-      btnVariant = VoltButtonVariant.dark;
+      btnVariant = UiButtonVariant.dark;
       showArrow = false;
     } else {
       btnText = "RATE SQUAD";
-      btnVariant = VoltButtonVariant.primary;
+      btnVariant = UiButtonVariant.primary;
       showArrow = true;
     }
 
@@ -277,14 +277,14 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 ? "DEFEAT"
                 : "PENDING";
     final outcomeTone = iWon
-        ? VoltTagTone.volt
+        ? UiTagTone.volt
         : isDraw
-            ? VoltTagTone.neutral
+            ? UiTagTone.neutral
             : iLost
-                ? VoltTagTone.red
-                : VoltTagTone.orange;
+                ? UiTagTone.red
+                : UiTagTone.orange;
 
-    return VoltCard(
+    return UiCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,36 +293,36 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              VoltEyebrow(
+              UiEyebrow(
                 (matchData['date'] ?? "TBA").toString(),
-                color: isPast ? Volt.muted : Volt.volt,
+                color: isPast ? Ui.muted : Ui.volt,
               ),
               if (isPast && isMatchEnded)
                 Row(
                   children: [
-                    VoltTag(outcomeLabel, tone: outcomeTone),
-                    const VoltGap(w: 8),
-                    VoltNumber("$blueScore - $orangeScore", size: 26),
+                    UiTag(outcomeLabel, tone: outcomeTone),
+                    const UiGap(w: 8),
+                    UiNumber("$blueScore - $orangeScore", size: 26),
                   ],
                 )
               else
-                VoltTag(
+                UiTag(
                   (matchData['time'] ?? "TBA").toString(),
-                  tone: isPast ? VoltTagTone.neutral : VoltTagTone.volt,
+                  tone: isPast ? UiTagTone.neutral : UiTagTone.volt,
                 ),
             ],
           ),
-          const VoltGap(h: 12),
-          VoltTitle((matchData['fieldName'] ?? "ARENA").toString(), size: 26),
+          const UiGap(h: 12),
+          UiTitle((matchData['fieldName'] ?? "ARENA").toString(), size: 26),
           if (!isPast) ...[
-            const VoltGap(h: 10),
+            const UiGap(h: 10),
             GestureDetector(
               onTap: () => _launchGPS(context, matchData['mapLink']),
-              child: const VoltTag("GET DIRECTIONS", tone: VoltTagTone.blue),
+              child: const UiTag("GET DIRECTIONS", tone: UiTagTone.blue),
             ),
           ],
-          const VoltGap(h: 14),
-          VoltPanel(
+          const UiGap(h: 14),
+          UiPanel(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -330,28 +330,28 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const VoltEyebrow("YOUR ASSIGNMENT", color: Volt.muted),
-                    const VoltGap(h: 4),
-                    VoltTitle(
+                    const UiEyebrow("YOUR ASSIGNMENT", color: Ui.muted),
+                    const UiGap(h: 4),
+                    UiTitle(
                       myTeam,
                       size: 18,
-                      color: isBlue ? Volt.squadBlueTint : Volt.squadOrangeTint,
+                      color: isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint,
                     ),
                   ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const VoltEyebrow("POSITION", color: Volt.muted),
-                    const VoltGap(h: 4),
-                    VoltTitle(myPosition, size: 18, color: Volt.ink),
+                    const UiEyebrow("POSITION", color: Ui.muted),
+                    const UiGap(h: 4),
+                    UiTitle(myPosition, size: 18, color: Ui.ink),
                   ],
                 ),
               ],
             ),
           ),
-          const VoltGap(h: 14),
-          VoltButton(
+          const UiGap(h: 14),
+          UiButton(
             btnText,
             variant: btnVariant,
             arrow: showArrow,
@@ -373,12 +373,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   SnackBar(
                     content: Text(
                       "YOU ALREADY RATED THIS SQUAD.",
-                      style: Volt.body(
+                      style: Ui.body(
                           size: 12.5,
-                          color: Volt.ink,
+                          color: Ui.ink,
                           weight: FontWeight.w800),
                     ),
-                    backgroundColor: Volt.surface2,
+                    backgroundColor: Ui.surface2,
                   ),
                 );
               } else {
@@ -405,8 +405,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     bool isPast = tab == "PAST";
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Volt.pagePad),
-        child: VoltPanel(
+        padding: const EdgeInsets.all(Ui.pagePad),
+        child: UiPanel(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -414,20 +414,20 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               Icon(
                 isPast ? Icons.history : Icons.calendar_today_outlined,
                 size: 48,
-                color: Volt.muted,
+                color: Ui.muted,
               ),
-              const VoltGap(h: 14),
-              VoltTitle(
+              const UiGap(h: 14),
+              UiTitle(
                 isPast ? "NO ARCHIVES." : "SCHEDULE CLEAR.",
                 size: 24,
               ),
-              const VoltGap(h: 6),
+              const UiGap(h: 6),
               Text(
                 isPast
                     ? "You haven't finished any games yet."
                     : "Head to the feed to join a squad.",
                 textAlign: TextAlign.center,
-                style: Volt.body(size: 12.5, color: Volt.muted),
+                style: Ui.body(size: 12.5, color: Ui.muted),
               ),
             ],
           ),

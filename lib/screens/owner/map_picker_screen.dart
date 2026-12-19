@@ -5,8 +5,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 
 class MapPickerScreen extends StatefulWidget {
   final LatLng initialCenter;
@@ -60,7 +60,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("RADAR INTERFERENCE. TRY AGAIN."),
-            backgroundColor: Volt.red,
+            backgroundColor: Ui.red,
           ),
         );
       }
@@ -81,22 +81,22 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Volt.canvas,
+      backgroundColor: Ui.canvas,
       appBar: AppBar(
-        backgroundColor: Volt.canvas,
+        backgroundColor: Ui.canvas,
         elevation: 0,
-        foregroundColor: Volt.ink,
+        foregroundColor: Ui.ink,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
           child: Center(
-            child: VoltIconButton(
+            child: UiIconButton(
               Icons.arrow_back,
               size: 38,
               onTap: () => Navigator.pop(context),
             ),
           ),
         ),
-        title: const VoltTitle('DROP ARENA PIN', size: 22),
+        title: const UiTitle('DROP ARENA PIN', size: 22),
       ),
       body: Stack(
         children: [
@@ -125,7 +125,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           const Center(
             child: Padding(
               padding: EdgeInsets.only(bottom: 40.0),
-              child: Icon(Icons.location_on, size: 50, color: Volt.heat),
+              child: Icon(Icons.location_on, size: 50, color: Ui.heat),
             ),
           ),
 
@@ -136,14 +136,14 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             right: 16,
             child: Column(
               children: [
-                VoltPanel(
+                UiPanel(
                   padding: EdgeInsets.zero,
                   child: TextField(
                     controller: _searchController,
-                    cursorColor: Volt.volt,
-                    style: Volt.body(
+                    cursorColor: Ui.volt,
+                    style: Ui.body(
                       size: 13.5,
-                      color: Volt.ink,
+                      color: Ui.ink,
                       weight: FontWeight.w600,
                     ),
                     textInputAction: TextInputAction.search,
@@ -151,14 +151,14 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                     decoration: InputDecoration(
                       filled: false,
                       hintText: "Search city, arena, or street...",
-                      hintStyle: Volt.body(
+                      hintStyle: Ui.body(
                         size: 13,
-                        color: Volt.muted,
+                        color: Ui.muted,
                         weight: FontWeight.w600,
                       ),
                       prefixIcon: const Icon(
                         Icons.search,
-                        color: Volt.muted,
+                        color: Ui.muted,
                       ),
                       suffixIcon: _isSearching
                           ? const Padding(
@@ -167,13 +167,13 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                                 width: 16,
                                 height: 16,
                                 child: CircularProgressIndicator(
-                                  color: Volt.volt,
+                                  color: Ui.volt,
                                   strokeWidth: 2,
                                 ),
                               ),
                             )
                           : IconButton(
-                              icon: const Icon(Icons.close, color: Volt.muted),
+                              icon: const Icon(Icons.close, color: Ui.muted),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchResults.clear());
@@ -191,7 +191,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                 if (_searchResults.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
-                    child: VoltPanel(
+                    child: UiPanel(
                       padding: EdgeInsets.zero,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 250),
@@ -199,7 +199,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                           shrinkWrap: true,
                           itemCount: _searchResults.length,
                           separatorBuilder: (context, index) => const Divider(
-                            color: Volt.hairline,
+                            color: Ui.hairline,
                             height: 1,
                           ),
                           itemBuilder: (context, index) {
@@ -207,9 +207,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                             return ListTile(
                               title: Text(
                                 result['display_name'] ?? 'Unknown Location',
-                                style: Volt.body(
+                                style: Ui.body(
                                   size: 12,
-                                  color: Volt.ink,
+                                  color: Ui.ink,
                                   weight: FontWeight.w600,
                                 ),
                                 maxLines: 2,
@@ -217,7 +217,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                               ),
                               leading: const Icon(
                                 Icons.location_city_outlined,
-                                color: Volt.volt,
+                                color: Ui.volt,
                               ),
                               onTap: () {
                                 double lat =
@@ -239,9 +239,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           // 4. CONFIRM BUTTON
           Positioned(
             bottom: 24,
-            left: Volt.pagePad,
-            right: Volt.pagePad,
-            child: VoltButton(
+            left: Ui.pagePad,
+            right: Ui.pagePad,
+            child: UiButton(
               'CONFIRM FIELD LOCATION',
               arrow: true,
               height: 56,

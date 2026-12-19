@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/broadcast_repository.dart';
 import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
-import '../../theme/volt.dart';
-import '../../widgets/volt.dart';
+import '../../theme/ui.dart';
+import '../../widgets/ui.dart';
 import '../login_screen.dart';
 import 'admin_payout_screen.dart';
 import 'admin_player_review_screen.dart';
@@ -45,30 +45,30 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Volt.surface,
+              backgroundColor: Ui.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Volt.rCard),
-                side: const BorderSide(color: Volt.hairlineStrong),
+                borderRadius: BorderRadius.circular(Ui.rCard),
+                side: const BorderSide(color: Ui.hairlineStrong),
               ),
-              title: const VoltTitle("GLOBAL BROADCAST", size: 26),
+              title: const UiTitle("GLOBAL BROADCAST", size: 26),
               content: SizedBox(
                 width: 420,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    VoltPanel(
+                    UiPanel(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       child: Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded, color: Volt.red, size: 18),
-                          const VoltGap(w: 10),
+                          const Icon(Icons.warning_amber_rounded, color: Ui.red, size: 18),
+                          const UiGap(w: 10),
                           Expanded(
                             child: Text(
                               "This will send a push notification to EVERY registered device. Use with caution.",
-                              style: Volt.body(
+                              style: Ui.body(
                                 size: 12,
-                                color: Volt.heatTint,
+                                color: Ui.heatTint,
                                 weight: FontWeight.w600,
                               ),
                             ),
@@ -76,18 +76,18 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                         ],
                       ),
                     ),
-                    const VoltGap(h: 16),
-                    const VoltEyebrow("NOTIFICATION TITLE", color: Volt.muted),
-                    const VoltGap(h: 8),
-                    VoltField(
+                    const UiGap(h: 16),
+                    const UiEyebrow("NOTIFICATION TITLE", color: Ui.muted),
+                    const UiGap(h: 8),
+                    UiField(
                       controller: _titleController,
                       hint: "e.g. SERVER UPDATE",
                       icon: Icons.campaign_outlined,
                     ),
-                    const VoltGap(h: 14),
-                    const VoltEyebrow("NOTIFICATION MESSAGE", color: Volt.muted),
-                    const VoltGap(h: 8),
-                    VoltField(
+                    const UiGap(h: 14),
+                    const UiEyebrow("NOTIFICATION MESSAGE", color: Ui.muted),
+                    const UiGap(h: 8),
+                    UiField(
                       controller: _messageController,
                       hint: "Type your announcement here...",
                       maxLines: 3,
@@ -97,14 +97,14 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
               ),
               actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               actions: [
-                VoltButton(
+                UiButton(
                   "CANCEL",
-                  variant: VoltButtonVariant.ghost,
+                  variant: UiButtonVariant.ghost,
                   height: 44,
                   expand: false,
                   onTap: isSending ? null : () => Navigator.pop(context),
                 ),
-                VoltButton(
+                UiButton(
                   isSending ? "SENDING..." : "DEPLOY",
                   height: 44,
                   expand: false,
@@ -133,13 +133,13 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                                 SnackBar(
                                   content: Text(
                                     "BROADCAST DEPLOYED GLOBALLY.",
-                                    style: Volt.body(
+                                    style: Ui.body(
                                       size: 12.5,
-                                      color: Volt.ink,
+                                      color: Ui.ink,
                                       weight: FontWeight.w800,
                                     ),
                                   ),
-                                  backgroundColor: Volt.green,
+                                  backgroundColor: Ui.green,
                                 ),
                               );
                             }
@@ -150,13 +150,13 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                                 SnackBar(
                                   content: Text(
                                     "ERROR: $e",
-                                    style: Volt.body(
+                                    style: Ui.body(
                                       size: 12.5,
-                                      color: Volt.ink,
+                                      color: Ui.ink,
                                       weight: FontWeight.w800,
                                     ),
                                   ),
-                                  backgroundColor: Volt.red,
+                                  backgroundColor: Ui.red,
                                 ),
                               );
                             }
@@ -177,16 +177,16 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
     final adminInitial = adminName.isNotEmpty ? adminName[0] : 'A';
 
     return Scaffold(
-      backgroundColor: Volt.canvas,
-      body: VoltBackground(
+      backgroundColor: Ui.canvas,
+      body: UiBackground(
         child: Row(
           children: [
             // Web sidebar
             Container(
               width: 264,
               decoration: const BoxDecoration(
-                color: Volt.surface,
-                border: Border(right: BorderSide(color: Volt.hairline)),
+                color: Ui.surface,
+                border: Border(right: BorderSide(color: Ui.hairline)),
               ),
               child: SafeArea(
                 child: Column(
@@ -199,40 +199,40 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                         children: [
                           const Row(
                             children: [
-                              VoltLogoMark(size: 38),
-                              VoltGap(w: 11),
-                              VoltTitle("JOMBOLA", size: 28),
+                              UiLogoMark(size: 38),
+                              UiGap(w: 11),
+                              UiTitle("JOMBOLA", size: 28),
                             ],
                           ),
-                          const VoltGap(h: 10),
-                          const VoltEyebrow("HQ · COMMAND"),
-                          const VoltGap(h: 18),
-                          VoltPanel(
+                          const UiGap(h: 10),
+                          const UiEyebrow("HQ · COMMAND"),
+                          const UiGap(h: 18),
+                          UiPanel(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
                             ),
                             child: Row(
                               children: [
-                                VoltAvatar(
+                                UiAvatar(
                                   adminInitial,
-                                  color: Volt.squadBlueTint,
+                                  color: Ui.squadBlueTint,
                                   size: 32,
                                 ),
-                                const VoltGap(w: 10),
+                                const UiGap(w: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const VoltEyebrow("ADMIN", color: Volt.muted),
-                                      const VoltGap(h: 2),
+                                      const UiEyebrow("ADMIN", color: Ui.muted),
+                                      const UiGap(h: 2),
                                       Text(
                                         adminName,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Volt.body(
+                                        style: Ui.body(
                                           size: 12.5,
-                                          color: Volt.ink,
+                                          color: Ui.ink,
                                           weight: FontWeight.w700,
                                         ),
                                       ),
@@ -245,8 +245,8 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                         ],
                       ),
                     ),
-                    const Divider(color: Volt.hairline, height: 1),
-                    const VoltGap(h: 14),
+                    const Divider(color: Ui.hairline, height: 1),
+                    const UiGap(h: 14),
 
                     // Navigation links
                     Padding(
@@ -258,19 +258,19 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                             "HQ Ground Control",
                             0,
                           ),
-                          const VoltGap(h: 6),
+                          const UiGap(h: 6),
                           _buildNavItem(
                             Icons.account_balance_outlined,
                             "Financials (Ledger)",
                             1,
                           ),
-                          const VoltGap(h: 6),
+                          const UiGap(h: 6),
                           _buildNavItem(
                             Icons.gavel_outlined,
                             "Tribunal (Reviews)",
                             3,
                           ),
-                          const VoltGap(h: 6),
+                          const UiGap(h: 6),
                           _buildNavItem(
                             Icons.data_exploration_outlined,
                             "Platform Analytics",
@@ -280,14 +280,14 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                       ),
                     ),
 
-                    const VoltGap(h: 18),
-                    const Divider(color: Volt.hairline, height: 1),
-                    const VoltGap(h: 18),
+                    const UiGap(h: 18),
+                    const Divider(color: Ui.hairline, height: 1),
+                    const UiGap(h: 18),
 
                     // Broadcast trigger
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: VoltButton(
+                      child: UiButton(
                         "SEND BROADCAST",
                         height: 46,
                         arrow: true,
@@ -296,14 +296,14 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                     ),
 
                     const Spacer(),
-                    const Divider(color: Volt.hairline, height: 1),
+                    const Divider(color: Ui.hairline, height: 1),
 
                     // Logout button
                     Padding(
                       padding: const EdgeInsets.all(14),
                       child: Material(
                         color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(Volt.rPill),
+                        borderRadius: BorderRadius.circular(Ui.rPill),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () async {
@@ -323,13 +323,13 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.logout, color: Volt.red, size: 18),
-                                const VoltGap(w: 10),
+                                const Icon(Icons.logout, color: Ui.red, size: 18),
+                                const UiGap(w: 10),
                                 Text(
                                   "SYSTEM LOGOUT",
-                                  style: Volt.body(
+                                  style: Ui.body(
                                     size: 11.5,
-                                    color: Volt.red,
+                                    color: Ui.red,
                                     weight: FontWeight.w800,
                                     letterSpacing: 1.0,
                                   ),
@@ -358,10 +358,10 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
   Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isActive = _selectedIndex == index;
     return Material(
-      color: isActive ? Volt.voltDim : Colors.transparent,
+      color: isActive ? Ui.voltDim : Colors.transparent,
       shape: StadiumBorder(
         side: BorderSide(
-          color: isActive ? Volt.volt : Colors.transparent,
+          color: isActive ? Ui.volt : Colors.transparent,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -374,17 +374,17 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
               Icon(
                 icon,
                 size: 19,
-                color: isActive ? Volt.volt : Volt.muted,
+                color: isActive ? Ui.volt : Ui.muted,
               ),
-              const VoltGap(w: 12),
+              const UiGap(w: 12),
               Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Volt.body(
+                  style: Ui.body(
                     size: 12.5,
-                    color: isActive ? Volt.volt : Volt.muted,
+                    color: isActive ? Ui.volt : Ui.muted,
                     weight: isActive ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
@@ -413,17 +413,16 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
             constraints: const BoxConstraints(maxWidth: 460),
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: VoltCard(
-                watermark: 'HQ',
+              child: UiCard(
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.data_exploration_outlined, size: 46, color: Volt.volt),
-                    const VoltGap(h: 14),
-                    const VoltTitle("PLATFORM ANALYTICS", size: 28, align: TextAlign.center),
-                    const VoltGap(h: 8),
-                    const VoltEyebrow("COMING SOON", color: Volt.muted),
+                    const Icon(Icons.data_exploration_outlined, size: 46, color: Ui.volt),
+                    const UiGap(h: 14),
+                    const UiTitle("PLATFORM ANALYTICS", size: 28, align: TextAlign.center),
+                    const UiGap(h: 8),
+                    const UiEyebrow("COMING SOON", color: Ui.muted),
                   ],
                 ),
               ),
