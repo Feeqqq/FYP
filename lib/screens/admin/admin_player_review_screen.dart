@@ -12,12 +12,18 @@ class AdminPlayerReviewScreen extends StatefulWidget {
 }
 
 class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
-  late final Stream<List<Map<String, dynamic>>> _pendingReportsStream;
+  late Stream<List<Map<String, dynamic>>> _pendingReportsStream;
 
   @override
   void initState() {
     super.initState();
     _pendingReportsStream = ReviewRepository.watchPendingReports();
+  }
+
+  void _retryReports() {
+    setState(() {
+      _pendingReportsStream = ReviewRepository.watchPendingReports();
+    });
   }
 
   // MODERATION ENGINE
@@ -26,54 +32,47 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
     String targetUserId,
     String actionType,
   ) async {
+    final String titleText = actionType == 'SUSPEND'
+        ? 'Suspend player?'
+        : actionType == 'WARN'
+            ? 'Warn player?'
+            : 'Dismiss report?';
     final String confirmationText = actionType == 'SUSPEND'
         ? "Suspend this player's account immediately?"
         : actionType == 'WARN'
-            ? "Send a formal warning to this player?"
-            : "Dismiss this report as invalid?";
+            ? 'Send a formal warning to this player?'
+            : 'Dismiss this report as invalid?';
 
     final bool confirm = await showDialog<bool>(
           context: context,
           builder: (BuildContext context) {
             final isSuspend = actionType == 'SUSPEND';
             return AlertDialog(
-              backgroundColor: Ui.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Ui.rCard),
-                side: const BorderSide(color: Ui.hairlineStrong),
-              ),
               title: UiTitle(
-                "$actionType PLAYER?",
-                size: 26,
+                titleText,
+                size: 18,
                 color: isSuspend ? Ui.red : Ui.ink,
               ),
               content: Text(
                 confirmationText,
-                style: Ui.body(size: 13.5, color: Ui.muted),
+                style: Ui.body(size: 13, color: Ui.muted),
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               actions: [
                 UiButton(
-                  "CANCEL",
+                  'Cancel',
                   variant: UiButtonVariant.ghost,
-                  height: 44,
+                  height: 40,
                   expand: false,
                   onTap: () => Navigator.pop(context, false),
                 ),
-                if (isSuspend)
-                  _buildDangerPillButton(
-                    "CONFIRM",
-                    height: 44,
-                    expand: false,
-                    onTap: () => Navigator.pop(context, true),
-                  )
-                else
-                  UiButton(
-                    "CONFIRM",
-                    height: 44,
-                    expand: false,
-                    onTap: () => Navigator.pop(context, true),
-                  ),
+                UiButton(
+                  'Confirm',
+                  variant: isSuspend ? UiButtonVariant.dark : UiButtonVariant.primary,
+                  height: 40,
+                  expand: false,
+                  onTap: () => Navigator.pop(context, true),
+                ),
               ],
             );
           },
@@ -92,10 +91,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                "ACTION LOGGED: $actionType",
-                style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+                'Action logged: $actionType',
+                style: Ui.body(size: 13, color: Ui.green, weight: FontWeight.w500),
               ),
-              backgroundColor: Ui.green,
             ),
           );
         }
@@ -104,10 +102,9 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                "ERROR: $e",
-                style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+                'Error: $e',
+                style: Ui.body(size: 13, color: Ui.red, weight: FontWeight.w500),
               ),
-              backgroundColor: Ui.red,
             ),
           );
         }
@@ -156,14 +153,14 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  UiEyebrow("HQ · CONDUCT"),
-                                  UiGap(h: 6),
-                                  UiTitle("TRIBUNAL", size: 38),
+                                  UiEyebrow('Conduct'),
+                                  UiGap(h: 4),
+                                  UiTitle('Tribunal', size: 24),
                                 ],
                               ),
                             ),
                             UiTag(
-                              "${pendingReports.length} OPEN",
+                              '${pendingReports.length} open',
                               tone: pendingReports.isEmpty
                                   ? UiTagTone.neutral
                                   : UiTagTone.red,
@@ -179,41 +176,33 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                         child: UiPanel(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
+                            horizontal: 12,
+                            vertical: 10,
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: Ui.red.withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: Ui.red.withValues(alpha: 0.45),
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.gavel_outlined,
-                                  color: Ui.red,
-                                  size: 18,
-                                ),
+                              const Icon(
+                                Icons.gavel_outlined,
+                                color: Ui.muted,
+                                size: 18,
                               ),
-                              const UiGap(w: 12),
+                              const UiGap(w: 10),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const UiEyebrow("ACTION REQUIRED", color: Ui.red),
-                                    const UiGap(h: 3),
                                     Text(
-                                      "Review poor player ratings (2 stars or below).",
+                                      'Action required',
                                       style: Ui.body(
-                                        size: 12.5,
-                                        color: Ui.muted,
+                                        size: 12,
+                                        color: Ui.ink,
                                         weight: FontWeight.w600,
                                       ),
+                                    ),
+                                    const UiGap(h: 2),
+                                    Text(
+                                      'Review poor player ratings (2 stars or below).',
+                                      style: Ui.body(size: 12, color: Ui.muted),
                                     ),
                                   ],
                                 ),
@@ -223,69 +212,38 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                         ),
                       ),
 
-                      const UiGap(h: 14),
+                      const UiGap(h: 16),
 
                       // Reports feed
                       Expanded(
                         child: snapshot.hasError
-                            ? Center(
-                                child: Text(
-                                  "DATABASE ERROR",
-                                  style: Ui.body(
-                                    size: 13,
-                                    color: Ui.red,
-                                    weight: FontWeight.w800,
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Ui.pagePad,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.topCenter,
+                                  child: UiErrorBanner(
+                                    message: "Couldn't load reports",
+                                    detail: 'Check your connection and try again.',
+                                    onRetry: _retryReports,
                                   ),
                                 ),
                               )
                             : snapshot.connectionState == ConnectionState.waiting
-                                ? const Center(
-                                    child: CircularProgressIndicator(
-                                      color: Ui.volt,
-                                      strokeWidth: 3,
-                                    ),
-                                  )
+                                ? _buildSkeletonList()
                                 : pendingReports.isEmpty
-                                    ? Center(
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: Ui.pagePad,
-                                          ),
-                                          child: UiPanel(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 40,
-                                              horizontal: 24,
-                                            ),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  Icons.verified_user_outlined,
-                                                  size: 52,
-                                                  color: Ui.hairlineStrong,
-                                                ),
-                                                const UiGap(h: 14),
-                                                const UiTitle(
-                                                  "NO PENDING REPORTS.",
-                                                  size: 22,
-                                                  color: Ui.muted,
-                                                  align: TextAlign.center,
-                                                ),
-                                                const UiGap(h: 6),
-                                                Text(
-                                                  "All conduct cases have been resolved.",
-                                                  style: Ui.body(
-                                                    size: 13,
-                                                    color: Ui.muted,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                    ? const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: Ui.pagePad,
+                                          vertical: 8,
+                                        ),
+                                        child: UiEmptyState(
+                                          title: 'No pending reports',
+                                          message: 'All conduct cases have been resolved.',
                                         ),
                                       )
-                                    : ListView.builder(
+                                    : ListView.separated(
                                         padding: const EdgeInsets.fromLTRB(
                                           Ui.pagePad,
                                           0,
@@ -293,11 +251,14 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
                                           24,
                                         ),
                                         itemCount: pendingReports.length,
+                                        separatorBuilder: (_, _) =>
+                                            const Divider(color: Ui.hairline, height: 1),
                                         itemBuilder: (context, index) {
                                           final data = pendingReports[index];
-                                          return _buildReportCard(
+                                          return _buildReportRow(
                                             data['id'].toString(),
                                             data,
+                                            isFirst: index == 0,
                                           );
                                         },
                                       ),
@@ -313,159 +274,149 @@ class _AdminPlayerReviewScreenState extends State<AdminPlayerReviewScreen> {
     );
   }
 
-  Widget _buildReportCard(String reportId, Map<String, dynamic> data) {
-    final String reportedEmail = (data['reportedUserEmail'] ?? 'Unknown Player').toString();
+  Widget _buildSkeletonList() {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 0, Ui.pagePad, 24),
+      itemCount: 3,
+      itemBuilder: (context, index) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: Border(
+              top: index == 0
+                  ? const BorderSide(color: Ui.hairline)
+                  : BorderSide.none,
+              bottom: const BorderSide(color: Ui.hairline),
+            ),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  UiSkeleton(width: 34, height: 34, radius: 17),
+                  UiGap(w: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UiSkeleton(width: 140, height: 12),
+                        UiGap(h: 6),
+                        UiSkeleton(width: 100, height: 10),
+                      ],
+                    ),
+                  ),
+                  UiGap(w: 12),
+                  UiSkeleton(width: 36, height: 16),
+                ],
+              ),
+              UiGap(h: 10),
+              UiSkeleton(height: 11),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildReportRow(
+    String reportId,
+    Map<String, dynamic> data, {
+    required bool isFirst,
+  }) {
+    final String reportedEmail = (data['reportedUserEmail'] ?? 'Unknown player').toString();
     final String targetUserId = (data['reportedUserId'] ?? '').toString();
     final String reason =
         (data['reason'] ?? 'No reason provided by reviewer.').toString();
     final int rating = ((data['rating'] as num?) ?? 1).toInt();
-    final String matchContext = (data['matchFieldName'] ?? 'Unknown Match').toString();
-    final String displayName = reportedEmail.split('@')[0].toUpperCase();
-    final String initial = displayName.isNotEmpty ? displayName[0] : '?';
-    final Color ratingColor = rating <= 1 ? Ui.red : Ui.heat;
+    final String matchContext = (data['matchFieldName'] ?? 'Unknown match').toString();
+    final String displayName = reportedEmail.split('@')[0];
+    final String initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+    final Color ratingColor = rating <= 2 ? Ui.red : Ui.ink;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: UiCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                UiAvatar(initial, color: rating <= 1 ? Ui.red : Ui.heatTint, size: 40),
-                const UiGap(w: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UiTitle(displayName, size: 22),
-                      const UiGap(h: 4),
-                      Text(
-                        "MATCH · ${matchContext.toUpperCase()}",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Ui.body(
-                          size: 10.5,
-                          color: Ui.muted,
-                          weight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ],
-                  ),
+    return Container(
+      decoration: isFirst
+          ? const BoxDecoration(
+              border: Border(top: BorderSide(color: Ui.hairline)),
+            )
+          : null,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              UiAvatar(initial, size: 34),
+              const UiGap(w: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ui.display(size: 16),
+                    ),
+                    const UiGap(h: 2),
+                    Text(
+                      'Match · $matchContext',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ui.body(size: 12, color: Ui.muted),
+                    ),
+                  ],
                 ),
-                const UiGap(w: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: ratingColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(Ui.rInner),
-                    border: Border.all(color: ratingColor.withValues(alpha: 0.45)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      UiNumber(rating.toString(), size: 28, color: ratingColor),
-                      const UiGap(w: 4),
-                      Icon(Icons.star, color: ratingColor, size: 16),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const UiGap(h: 14),
-            UiPanel(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const UiGap(w: 10),
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const UiEyebrow("REVIEWER COMMENTS", color: Ui.muted),
-                  const UiGap(h: 6),
-                  Text(
-                    '"$reason"',
-                    style: Ui.body(
-                      size: 13.5,
-                      color: Ui.ink,
-                      weight: FontWeight.w500,
-                    ).copyWith(fontStyle: FontStyle.italic),
-                  ),
+                  UiNumber(rating.toString(), size: 18, color: ratingColor),
+                  const UiGap(w: 3),
+                  Icon(Icons.star_rounded, color: ratingColor, size: 16),
                 ],
               ),
-            ),
-            const UiGap(h: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: UiButton(
-                    "DISMISS",
-                    variant: UiButtonVariant.ghost,
-                    height: 44,
-                    onTap: () => _takeAction(reportId, targetUserId, 'DISMISS'),
-                  ),
-                ),
-                const UiGap(w: 8),
-                Expanded(
-                  child: UiButton(
-                    "WARN",
-                    variant: UiButtonVariant.dark,
-                    height: 44,
-                    onTap: () => _takeAction(reportId, targetUserId, 'WARN'),
-                  ),
-                ),
-                const UiGap(w: 8),
-                Expanded(
-                  child: _buildDangerPillButton(
-                    "SUSPEND",
-                    height: 44,
-                    onTap: () => _takeAction(reportId, targetUserId, 'SUSPEND'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDangerPillButton(
-    String label, {
-    required VoidCallback onTap,
-    double height = 44,
-    bool expand = true,
-  }) {
-    final radius = BorderRadius.circular(Ui.rPill);
-    return Material(
-      color: Ui.red.withValues(alpha: 0.14),
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: Ui.red.withValues(alpha: 0.55)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: height,
-          width: expand ? double.infinity : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Center(
-              child: Text(
-                label.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Ui.body(
-                  size: 12.5,
-                  color: Ui.red,
-                  weight: FontWeight.w800,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
+            ],
           ),
-        ),
+          const UiGap(h: 10),
+          Text(
+            reason,
+            style: Ui.body(size: 13, color: Ui.ink),
+          ),
+          const UiGap(h: 12),
+          Row(
+            children: [
+              UiButton(
+                'Warn',
+                variant: UiButtonVariant.ghost,
+                height: 36,
+                expand: false,
+                onTap: () => _takeAction(reportId, targetUserId, 'WARN'),
+              ),
+              const UiGap(w: 8),
+              UiButton(
+                'Suspend',
+                variant: UiButtonVariant.dark,
+                height: 36,
+                expand: false,
+                onTap: () => _takeAction(reportId, targetUserId, 'SUSPEND'),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => _takeAction(reportId, targetUserId, 'DISMISS'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Ui.muted,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Dismiss'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -29,15 +29,16 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // TRIBUNAL SEARCH ENGINE STATE
   String _userSearchQuery = "";
 
-  // CORE 2: THE MEGAPHONE
+  // Broadcast state
   final _broadcastTitleController = TextEditingController();
   final _broadcastMsgController = TextEditingController();
+  final _userSearchController = TextEditingController();
   String _broadcastTarget = "ALL";
 
-  late final Stream<List<Map<String, dynamic>>> _pendingFieldsStream;
-  late final Stream<List<Map<String, dynamic>>> _allUsersStream;
-  late final Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
-  late final Stream<List<Map<String, dynamic>>> _pendingReportsStream;
+  late Stream<List<Map<String, dynamic>>> _pendingFieldsStream;
+  late Stream<List<Map<String, dynamic>>> _allUsersStream;
+  late Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
+  late Stream<List<Map<String, dynamic>>> _pendingReportsStream;
 
   @override
   void initState() {
@@ -48,11 +49,36 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     _pendingReportsStream = ReviewRepository.watchPendingReports();
   }
 
+  void _retryPendingFields() {
+    setState(() {
+      _pendingFieldsStream = FieldRepository.watchPendingFields();
+    });
+  }
+
+  void _retryAllUsers() {
+    setState(() {
+      _allUsersStream = ProfileRepository.watchAllUsers();
+    });
+  }
+
   @override
   void dispose() {
     _broadcastTitleController.dispose();
     _broadcastMsgController.dispose();
+    _userSearchController.dispose();
     super.dispose();
+  }
+
+  void _showSnack(String message, {Color color = Ui.ink}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: Ui.body(size: 13, color: color, weight: FontWeight.w500),
+        ),
+      ),
+    );
   }
 
   // ==========================================
@@ -60,29 +86,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // ==========================================
   Future<void> _launchGPS(BuildContext context, String? mapLink) async {
     if (mapLink == null || mapLink.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "NO GPS LINK PROVIDED.",
-            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-          ),
-          backgroundColor: Ui.red,
-        ),
-      );
+      _showSnack('No GPS link provided.', color: Ui.red);
       return;
     }
     final Uri url = Uri.parse(mapLink);
     final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "INVALID LINK FORMAT.",
-            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-          ),
-          backgroundColor: Ui.red,
-        ),
-      );
+      _showSnack('Invalid link format.', color: Ui.red);
     }
   }
 
@@ -119,31 +129,14 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isApproved ? "NEW FIELD HAS BEEN ADDED" : "APPLICATION TERMINATED.",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
-            ),
-            backgroundColor: isApproved ? Ui.green : Ui.red,
-          ),
+        _showSnack(
+          isApproved ? 'New field has been added.' : 'Application rejected.',
+          color: isApproved ? Ui.green : Ui.red,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "SYSTEM ERROR: $e",
-              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-            ),
-            backgroundColor: Ui.surface2,
-          ),
-        );
+        _showSnack('System error: $e', color: Ui.red);
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -155,15 +148,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // ==========================================
   Future<void> _fireBroadcast() async {
     if (_broadcastTitleController.text.isEmpty || _broadcastMsgController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "FILL ALL INFORMATION BEFORE BROADCASTING.",
-            style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-          ),
-          backgroundColor: Ui.surface2,
-        ),
-      );
+      _showSnack('Fill all information before broadcasting.');
       return;
     }
     setState(() => _isProcessing = true);
@@ -193,27 +178,11 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
       _broadcastMsgController.clear();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "TRANSMISSION SENT TO $count USERS.",
-              style: Ui.body(size: 12.5, color: Ui.onVolt, weight: FontWeight.w800),
-            ),
-            backgroundColor: Ui.volt,
-          ),
-        );
+        _showSnack('Broadcast sent to $count users.', color: Ui.green);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "BROADCAST FAILED: $e",
-              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-            ),
-            backgroundColor: Ui.red,
-          ),
-        );
+        _showSnack('Broadcast failed: $e', color: Ui.red);
       }
     }
     if (mounted) setState(() => _isProcessing = false);
@@ -226,27 +195,14 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     try {
       await ProfileRepository.updateUser(uid, {'isBanned': !isCurrentlyBanned});
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              !isCurrentlyBanned ? "USER SUSPENDED." : "USER REINSTATED.",
-              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-            ),
-            backgroundColor: !isCurrentlyBanned ? Ui.red : Ui.green,
-          ),
+        _showSnack(
+          !isCurrentlyBanned ? 'User suspended.' : 'User reinstated.',
+          color: !isCurrentlyBanned ? Ui.red : Ui.green,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "ERROR: $e",
-              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
-            ),
-            backgroundColor: Ui.red,
-          ),
-        );
+        _showSnack('Error: $e', color: Ui.red);
       }
     }
   }
@@ -280,20 +236,20 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const UiEyebrow('HQ · ADMIN'),
-                              const UiGap(h: 6),
-                              const UiTitle('COMMAND\nCENTRE', size: 38),
+                              UiEyebrow('Admin'),
+                              UiGap(h: 4),
+                              UiTitle('Overview', size: 24),
                             ],
                           ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            UiAvatar(adminInitial, color: Ui.squadBlueTint, size: 42),
+                            UiAvatar(adminInitial, size: 32),
                             const UiGap(w: 8),
                             UiIconButton(
                               Icons.logout,
@@ -322,23 +278,23 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                     child: _buildKpiBand(),
                   ),
 
-                  const UiGap(h: 16),
+                  const UiGap(h: 20),
 
-                  // Pill tab selector
+                  // Filter chip tab selector
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
                     child: Row(
                       children: [
-                        Expanded(child: _buildTab(0, "ARENAS")),
+                        _buildTab(0, 'Arenas'),
                         const UiGap(w: 8),
-                        Expanded(child: _buildTab(1, "BROADCAST")),
+                        _buildTab(1, 'Broadcast'),
                         const UiGap(w: 8),
-                        Expanded(child: _buildTab(2, "USERS")),
+                        _buildTab(2, 'Users'),
                       ],
                     ),
                   ),
 
-                  const UiGap(h: 12),
+                  const UiGap(h: 14),
 
                   // Active tab content
                   Expanded(
@@ -362,13 +318,13 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const CircularProgressIndicator(
-                          color: Ui.volt,
-                          strokeWidth: 4,
+                          color: Ui.ink,
+                          strokeWidth: 2,
                         ),
-                        const UiGap(h: 20),
+                        const UiGap(h: 12),
                         Text(
-                          "EXECUTING HQ DIRECTIVE...",
-                          style: Ui.eyebrow(color: Ui.ink),
+                          'Processing...',
+                          style: Ui.body(size: 13, color: Ui.muted),
                         ),
                       ],
                     ),
@@ -405,11 +361,11 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
               child: IntrinsicHeight(
                 child: Row(
                   children: [
-                    Expanded(child: _buildKpiCell(totalUsers, 'USERS', Ui.ink)),
+                    Expanded(child: _buildKpiCell(totalUsers, 'Users', Ui.ink)),
                     const VerticalDivider(width: 1, thickness: 1, color: Ui.hairline),
-                    Expanded(child: _buildKpiCell(playersCount, 'PLAYERS', Ui.ink)),
+                    Expanded(child: _buildKpiCell(playersCount, 'Players', Ui.ink)),
                     const VerticalDivider(width: 1, thickness: 1, color: Ui.hairline),
-                    Expanded(child: _buildKpiCell(pendingCount, 'PENDING', Ui.volt)),
+                    Expanded(child: _buildKpiCell(pendingCount, 'Pending', Ui.volt)),
                   ],
                 ),
               ),
@@ -422,20 +378,15 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
   Widget _buildKpiCell(String value, String label, Color valueColor) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          UiNumber(value, size: 30, color: valueColor),
-          const UiGap(h: 5),
+          UiNumber(value, size: 20, color: valueColor),
+          const UiGap(h: 3),
           Text(
             label,
-            style: Ui.body(
-              size: 8.5,
-              color: Ui.muted,
-              weight: FontWeight.w800,
-              letterSpacing: 1.7,
-            ),
+            style: Ui.body(size: 11, color: Ui.muted, weight: FontWeight.w500),
           ),
         ],
       ),
@@ -444,8 +395,9 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
   Widget _buildFooterCounts() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 14),
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 11, Ui.pagePad, 12),
       decoration: const BoxDecoration(
+        color: Ui.canvas,
         border: Border(top: BorderSide(color: Ui.hairline)),
       ),
       child: Row(
@@ -455,14 +407,14 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
             stream: _unpaidPayoutsStream,
             builder: (context, snapshot) {
               final count = snapshot.data?.length ?? 0;
-              return _buildFooterStat('PAYOUTS', '$count', 'PENDING');
+              return _buildFooterStat('Payouts', '$count', 'pending');
             },
           ),
           StreamBuilder<List<Map<String, dynamic>>>(
             stream: _pendingReportsStream,
             builder: (context, snapshot) {
               final count = snapshot.data?.length ?? 0;
-              return _buildFooterStat('TRIBUNAL', '$count', 'OPEN');
+              return _buildFooterStat('Tribunal', '$count', 'open');
             },
           ),
         ],
@@ -473,22 +425,12 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   Widget _buildFooterStat(String prefix, String count, String suffix) {
     return RichText(
       text: TextSpan(
-        style: Ui.body(
-          size: 9.5,
-          color: Ui.muted,
-          weight: FontWeight.w800,
-          letterSpacing: 1.5,
-        ),
+        style: Ui.body(size: 12, color: Ui.muted),
         children: [
           TextSpan(text: '$prefix · '),
           TextSpan(
             text: count,
-            style: Ui.body(
-              size: 9.5,
-              color: Ui.ink,
-              weight: FontWeight.w800,
-              letterSpacing: 1.5,
-            ),
+            style: Ui.body(size: 12, color: Ui.ink, weight: FontWeight.w600),
           ),
           TextSpan(text: ' $suffix'),
         ],
@@ -500,7 +442,6 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     return UiChip(
       label,
       selected: _activeTab == index,
-      height: 38,
       onTap: () => setState(() => _activeTab = index),
     );
   }
@@ -513,186 +454,195 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
       stream: _pendingFieldsStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              "DATABASE CONNECTION FAILED.",
-              style: Ui.body(size: 13, color: Ui.red, weight: FontWeight.w800),
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: UiErrorBanner(
+                message: "Couldn't load applications",
+                detail: 'Check your connection and try again.',
+                onRetry: _retryPendingFields,
+              ),
             ),
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: Ui.volt, strokeWidth: 3),
-          );
+          return _buildSkeletonRows();
         }
 
         final requests = snapshot.data ?? [];
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
           children: [
             UiSectionHeader(
-              'FIELD APPROVALS',
-              trailing: '${requests.length} WAITING',
+              'Field approvals',
+              trailing: '${requests.length} waiting',
             ),
-            const UiGap(h: 12),
+            const UiGap(h: 10),
             if (requests.isEmpty)
-              UiPanel(
-                padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.security, size: 52, color: Ui.hairlineStrong),
-                    const UiGap(h: 14),
-                    const UiTitle(
-                      "PERIMETER SECURE.",
-                      size: 22,
-                      color: Ui.muted,
-                      align: TextAlign.center,
-                    ),
-                    const UiGap(h: 6),
-                    Text(
-                      "No pending arena applications.",
-                      style: Ui.body(size: 13, color: Ui.muted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: UiEmptyState(
+                  title: 'No pending arenas',
+                  message: 'All venue applications have been reviewed.',
                 ),
               )
-            else
+            else ...[
+              const Divider(color: Ui.hairline, height: 1),
               ...requests.map(
-                (data) => _buildApplicationCard(data, data['id'].toString()),
+                (data) => _buildApplicationRow(data, data['id'].toString()),
               ),
+            ],
           ],
         );
       },
     );
   }
 
-  Widget _buildApplicationCard(Map<String, dynamic> data, String fieldDocId) {
-    final String ownerEmail = data['ownerEmail'] ?? 'NO EMAIL';
-    final String arenaName = data['fieldName'] ?? 'UNNAMED ARENA';
-    final String location = data['location'] ?? 'NO LOCATION SPECIFIED';
+  Widget _buildSkeletonRows({int count = 3}) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
+      itemCount: count,
+      itemBuilder: (context, index) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: Border(
+              top: index == 0
+                  ? const BorderSide(color: Ui.hairline)
+                  : BorderSide.none,
+              bottom: const BorderSide(color: Ui.hairline),
+            ),
+          ),
+          child: const Row(
+            children: [
+              UiSkeleton(width: 34, height: 34, radius: 17),
+              UiGap(w: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UiSkeleton(width: 160, height: 12),
+                    UiGap(h: 8),
+                    UiSkeleton(width: 110, height: 10),
+                  ],
+                ),
+              ),
+              UiGap(w: 12),
+              UiSkeleton(width: 52, height: 12),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildApplicationRow(Map<String, dynamic> data, String fieldDocId) {
+    final String ownerEmail = data['ownerEmail'] ?? 'No email';
+    final String arenaName = data['fieldName'] ?? 'Unnamed arena';
+    final String location = data['location'] ?? 'No location specified';
     final String mapLink = data['mapLink'] ?? '';
     final List facilities = data['facilities'] ?? [];
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: UiCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UiTitle(arenaName, size: 21),
-                      const UiGap(h: 5),
-                      Text(
-                        'OWNER · ${ownerEmail.toUpperCase()}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Ui.body(
-                          size: 10.5,
-                          color: Ui.muted,
-                          weight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const UiGap(w: 10),
-                const UiTag('PENDING', tone: UiTagTone.orange),
-              ],
-            ),
-            const UiGap(h: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.location_on_outlined, size: 15, color: Ui.muted),
-                const UiGap(w: 6),
-                Expanded(
-                  child: Text(
-                    location.toUpperCase(),
-                    style: Ui.body(
-                      size: 10.5,
-                      color: Ui.muted,
-                      weight: FontWeight.w600,
-                      letterSpacing: 0.5,
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      arenaName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ui.display(size: 17),
                     ),
-                  ),
+                    const UiGap(h: 3),
+                    Text(
+                      '$ownerEmail · $location',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ui.body(size: 12, color: Ui.muted),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const UiGap(h: 12),
-            Material(
-              color: Ui.squadBlueDim,
-              shape: const StadiumBorder(
-                side: BorderSide(color: Ui.squadBlue),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
+              const UiGap(w: 10),
+              const UiTag('Pending', tone: UiTagTone.orange),
+            ],
+          ),
+          const UiGap(h: 10),
+          Row(
+            children: [
+              InkWell(
                 onTap: () => _launchGPS(context, mapLink),
+                borderRadius: BorderRadius.circular(6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.radar, color: Ui.squadBlueTint, size: 14),
-                      const UiGap(w: 6),
+                      const Icon(
+                        Icons.location_on_outlined,
+                        color: Ui.muted,
+                        size: 14,
+                      ),
+                      const UiGap(w: 4),
                       Text(
-                        "VERIFY GPS LINK",
+                        'Verify GPS link',
                         style: Ui.body(
-                          color: Ui.squadBlueTint,
-                          weight: FontWeight.w800,
-                          size: 10,
-                          letterSpacing: 1.0,
-                        ),
+                          size: 12,
+                          color: Ui.ink,
+                          weight: FontWeight.w500,
+                        ).copyWith(decoration: TextDecoration.underline),
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
-            if (facilities.isNotEmpty) ...[
-              const UiGap(h: 12),
-              const Divider(color: Ui.hairline, height: 1),
-              const UiGap(h: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: facilities
-                    .map((f) => UiTag(f.toString(), tone: UiTagTone.neutral))
-                    .toList(),
-              ),
             ],
-            const UiGap(h: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: UiButton(
-                    "APPROVE",
-                    height: 44,
-                    onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, true),
-                  ),
-                ),
-                const UiGap(w: 8),
-                Expanded(
-                  child: UiButton(
-                    "REJECT",
-                    variant: UiButtonVariant.ghost,
-                    height: 44,
-                    onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, false),
-                  ),
-                ),
-              ],
+          ),
+          if (facilities.isNotEmpty) ...[
+            const UiGap(h: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: facilities
+                  .map((f) => UiTag(f.toString(), tone: UiTagTone.neutral))
+                  .toList(),
             ),
           ],
-        ),
+          const UiGap(h: 12),
+          Row(
+            children: [
+              Expanded(
+                child: UiButton(
+                  'Approve',
+                  height: 40,
+                  onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, true),
+                ),
+              ),
+              const UiGap(w: 8),
+              Expanded(
+                child: UiButton(
+                  'Reject',
+                  variant: UiButtonVariant.ghost,
+                  height: 40,
+                  onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, false),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -701,60 +651,73 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // TAB 2: THE MEGAPHONE UI
   // ==========================================
   Widget _buildMegaphone() {
-    final audienceLabel = _broadcastTarget == 'ALL' ? 'ALL USERS' : _broadcastTarget;
-    final buttonLabel =
-        _broadcastTarget == 'ALL' ? 'SEND TO ALL' : 'SEND TO $_broadcastTarget';
+    final audienceLabel = _broadcastTarget == 'ALL'
+        ? 'All users'
+        : _broadcastTarget == 'PLAYERS'
+            ? 'Players'
+            : 'Owners';
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UiSectionHeader('BROADCAST', trailing: audienceLabel),
+          UiSectionHeader('Broadcast', trailing: audienceLabel),
           const UiGap(h: 12),
           UiCard(
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const UiTitle("SYSTEM NOTIFICATION", size: 22),
-                const UiGap(h: 6),
+                const UiTitle('System notification', size: 18),
+                const UiGap(h: 4),
                 Text(
-                  "Push a direct notification to user devices.",
-                  style: Ui.body(size: 12.5, color: Ui.muted),
+                  'Push a direct notification to user devices.',
+                  style: Ui.body(size: 12, color: Ui.muted),
                 ),
-                const UiGap(h: 18),
-                const UiEyebrow("TARGET AUDIENCE", color: Ui.muted),
-                const UiGap(h: 8),
-                Row(
-                  children: [
-                    Expanded(child: _buildTargetChip("ALL")),
-                    const UiGap(w: 8),
-                    Expanded(child: _buildTargetChip("PLAYERS")),
-                    const UiGap(w: 8),
-                    Expanded(child: _buildTargetChip("OWNERS")),
-                  ],
+                const UiGap(h: 16),
+                Text(
+                  'Target audience',
+                  style: Ui.body(size: 12, color: Ui.muted, weight: FontWeight.w500),
                 ),
-                const UiGap(h: 18),
-                const UiEyebrow("TRANSMISSION TITLE", color: Ui.muted),
-                const UiGap(h: 8),
-                UiField(
-                  controller: _broadcastTitleController,
-                  hint: "e.g., SERVER MAINTENANCE",
-                  icon: Icons.campaign_outlined,
-                  textCapitalization: TextCapitalization.characters,
+                const UiGap(h: 6),
+                UiSegmented<String>(
+                  options: const ['ALL', 'PLAYERS', 'OWNERS'],
+                  value: _broadcastTarget,
+                  labelOf: (v) => v == 'ALL'
+                      ? 'All'
+                      : v == 'PLAYERS'
+                          ? 'Players'
+                          : 'Owners',
+                  onChanged: (v) => setState(() => _broadcastTarget = v),
                 ),
                 const UiGap(h: 14),
-                const UiEyebrow("MESSAGE PAYLOAD", color: Ui.muted),
-                const UiGap(h: 8),
+                Text(
+                  'Title',
+                  style: Ui.body(size: 12, color: Ui.muted, weight: FontWeight.w500),
+                ),
+                const UiGap(h: 6),
+                UiField(
+                  controller: _broadcastTitleController,
+                  hint: 'e.g. Server maintenance',
+                  icon: Icons.campaign_outlined,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                const UiGap(h: 14),
+                Text(
+                  'Message',
+                  style: Ui.body(size: 12, color: Ui.muted, weight: FontWeight.w500),
+                ),
+                const UiGap(h: 6),
                 UiField(
                   controller: _broadcastMsgController,
-                  hint: "Type your announcement here...",
+                  hint: 'Type your announcement here...',
                   maxLines: 4,
                 ),
-                const UiGap(h: 18),
+                const UiGap(h: 16),
                 UiButton(
-                  buttonLabel,
-                  height: 46,
+                  'Send broadcast',
+                  height: 44,
                   arrow: true,
                   onTap: _fireBroadcast,
                 ),
@@ -766,15 +729,6 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     );
   }
 
-  Widget _buildTargetChip(String label) {
-    return UiChip(
-      label,
-      selected: _broadcastTarget == label,
-      height: 36,
-      onTap: () => setState(() => _broadcastTarget = label),
-    );
-  }
-
   // ==========================================
   // TAB 3: THE TRIBUNAL UI
   // ==========================================
@@ -782,9 +736,10 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 12),
+          padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 12),
           child: UiField(
-            hint: "SEARCH USERS BY EMAIL...",
+            controller: _userSearchController,
+            hint: 'Search users by email...',
             icon: Icons.search,
             onChanged: (val) => setState(() => _userSearchQuery = val.toLowerCase()),
           ),
@@ -794,17 +749,20 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
             stream: _allUsersStream,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    "SYSTEM OFFLINE.",
-                    style: Ui.body(size: 13, color: Ui.red, weight: FontWeight.w800),
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(Ui.pagePad, 0, Ui.pagePad, 20),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: UiErrorBanner(
+                      message: "Couldn't load users",
+                      detail: 'Check your connection and try again.',
+                      onRetry: _retryAllUsers,
+                    ),
                   ),
                 );
               }
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(color: Ui.volt, strokeWidth: 3),
-                );
+                return _buildSkeletonRows(count: 5);
               }
 
               final allUsers = snapshot.data ?? [];
@@ -814,10 +772,22 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
               }).toList();
 
               if (filteredUsers.isEmpty) {
-                return Center(
-                  child: Text(
-                    "NO PERSONNEL FOUND.",
-                    style: Ui.display(size: 20, color: Ui.muted),
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+                  child: UiEmptyState(
+                    title: _userSearchQuery.isEmpty
+                        ? 'No users found'
+                        : 'No matching users',
+                    message: _userSearchQuery.isEmpty
+                        ? 'Registered accounts will appear here.'
+                        : 'No accounts match "$_userSearchQuery".',
+                    actionLabel: _userSearchQuery.isNotEmpty ? 'Clear search' : null,
+                    onAction: _userSearchQuery.isNotEmpty
+                        ? () {
+                            _userSearchController.clear();
+                            setState(() => _userSearchQuery = '');
+                          }
+                        : null,
                   ),
                 );
               }
@@ -825,7 +795,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(Ui.pagePad, 0, Ui.pagePad, 20),
                 itemCount: filteredUsers.length,
-                separatorBuilder: (_, _) => const UiGap(h: 10),
+                separatorBuilder: (_, _) => const Divider(color: Ui.hairline, height: 1),
                 itemBuilder: (context, index) {
                   final data = filteredUsers[index];
                   final bool isBanned = data['isBanned'] ?? false;
@@ -834,19 +804,19 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                   final String email = (data['email'] ?? 'Unknown').toString();
                   final String initial = email.isNotEmpty ? email[0].toUpperCase() : '?';
 
-                  final Color avatarColor = isBanned
-                      ? Ui.muted
-                      : (rawRole == 'ADMIN' || rawRole == 'STAFF')
-                          ? Ui.volt
-                          : rawRole == 'FIELD_OWNER'
-                              ? Ui.heatTint
-                              : Ui.squadBlueTint;
-
-                  return UiPanel(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  return Container(
+                    decoration: index == 0
+                        ? const BoxDecoration(
+                            border: Border(top: BorderSide(color: Ui.hairline)),
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       children: [
-                        UiAvatar(initial, color: avatarColor, size: 38),
+                        Opacity(
+                          opacity: isBanned ? 0.5 : 1,
+                          child: UiAvatar(initial, size: 34),
+                        ),
                         const UiGap(w: 12),
                         Expanded(
                           child: Column(
@@ -857,15 +827,15 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Ui.body(
-                                  size: 13.5,
+                                  size: 14,
                                   color: isBanned ? Ui.muted : Ui.ink,
-                                  weight: FontWeight.w700,
+                                  weight: FontWeight.w500,
                                 ).copyWith(
                                   decoration:
                                       isBanned ? TextDecoration.lineThrough : null,
                                 ),
                               ),
-                              const UiGap(h: 6),
+                              const UiGap(h: 5),
                               Wrap(
                                 spacing: 6,
                                 runSpacing: 6,
@@ -877,12 +847,6 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
                         const UiGap(w: 8),
                         Switch(
                           value: isBanned,
-                          activeThumbColor: Ui.onVolt,
-                          activeTrackColor: Ui.volt,
-                          inactiveThumbColor: Ui.muted,
-                          inactiveTrackColor: Ui.surface2,
-                          trackOutlineColor:
-                              WidgetStateProperty.all(Ui.hairlineStrong),
                           onChanged: (val) =>
                               _toggleUserBan(data['id'].toString(), !val),
                         ),
@@ -900,17 +864,19 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
   List<Widget> _buildUserBadges(String role, {required bool isBanned}) {
     final List<Widget> badges = [
-      const UiTag("PLAYER", tone: UiTagTone.blue),
+      const UiTag('Player', tone: UiTagTone.blue),
     ];
 
     if (role == 'FIELD_OWNER') {
-      badges.add(const UiTag("FIELD OWNER", tone: UiTagTone.orange));
-    } else if (role == 'STAFF' || role == 'ADMIN') {
-      badges.add(UiTag(role, tone: UiTagTone.volt));
+      badges.add(const UiTag('Field owner', tone: UiTagTone.orange));
+    } else if (role == 'STAFF') {
+      badges.add(const UiTag('Staff', tone: UiTagTone.volt));
+    } else if (role == 'ADMIN') {
+      badges.add(const UiTag('Admin', tone: UiTagTone.volt));
     }
 
     if (isBanned) {
-      badges.add(const UiTag("SUSPENDED", tone: UiTagTone.red));
+      badges.add(const UiTag('Suspended', tone: UiTagTone.red));
     }
 
     return badges;

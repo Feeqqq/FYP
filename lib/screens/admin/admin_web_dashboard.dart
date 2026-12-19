@@ -45,68 +45,71 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Ui.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Ui.rCard),
-                side: const BorderSide(color: Ui.hairlineStrong),
-              ),
-              title: const UiTitle("GLOBAL BROADCAST", size: 26),
+              title: const UiTitle('Global broadcast', size: 19),
               content: SizedBox(
                 width: 420,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    UiPanel(
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Ui.redDim,
+                        borderRadius: BorderRadius.circular(Ui.rCtl),
+                        border: Border.all(color: Ui.red.withValues(alpha: 0.3)),
+                      ),
                       child: Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded, color: Ui.red, size: 18),
-                          const UiGap(w: 10),
+                          const Icon(Icons.warning_amber_rounded, color: Ui.red, size: 16),
+                          const UiGap(w: 8),
                           Expanded(
                             child: Text(
-                              "This will send a push notification to EVERY registered device. Use with caution.",
-                              style: Ui.body(
-                                size: 12,
-                                color: Ui.heatTint,
-                                weight: FontWeight.w600,
-                              ),
+                              'This sends a push notification to every registered device. Use with caution.',
+                              style: Ui.body(size: 12, color: Ui.ink),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const UiGap(h: 16),
-                    const UiEyebrow("NOTIFICATION TITLE", color: Ui.muted),
-                    const UiGap(h: 8),
+                    Text(
+                      'Notification title',
+                      style: Ui.body(size: 12, color: Ui.muted, weight: FontWeight.w500),
+                    ),
+                    const UiGap(h: 6),
                     UiField(
                       controller: _titleController,
-                      hint: "e.g. SERVER UPDATE",
+                      hint: 'e.g. Server update',
                       icon: Icons.campaign_outlined,
+                      textCapitalization: TextCapitalization.sentences,
                     ),
                     const UiGap(h: 14),
-                    const UiEyebrow("NOTIFICATION MESSAGE", color: Ui.muted),
-                    const UiGap(h: 8),
+                    Text(
+                      'Notification message',
+                      style: Ui.body(size: 12, color: Ui.muted, weight: FontWeight.w500),
+                    ),
+                    const UiGap(h: 6),
                     UiField(
                       controller: _messageController,
-                      hint: "Type your announcement here...",
+                      hint: 'Type your announcement here...',
                       maxLines: 3,
                     ),
                   ],
                 ),
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               actions: [
                 UiButton(
-                  "CANCEL",
+                  'Cancel',
                   variant: UiButtonVariant.ghost,
-                  height: 44,
+                  height: 40,
                   expand: false,
                   onTap: isSending ? null : () => Navigator.pop(context),
                 ),
                 UiButton(
-                  isSending ? "SENDING..." : "DEPLOY",
-                  height: 44,
+                  isSending ? 'Sending...' : 'Send broadcast',
+                  height: 40,
                   expand: false,
                   busy: isSending,
                   arrow: true,
@@ -132,14 +135,13 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    "BROADCAST DEPLOYED GLOBALLY.",
+                                    'Broadcast deployed globally.',
                                     style: Ui.body(
-                                      size: 12.5,
-                                      color: Ui.ink,
-                                      weight: FontWeight.w800,
+                                      size: 13,
+                                      color: Ui.green,
+                                      weight: FontWeight.w500,
                                     ),
                                   ),
-                                  backgroundColor: Ui.green,
                                 ),
                               );
                             }
@@ -149,14 +151,13 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    "ERROR: $e",
+                                    'Error: $e',
                                     style: Ui.body(
-                                      size: 12.5,
-                                      color: Ui.ink,
-                                      weight: FontWeight.w800,
+                                      size: 13,
+                                      color: Ui.red,
+                                      weight: FontWeight.w500,
                                     ),
                                   ),
-                                  backgroundColor: Ui.red,
                                 ),
                               );
                             }
@@ -173,8 +174,8 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final adminName = widget.user.email.split('@')[0].toUpperCase();
-    final adminInitial = adminName.isNotEmpty ? adminName[0] : 'A';
+    final adminName = widget.user.email.split('@')[0];
+    final adminInitial = adminName.isNotEmpty ? adminName[0].toUpperCase() : 'A';
 
     return Scaffold(
       backgroundColor: Ui.canvas,
@@ -183,7 +184,7 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
           children: [
             // Web sidebar
             Container(
-              width: 264,
+              width: 248,
               decoration: const BoxDecoration(
                 color: Ui.surface,
                 border: Border(right: BorderSide(color: Ui.hairline)),
@@ -193,47 +194,46 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Row(
                             children: [
-                              UiLogoMark(size: 38),
-                              UiGap(w: 11),
-                              UiTitle("JOMBOLA", size: 28),
+                              UiLogoMark(size: 28),
+                              UiGap(w: 8),
+                              UiTitle('JomBola', size: 17),
                             ],
                           ),
-                          const UiGap(h: 10),
-                          const UiEyebrow("HQ · COMMAND"),
-                          const UiGap(h: 18),
+                          const UiGap(h: 8),
+                          const UiEyebrow('Admin'),
+                          const UiGap(h: 16),
                           UiPanel(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: 10,
+                              vertical: 9,
                             ),
                             child: Row(
                               children: [
-                                UiAvatar(
-                                  adminInitial,
-                                  color: Ui.squadBlueTint,
-                                  size: 32,
-                                ),
+                                UiAvatar(adminInitial, size: 30),
                                 const UiGap(w: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const UiEyebrow("ADMIN", color: Ui.muted),
-                                      const UiGap(h: 2),
+                                      Text(
+                                        'Admin',
+                                        style: Ui.body(size: 11, color: Ui.muted),
+                                      ),
+                                      const UiGap(h: 1),
                                       Text(
                                         adminName,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Ui.body(
-                                          size: 12.5,
+                                          size: 13,
                                           color: Ui.ink,
-                                          weight: FontWeight.w700,
+                                          weight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
@@ -246,7 +246,7 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                       ),
                     ),
                     const Divider(color: Ui.hairline, height: 1),
-                    const UiGap(h: 14),
+                    const UiGap(h: 12),
 
                     // Navigation links
                     Padding(
@@ -255,41 +255,41 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                         children: [
                           _buildNavItem(
                             Icons.admin_panel_settings_outlined,
-                            "HQ Ground Control",
+                            'Overview',
                             0,
                           ),
-                          const UiGap(h: 6),
+                          const UiGap(h: 4),
                           _buildNavItem(
                             Icons.account_balance_outlined,
-                            "Financials (Ledger)",
+                            'Payouts (ledger)',
                             1,
                           ),
-                          const UiGap(h: 6),
+                          const UiGap(h: 4),
                           _buildNavItem(
                             Icons.gavel_outlined,
-                            "Tribunal (Reviews)",
+                            'Tribunal (reviews)',
                             3,
                           ),
-                          const UiGap(h: 6),
+                          const UiGap(h: 4),
                           _buildNavItem(
                             Icons.data_exploration_outlined,
-                            "Platform Analytics",
+                            'Platform analytics',
                             2,
                           ),
                         ],
                       ),
                     ),
 
-                    const UiGap(h: 18),
+                    const UiGap(h: 16),
                     const Divider(color: Ui.hairline, height: 1),
-                    const UiGap(h: 18),
+                    const UiGap(h: 16),
 
                     // Broadcast trigger
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: UiButton(
-                        "SEND BROADCAST",
-                        height: 46,
+                        'Send broadcast',
+                        height: 44,
                         arrow: true,
                         onTap: _showBroadcastDialog,
                       ),
@@ -300,10 +300,10 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
 
                     // Logout button
                     Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(12),
                       child: Material(
                         color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(Ui.rPill),
+                        borderRadius: BorderRadius.circular(Ui.rCtl),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () async {
@@ -318,20 +318,19 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
                           },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
+                              horizontal: 12,
+                              vertical: 11,
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.logout, color: Ui.red, size: 18),
+                                const Icon(Icons.logout, color: Ui.red, size: 17),
                                 const UiGap(w: 10),
                                 Text(
-                                  "SYSTEM LOGOUT",
+                                  'Log out',
                                   style: Ui.body(
-                                    size: 11.5,
+                                    size: 13,
                                     color: Ui.red,
-                                    weight: FontWeight.w800,
-                                    letterSpacing: 1.0,
+                                    weight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -358,34 +357,30 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
   Widget _buildNavItem(IconData icon, String title, int index) {
     final bool isActive = _selectedIndex == index;
     return Material(
-      color: isActive ? Ui.voltDim : Colors.transparent,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: isActive ? Ui.volt : Colors.transparent,
-        ),
-      ),
+      color: isActive ? Ui.surface2 : Colors.transparent,
+      borderRadius: BorderRadius.circular(Ui.rCtl),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => setState(() => _selectedIndex = index),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           child: Row(
             children: [
               Icon(
                 icon,
-                size: 19,
-                color: isActive ? Ui.volt : Ui.muted,
+                size: 18,
+                color: isActive ? Ui.ink : Ui.muted,
               ),
-              const UiGap(w: 12),
+              const UiGap(w: 10),
               Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Ui.body(
-                    size: 12.5,
-                    color: isActive ? Ui.volt : Ui.muted,
-                    weight: isActive ? FontWeight.w800 : FontWeight.w600,
+                    size: 13,
+                    color: isActive ? Ui.ink : Ui.muted,
+                    weight: isActive ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
@@ -410,20 +405,14 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
       case 2:
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: const Padding(
+              padding: EdgeInsets.all(Ui.pagePad),
               child: UiCard(
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.data_exploration_outlined, size: 46, color: Ui.volt),
-                    const UiGap(h: 14),
-                    const UiTitle("PLATFORM ANALYTICS", size: 28, align: TextAlign.center),
-                    const UiGap(h: 8),
-                    const UiEyebrow("COMING SOON", color: Ui.muted),
-                  ],
+                padding: EdgeInsets.all(20),
+                child: UiEmptyState(
+                  title: 'Platform analytics',
+                  message: 'Coming soon. Usage and revenue summaries will appear here.',
                 ),
               ),
             ),
