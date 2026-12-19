@@ -1,79 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// JomBola "Matchday / Edge" design tokens — flat and functional, with a
-/// sport-editorial edge: condensed uppercase display, solid status blocks,
-/// sharp controls, one signal accent.
+/// JomBola "Volt (clean)" design tokens — the neon Volt identity without the
+/// slop: flat gunmetal surfaces, electric lime accent, Barlow Condensed Italic
+/// display, round cards and pill controls. NO gradients, glows, blur, textures
+/// or watermark numerals.
 ///
-/// Source of truth: `~/share/jombola_ui_v4.html`.
-/// Flat surfaces only (no gradients / shadows / glows / blur / watermarks).
-/// Barlow Condensed 800 for headings, dates, prices, scores.
-/// Inter for body, labels, inputs. Signal orange ONLY for primary actions + LIVE.
+/// Source of truth: `~/share/jombola_ui_v5.html`.
 class Ui {
   Ui._();
 
   // ---- colour (flat) ------------------------------------------------------
-  static const Color canvas = Color(0xFF09090A);
-  static const Color surface = Color(0xFF141416);
-  static const Color surface2 = Color(0xFF1C1D20);
+  static const Color canvas = Color(0xFF0B0C0E);
+  static const Color surface = Color(0xFF15171B);
+  static const Color surface2 = Color(0xFF1C1F24);
 
-  static const Color ink = Color(0xFFFFFFFF);
-  static const Color muted = Color(0xFF9A9DA5);
-  static const Color dim = Color(0xFF6E7178);
+  static const Color ink = Color(0xFFF2F4F4);
+  static const Color muted = Color(0xFF8F97A3);
+  static const Color dim = Color(0xFF6B727C);
 
-  /// Signal accent — primary actions and LIVE only. (Name kept as `volt` so
-  /// call-sites keep compiling.)
-  static const Color volt = Color(0xFFFF4D1F);
-  static const Color voltDark = Color(0xFFD93C12); // pressed
-  static const Color voltDim = Color(0x26FF4D1F);
-  static const Color onVolt = Color(0xFFFFFFFF);
+  /// Electric lime — the one accent: primary CTAs, prices, LIVE, selected.
+  static const Color volt = Color(0xFFD9FF3F);
+  static const Color voltDark = Color(0xFFC2E82F); // pressed
+  static const Color voltDim = Color(0x1FD9FF3F); // 12% lime tint
+  static const Color onVolt = Color(0xFF0A0B0D); // ink on lime
 
-  /// White block / black ink — selected segments, chips.
-  static const Color inverse = Color(0xFFFFFFFF);
-  static const Color onInverse = Color(0xFF0B0B0C);
+  /// Selected controls (chips/segments) = lime fill with dark ink.
+  static const Color inverse = Color(0xFFD9FF3F);
+  static const Color onInverse = Color(0xFF0A0B0D);
 
-  static const Color heat = Color(0xFFFF4D1F);
-  static const Color heatDim = Color(0x24FF4D1F);
-  static const Color heatTint = Color(0xFFFF8A66);
+  static const Color heat = Color(0xFFFF7A45);
+  static const Color heatDim = Color(0x24FF7A45);
+  static const Color heatTint = Color(0xFFFFA184);
 
-  static const Color squadBlue = Color(0xFF6AA6FF);
-  static const Color squadBlueTint = Color(0xFF8FB9FF);
-  static const Color squadBlueDim = Color(0x246AA6FF);
-  static const Color squadOrange = Color(0xFFFF4D1F);
-  static const Color squadOrangeTint = Color(0xFFFF8A66);
+  static const Color squadBlue = Color(0xFF5B9DFF);
+  static const Color squadBlueTint = Color(0xFF9CC0FF);
+  static const Color squadBlueDim = Color(0x295B9DFF);
+  static const Color squadOrange = Color(0xFFFF7A45);
+  static const Color squadOrangeTint = Color(0xFFFFA184);
 
   static const Color green = Color(0xFF2FBF71);
   static const Color greenDim = Color(0x242FBF71);
   static const Color red = Color(0xFFFF5D5D);
   static const Color redDim = Color(0x1FFF5D5D);
 
-  /// 1px rules on flat surfaces (scoreboard rules use 2px ink directly).
-  static const Color hairline = Color(0xFF2A2B30);
-  static const Color hairlineStrong = Color(0xFF3F4046);
-  static const Color track = Color(0xFF24252A);
+  /// 1px hairlines on flat surfaces.
+  static const Color hairline = Color(0xFF262A31);
+  static const Color hairlineStrong = Color(0xFF363B44);
+  static const Color track = Color(0xFF24272D);
 
   // ---- shape --------------------------------------------------------------
-  static const double rCard = 12;
-  static const double rInner = 8;
-  static const double rCtl = 8;
-  static const double rTag = 4;
+  static const double rCard = 20;
+  static const double rInner = 14;
+  static const double rCtl = 14;
+  static const double rTag = 999;
   static const double rPill = 999;
 
   // ---- spacing (4-pt grid) -----------------------------------------------
   static const double pagePad = 16;
 
   // ---- type ---------------------------------------------------------------
-  /// Barlow Condensed 800 — headings, dates, prices, scores. Uppercase is
-  /// applied by the widgets; never italic.
+  /// Barlow Condensed **Italic** 800 — headlines, dates, prices, scores.
   static TextStyle display({
     double size = 24,
     Color color = ink,
-    double height = 0.95,
+    double height = 0.92,
     FontWeight weight = FontWeight.w800,
     double letterSpacing = 0.02,
   }) {
     return GoogleFonts.barlowCondensed(
       fontSize: size,
+      fontStyle: FontStyle.italic,
       fontWeight: weight,
       height: height,
       letterSpacing: letterSpacing * size,
@@ -98,21 +95,22 @@ class Ui {
     );
   }
 
-  /// Inter 10.5 / w700 / +0.14em — small uppercase section labels.
+  /// Inter 11 / w600 / +0.9 tracking — small uppercase section labels.
   static TextStyle eyebrow({Color color = muted}) {
     return GoogleFonts.inter(
-      fontSize: 10.5,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.5,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.9,
       color: color,
       height: 1.2,
     );
   }
 
-  /// Tabular condensed numerals (prices, scores, dates).
-  static TextStyle number({double size = 20, Color color = ink, double height = 0.95}) {
+  /// Condensed ITALIC tabular numerals (prices, scores, dates).
+  static TextStyle number({double size = 20, Color color = ink, double height = 0.85}) {
     return GoogleFonts.barlowCondensed(
       fontSize: size,
+      fontStyle: FontStyle.italic,
       fontWeight: FontWeight.w800,
       height: height,
       letterSpacing: 0.01 * size,
@@ -121,7 +119,7 @@ class Ui {
     );
   }
 
-  /// App-wide ThemeData (Material 3 dark, flat, sharp).
+  /// App-wide ThemeData (Material 3 dark, flat, pill controls).
   static ThemeData theme() {
     final base = ThemeData(
       useMaterial3: true,
@@ -167,7 +165,7 @@ class Ui {
           borderRadius: BorderRadius.circular(rCard),
           side: const BorderSide(color: hairline),
         ),
-        titleTextStyle: display(size: 21),
+        titleTextStyle: display(size: 24),
         contentTextStyle: body(size: 13, color: muted),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -185,7 +183,7 @@ class Ui {
         filled: true,
         fillColor: surface2,
         hintStyle: body(size: 14, color: dim),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(rCtl),
           borderSide: const BorderSide(color: hairline),
@@ -196,7 +194,7 @@ class Ui {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(rCtl),
-          borderSide: const BorderSide(color: hairlineStrong, width: 1.4),
+          borderSide: const BorderSide(color: volt, width: 1.2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(rCtl),
@@ -204,13 +202,13 @@ class Ui {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(rCtl),
-          borderSide: const BorderSide(color: red, width: 1.4),
+          borderSide: const BorderSide(color: red, width: 1.2),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: ink, linearTrackColor: track),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: volt, linearTrackColor: track),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Colors.white : muted,
+          (s) => s.contains(WidgetState.selected) ? onVolt : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? volt : surface2,
@@ -222,10 +220,11 @@ class Ui {
           backgroundColor: volt,
           foregroundColor: onVolt,
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
+          minimumSize: const Size.fromHeight(54),
+          shape: const StadiumBorder(),
           textStyle: GoogleFonts.barlowCondensed(
-            fontSize: 18,
+            fontSize: 19,
+            fontStyle: FontStyle.italic,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
@@ -234,11 +233,12 @@ class Ui {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
-          side: const BorderSide(color: ink, width: 1.5),
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
+          side: const BorderSide(color: hairlineStrong),
+          minimumSize: const Size.fromHeight(54),
+          shape: const StadiumBorder(),
           textStyle: GoogleFonts.barlowCondensed(
-            fontSize: 18,
+            fontSize: 19,
+            fontStyle: FontStyle.italic,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
@@ -246,7 +246,7 @@ class Ui {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: ink,
+          foregroundColor: volt,
           textStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),

@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../theme/ui.dart';
 
-/// "Matchday / Edge" widget kit — flat surfaces + sharp, sport-editorial
-/// aggression (condensed uppercase display, solid status blocks, 2px rules,
-/// square toggles, one signal accent).
-/// Design reference: `~/share/jombola_ui_v4.html`.
+/// "Volt (clean)" widget kit — neon lime + condensed italic display, flat
+/// surfaces, round cards and pill controls. No glow / gradient / blur /
+/// texture / watermark. Design reference: `~/share/jombola_ui_v5.html`.
 
 // ---------------------------------------------------------------------------
 // Background
 // ---------------------------------------------------------------------------
 
-/// Flat canvas. No gradient, no glow, no texture.
+/// Flat gunmetal canvas. No gradient, no glow, no texture.
 class UiBackground extends StatelessWidget {
   final Widget child;
   const UiBackground({super.key, required this.child});
@@ -26,7 +25,7 @@ class UiBackground extends StatelessWidget {
 // Text
 // ---------------------------------------------------------------------------
 
-/// 10.5px uppercase section label (muted by default, +0.14em tracking).
+/// 11px uppercase section label (muted by default).
 class UiEyebrow extends StatelessWidget {
   final String text;
   final Color color;
@@ -38,8 +37,8 @@ class UiEyebrow extends StatelessWidget {
   }
 }
 
-/// Condensed uppercase display headline (Barlow Condensed 800).
-/// `size` is the pre-condensed scale: 24 → ~31px rendered, 19 → ~24, 15 → ~19.
+/// Barlow Condensed Italic 800 headline, uppercase.
+/// `size` is pre-condensed scale: 24 → ~30px rendered, 19 → ~24, 15 → ~19.
 class UiTitle extends StatelessWidget {
   final String text;
   final double size;
@@ -62,7 +61,7 @@ class UiTitle extends StatelessWidget {
   }
 }
 
-/// Tabular condensed numerals (price, score, counter). `size` scaled ×1.2.
+/// Condensed italic tabular numerals (price, score, counter). `size` ×1.15.
 class UiNumber extends StatelessWidget {
   final String text;
   final double size;
@@ -73,7 +72,7 @@ class UiNumber extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: Ui.number(size: (size * 1.2).clamp(12.0, 76.0), color: color),
+      style: Ui.number(size: (size * 1.15).clamp(12.0, 76.0), color: color),
     );
   }
 }
@@ -84,9 +83,9 @@ class UiNumber extends StatelessWidget {
 
 enum UiButtonVariant { primary, ghost, dark }
 
-/// 52px control, radius 8, condensed uppercase label at w800.
-/// Primary = signal orange (only one per screen region). Ghost = 1.5px white
-/// outline. Dark = raised surface fill.
+/// Pill button (54px, radius 999, condensed italic label).
+/// Primary = lime fill + dark ink (only one per screen region).
+/// Ghost = hairline outline. Dark = raised surface fill.
 class UiButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -100,7 +99,7 @@ class UiButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.variant = UiButtonVariant.primary,
-    this.height = 52,
+    this.height = 54,
     this.arrow = false,
     this.busy = false,
     this.expand = true,
@@ -120,7 +119,7 @@ class UiButton extends StatelessWidget {
       case UiButtonVariant.ghost:
         bg = Colors.transparent;
         fg = Ui.ink;
-        side = const BorderSide(color: Ui.ink, width: 1.5);
+        side = const BorderSide(color: Ui.hairlineStrong);
         break;
       case UiButtonVariant.dark:
         bg = Ui.surface2;
@@ -129,7 +128,7 @@ class UiButton extends StatelessWidget {
         break;
     }
     final bool enabled = onTap != null && !busy;
-    final radius = BorderRadius.circular(Ui.rCtl);
+    final radius = BorderRadius.circular(Ui.rPill);
 
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -147,7 +146,7 @@ class UiButton extends StatelessWidget {
               label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Ui.display(size: 18, color: fg, height: 1.0),
+              style: Ui.display(size: 19, color: fg, height: 1.0),
             ),
           ),
         if (arrow && !busy) ...[
@@ -169,7 +168,7 @@ class UiButton extends StatelessWidget {
             height: height,
             width: expand ? double.infinity : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Center(child: content),
             ),
           ),
@@ -179,7 +178,7 @@ class UiButton extends StatelessWidget {
   }
 }
 
-/// Square (radius 8) hairline icon button — back, bell, map.
+/// Circular hairline icon button — back, bell, map.
 class UiIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
@@ -195,17 +194,14 @@ class UiIconButton extends StatelessWidget {
       children: [
         Material(
           color: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: const BorderSide(color: Ui.hairlineStrong),
-          ),
+          shape: CircleBorder(side: const BorderSide(color: Ui.hairlineStrong)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
               width: size,
               height: size,
-              child: Icon(icon, size: size * 0.5, color: Ui.ink),
+              child: Icon(icon, size: size * 0.48, color: Ui.ink),
             ),
           ),
         ),
@@ -219,11 +215,11 @@ class UiIconButton extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: Ui.volt,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(9),
               ),
               alignment: Alignment.center,
               child: Text(badge!,
-                  style: Ui.display(size: 13, color: Ui.onVolt, height: 1.0)),
+                  style: Ui.body(size: 10, color: Ui.onVolt, weight: FontWeight.w800, height: 1.0)),
             ),
           ),
       ],
@@ -235,8 +231,7 @@ class UiIconButton extends StatelessWidget {
 // Chips & tags
 // ---------------------------------------------------------------------------
 
-/// 34px sharp filter chip (radius 6, condensed uppercase). Selected = white
-/// block with black ink.
+/// 34px pill filter chip. Selected = lime tint + lime outline + lime text.
 class UiChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -248,26 +243,23 @@ class UiChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Ui.inverse : Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: BorderSide(color: selected ? Ui.inverse : Ui.hairlineStrong),
-      ),
+      color: selected ? Ui.voltDim : Colors.transparent,
+      shape: StadiumBorder(
+          side: BorderSide(color: selected ? Ui.volt : Ui.hairlineStrong)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           child: Text(
-            label.toUpperCase(),
+            label,
             maxLines: 1,
-            style: Ui.display(
-              size: 15,
-              color: selected ? Ui.onInverse : Ui.muted,
-              weight: selected ? FontWeight.w800 : FontWeight.w700,
-              height: 1.0,
+            style: Ui.body(
+              size: 12,
+              weight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? Ui.volt : Ui.muted,
             ),
           ),
         ),
@@ -278,9 +270,9 @@ class UiChip extends StatelessWidget {
 
 enum UiTagTone { neutral, volt, blue, orange, live, red }
 
-/// 24px solid status block, radius 4, condensed uppercase.
-/// volt = solid green "CHECKED IN / APPROVED / PAID"; orange = pending/unpaid;
-/// live = solid signal orange + pulsing dot; red = full/failed; blue = squad;
+/// 24px pill status tag, uppercase Inter 11 w700.
+/// volt = lime tint (CHECKED IN / APPROVED / PAID); orange = pending/unpaid;
+/// live = solid lime with dark pulsing dot; red = full/failed; blue = squad;
 /// neutral = raised grey.
 class UiTag extends StatelessWidget {
   final String label;
@@ -293,35 +285,35 @@ class UiTag extends StatelessWidget {
     Color bg;
     switch (tone) {
       case UiTagTone.volt:
-        fg = const Color(0xFF06130B);
-        bg = Ui.green;
+        fg = Ui.volt;
+        bg = Ui.voltDim;
         break;
       case UiTagTone.blue:
-        fg = const Color(0xFF061223);
-        bg = Ui.squadBlue;
+        fg = Ui.squadBlueTint;
+        bg = Ui.squadBlueDim;
         break;
       case UiTagTone.orange:
-        fg = Ui.onVolt;
-        bg = Ui.volt;
+        fg = Ui.heatTint;
+        bg = Ui.heatDim;
         break;
       case UiTagTone.live:
         fg = Ui.onVolt;
         bg = Ui.volt;
         break;
       case UiTagTone.red:
-        fg = const Color(0xFF1B0707);
-        bg = Ui.red;
+        fg = const Color(0xFFFF8A8A);
+        bg = Ui.redDim;
         break;
       case UiTagTone.neutral:
-        fg = const Color(0xFFC6C9CF);
-        bg = Ui.track;
+        fg = const Color(0xFFB6BCC6);
+        bg = const Color(0xFF23262C);
         break;
     }
 
     return Container(
       height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Ui.rTag)),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Ui.rPill)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -330,7 +322,7 @@ class UiTag extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Text(label.toUpperCase(),
-              style: Ui.display(size: 14, color: fg, height: 1.0)),
+              style: Ui.body(size: 11, color: fg, weight: FontWeight.w700, letterSpacing: 0.55)),
         ],
       ),
     );
@@ -365,7 +357,7 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
       child: Container(
         width: 6,
         height: 6,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        decoration: const BoxDecoration(color: Ui.onVolt, shape: BoxShape.circle),
       ),
     );
   }
@@ -375,9 +367,9 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
 // Surfaces
 // ---------------------------------------------------------------------------
 
-/// Flat card: surface fill, 1px hairline, radius 12. [accentTop] adds the 3px
-/// signal bar on top (used for the "Next up" match). [watermark] is
-/// deprecated & ignored — remove it at call sites.
+/// Flat card: surface fill, 1px hairline, radius 20. [accentTop] adds the 3px
+/// lime bar on top (the "Next up" match card). [watermark] is deprecated &
+/// ignored — remove it at call sites.
 class UiCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -388,7 +380,7 @@ class UiCard extends StatelessWidget {
   const UiCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(16),
     this.watermark,
     this.onTap,
     this.gradient = true,
@@ -409,8 +401,7 @@ class UiCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (accentTop)
-            Container(height: 3, color: Ui.volt),
+          if (accentTop) Container(height: 3, color: Ui.volt),
           Padding(padding: padding, child: child),
         ],
       ),
@@ -426,7 +417,7 @@ class UiCard extends StatelessWidget {
   }
 }
 
-/// Flat inner panel (radius 8) — squad blocks, grouped rows.
+/// Flat inner panel (radius 14) — squad blocks, grouped rows.
 class UiPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -451,7 +442,7 @@ class UiPanel extends StatelessWidget {
 // Avatar
 // ---------------------------------------------------------------------------
 
-/// 30px circle with condensed initial. [ghost] = dashed "open slot +".
+/// 30px circle with condensed italic initial. [ghost] = dashed "open slot +".
 class UiAvatar extends StatelessWidget {
   final String initial;
   final Color? color;
@@ -485,7 +476,7 @@ class UiAvatar extends StatelessWidget {
       ),
       child: Text(
         initial.toUpperCase(),
-        style: Ui.display(size: size * 0.5, color: Ui.ink, height: 1.0, weight: FontWeight.w800),
+        style: Ui.display(size: size * 0.52, color: Ui.ink, height: 1.0),
       ),
     );
   }
@@ -495,8 +486,8 @@ class UiAvatar extends StatelessWidget {
 // Progress
 // ---------------------------------------------------------------------------
 
-/// 6px flat progress bar (radius 3) — white fill by default, [accent] uses
-/// signal orange. Width tweens 200ms ease-out.
+/// 6px pill progress bar — white fill by default, [accent] uses lime.
+/// Width tweens 200ms ease-out.
 class UiProgress extends StatelessWidget {
   final double value; // 0..1
   final double height;
@@ -507,7 +498,7 @@ class UiProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(Ui.rPill),
       child: SizedBox(
         height: height,
         child: Stack(
@@ -533,7 +524,7 @@ class UiProgress extends StatelessWidget {
 // Section header
 // ---------------------------------------------------------------------------
 
-/// Condensed uppercase title with a 3px signal tick + optional muted caption.
+/// Condensed italic uppercase title with a 3px lime tick + optional caption.
 class UiSectionHeader extends StatelessWidget {
   final String title;
   final String? trailing;
@@ -545,12 +536,11 @@ class UiSectionHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(width: 3, height: size * 1.15, color: Ui.volt),
+        Container(width: 3, height: size * 1.2, color: Ui.volt),
         const SizedBox(width: 8),
         Expanded(child: UiTitle(title, size: size, maxLines: 1)),
         if (trailing != null)
-          Text(trailing!.toUpperCase(),
-              style: Ui.eyebrow(color: Ui.dim)),
+          Text(trailing!.toUpperCase(), style: Ui.eyebrow(color: Ui.dim)),
       ],
     );
   }
@@ -560,7 +550,7 @@ class UiSectionHeader extends StatelessWidget {
 // Text field
 // ---------------------------------------------------------------------------
 
-/// 50px flat input, radius 8, surface2 fill.
+/// 52px flat input, radius 14, surface2 fill.
 class UiField extends StatelessWidget {
   final TextEditingController? controller;
   final String hint;
@@ -608,11 +598,11 @@ class UiField extends StatelessWidget {
             prefixIcon: icon == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 8),
+                    padding: const EdgeInsets.only(left: 16, right: 8),
                     child: Icon(icon, size: 18, color: Ui.muted),
                   ),
             prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            constraints: const BoxConstraints(minHeight: 50),
+            constraints: const BoxConstraints(minHeight: 52),
           ),
         ),
       ],
@@ -632,7 +622,7 @@ class UiDockItem {
 }
 
 /// Flat bottom navigation: surface fill, hairline top rule, 64px. Active item
-/// gets a 3px orange top bar + white icon/label (condensed uppercase).
+/// gets a 3px lime top bar + white icon/label (condensed italic).
 class UiDock extends StatelessWidget {
   final List<UiDockItem> items;
   final int currentIndex;
@@ -647,12 +637,12 @@ class UiDock extends StatelessWidget {
         children.add(GestureDetector(
           onTap: onFabTap,
           child: Container(
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             margin: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Ui.volt,
-              borderRadius: BorderRadius.circular(8),
+              shape: BoxShape.circle,
             ),
             child: const Icon(Icons.add, color: Ui.onVolt, size: 24),
           ),
@@ -666,8 +656,7 @@ class UiDock extends StatelessWidget {
             child: Stack(
               alignment: Alignment.topCenter,
               children: [
-                if (active)
-                  Container(width: 28, height: 3, color: Ui.volt),
+                if (active) Container(width: 28, height: 3, color: Ui.volt),
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Column(
@@ -679,10 +668,7 @@ class UiDock extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Ui.display(
-                              size: 13,
-                              color: active ? Ui.ink : Ui.muted,
-                              weight: FontWeight.w700,
-                              height: 1.0)),
+                              size: 14, color: active ? Ui.ink : Ui.muted, height: 1.0)),
                     ],
                   ),
                 ),
@@ -713,7 +699,7 @@ class UiSkeleton extends StatefulWidget {
   final double width;
   final double height;
   final double radius;
-  const UiSkeleton({super.key, this.width = double.infinity, this.height = 12, this.radius = 4});
+  const UiSkeleton({super.key, this.width = double.infinity, this.height = 12, this.radius = 6});
 
   @override
   State<UiSkeleton> createState() => _UiSkeletonState();
@@ -764,7 +750,7 @@ class UiErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Ui.surface,
-        borderRadius: BorderRadius.circular(Ui.rCtl),
+        borderRadius: BorderRadius.circular(Ui.rInner),
         border: Border.all(color: Ui.hairline),
       ),
       child: Row(
@@ -800,7 +786,7 @@ class UiErrorBanner extends StatelessWidget {
   }
 }
 
-/// Empty state: condensed title + one-line reason + optional single action.
+/// Empty state: condensed italic title + one-line reason + optional action.
 class UiEmptyState extends StatelessWidget {
   final String title;
   final String message;
@@ -831,8 +817,7 @@ class UiEmptyState extends StatelessWidget {
   }
 }
 
-/// Segmented control: surface2 track, selected = white block with black text,
-/// condensed uppercase labels.
+/// Pill segmented control: surface2 track, selected = lime pill with dark ink.
 class UiSegmented<T> extends StatelessWidget {
   final List<T> options;
   final T value;
@@ -852,7 +837,7 @@ class UiSegmented<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: Ui.surface2,
-        borderRadius: BorderRadius.circular(Ui.rCtl),
+        borderRadius: BorderRadius.circular(Ui.rPill),
         border: Border.all(color: Ui.hairline),
       ),
       child: Row(
@@ -867,16 +852,15 @@ class UiSegmented<T> extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: on ? Ui.inverse : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(Ui.rPill),
                 ),
                 child: Text(
                   labelOf(o).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Ui.display(
-                    size: 15,
+                    size: 16,
                     color: on ? Ui.onInverse : Ui.muted,
-                    weight: on ? FontWeight.w800 : FontWeight.w700,
                     height: 1.0,
                   ),
                 ),
@@ -902,7 +886,7 @@ class UiGap extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(height: h, width: w);
 }
 
-/// Compact "open slot" marker in squad lists.
+/// Compact "open slot" pill in squad lists.
 class UiOpenSlot extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -911,19 +895,20 @@ class UiOpenSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Ui.rTag),
+        borderRadius: BorderRadius.circular(Ui.rPill),
         border: Border.all(color: Ui.hairline),
       ),
       alignment: Alignment.center,
-      child: Text(label.toUpperCase(), style: Ui.body(size: 11, color: Ui.dim, weight: FontWeight.w600)),
+      child: Text(label.toUpperCase(),
+          style: Ui.body(size: 11, color: Ui.dim, weight: FontWeight.w600, letterSpacing: 0.5)),
     );
   }
 }
 
-/// 30px accent square with a condensed "J".
+/// 30px lime rounded square with a condensed italic "J".
 class UiLogoMark extends StatelessWidget {
   final double size;
   const UiLogoMark({super.key, this.size = 30});
@@ -935,11 +920,11 @@ class UiLogoMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: Ui.volt,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(9),
       ),
       alignment: Alignment.center,
       child: Text('J',
-          style: Ui.display(size: size * 0.68, color: Ui.onVolt, height: 1.0, weight: FontWeight.w800)),
+          style: Ui.display(size: size * 0.72, color: Ui.onVolt, height: 1.0)),
     );
   }
 }
