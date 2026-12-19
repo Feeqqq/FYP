@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
+
 import '../../data/match_repository.dart';
 import '../../data/review_repository.dart';
+import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class StatsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -13,8 +16,6 @@ class StatsScreen extends StatefulWidget {
 }
 
 class _StatsScreenState extends State<StatsScreen> {
-  
-  // 🔥 THE UNIFIED AGGREGATION ENGINE 🔥
   Future<Map<String, dynamic>> _fetchCareerStats() async {
     int goals = 0;
     int assists = 0;
@@ -25,7 +26,6 @@ class _StatsScreenState extends State<StatsScreen> {
     int losses = 0;
     int draws = 0;
 
-    // 🔥 NEW: POSITIONAL TRACKING TRACKER
     Map<String, Map<String, int>> posStats = {
       'ATTACKER': {'games': 0, 'wins': 0},
       'MIDFIELDER': {'games': 0, 'wins': 0},
@@ -33,25 +33,26 @@ class _StatsScreenState extends State<StatsScreen> {
       'GOALKEEPER': {'games': 0, 'wins': 0},
     };
 
-    // 1. SWEEP THE MATCHES
-    List<Map<String, dynamic>> endedMatches = await MatchRepository.getEndedMatches();
+    List<Map<String, dynamic>> endedMatches =
+        await MatchRepository.getEndedMatches();
 
     for (var data in endedMatches) {
       List joined = data['joinedPlayers'] ?? [];
-      
-      var myRecord = joined.firstWhere((p) => p is Map && p['email'] == widget.user.email, orElse: () => null);
-      
+
+      var myRecord = joined.firstWhere(
+        (p) => p is Map && p['email'] == widget.user.email,
+        orElse: () => null,
+      );
+
       if (myRecord != null) {
         gamesPlayed++;
         String myTeam = myRecord['team'];
         String winner = data['winner'] ?? "DRAW";
-        
-        // 🔥 EXTRACT MY POSITION
-        String myPosition = (myRecord['position'] ?? 'UNKNOWN').toString().toUpperCase();
+        String myPosition =
+            (myRecord['position'] ?? 'UNKNOWN').toString().toUpperCase();
 
         bool isWin = winner == myTeam;
 
-        // Calculate W/L/D
         if (winner == "DRAW") {
           draws++;
         } else if (isWin) {
@@ -60,7 +61,6 @@ class _StatsScreenState extends State<StatsScreen> {
           losses++;
         }
 
-        // 🔥 LOG POSITIONAL DATA
         if (posStats.containsKey(myPosition)) {
           posStats[myPosition]!['games'] = posStats[myPosition]!['games']! + 1;
           if (isWin) {
@@ -68,7 +68,6 @@ class _StatsScreenState extends State<StatsScreen> {
           }
         }
 
-        // Calculate Goals/Assists/Cards
         final matchStats = data['matchStats'];
         if (matchStats is Map && matchStats[widget.user.email] is Map) {
           final myStats = matchStats[widget.user.email] as Map;
@@ -82,8 +81,8 @@ class _StatsScreenState extends State<StatsScreen> {
 
     double winRate = gamesPlayed == 0 ? 0.0 : (wins / gamesPlayed) * 100;
 
-    // 2. SWEEP THE REVIEWS
-    List<Map<String, dynamic>> memberReviews = await ReviewRepository.getMemberReviews(widget.user.email);
+    List<Map<String, dynamic>> memberReviews =
+        await ReviewRepository.getMemberReviews(widget.user.email);
 
     double totalStars = 0;
     int reviewCount = memberReviews.length;
@@ -94,20 +93,33 @@ class _StatsScreenState extends State<StatsScreen> {
 
     double avgRating = reviewCount > 0 ? (totalStars / reviewCount) : 0.0;
 
-    // 3. THE ALGORITHMS
     String playStyle = "ACADEMY PROSPECT";
-    if (goals > assists && goals >= 3) playStyle = "LETHAL FINISHER";
-    else if (assists > goals && assists >= 3) playStyle = "MIDFIELD MAESTRO";
-    else if (yellowCards + redCards >= 2) playStyle = "THE ENFORCER";
-    else if (gamesPlayed >= 40) playStyle = "SEASONED VETERAN";
+    if (goals > assists && goals >= 3) {
+      playStyle = "LETHAL FINISHER";
+    } else if (assists > goals && assists >= 3) {
+      playStyle = "MIDFIELD MAESTRO";
+    } else if (yellowCards + redCards >= 2) {
+      playStyle = "THE ENFORCER";
+    } else if (gamesPlayed >= 40) {
+      playStyle = "SEASONED VETERAN";
+    }
 
     String tierName = "UNRANKED";
-    Color tierColor = Colors.black38;
+    VoltTagTone tierTone = VoltTagTone.neutral;
     if (gamesPlayed > 0) {
-      if (avgRating >= 4.5 && gamesPlayed >= 5) { tierName = "ELITE ICON"; tierColor = const Color(0xFFFFD700); }
-      else if (avgRating >= 4.0) { tierName = "PROSPECT"; tierColor = const Color(0xFF4169E1); }
-      else if (avgRating >= 3.0) { tierName = "SOLID SQUADMATE"; tierColor = const Color(0xFF39B54A); }
-      else { tierName = "ROOKIE"; tierColor = Colors.redAccent; }
+      if (avgRating >= 4.5 && gamesPlayed >= 5) {
+        tierName = "ELITE ICON";
+        tierTone = VoltTagTone.volt;
+      } else if (avgRating >= 4.0) {
+        tierName = "PROSPECT";
+        tierTone = VoltTagTone.blue;
+      } else if (avgRating >= 3.0) {
+        tierName = "SOLID SQUADMATE";
+        tierTone = VoltTagTone.volt;
+      } else {
+        tierName = "ROOKIE";
+        tierTone = VoltTagTone.red;
+      }
     }
 
     return {
@@ -124,219 +136,355 @@ class _StatsScreenState extends State<StatsScreen> {
       'reviewCount': reviewCount,
       'style': playStyle,
       'tierName': tierName,
-      'tierColor': tierColor,
-      'positionStats': posStats, // 🔥 PASSING THE POSITIONAL DATA TO UI
+      'tierTone': tierTone,
+      'positionStats': posStats,
     };
   }
 
   @override
   Widget build(BuildContext context) {
     String displayName = widget.user.email.split('@')[0].toUpperCase();
+    String initial = displayName.isNotEmpty ? displayName[0] : 'P';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("MY STATISTICS", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFF39B54A), height: 4.0)),
-      ),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: _fetchCareerStats(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.black));
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text("ERROR LOADING ARCHIVES: ${snapshot.error}", style: const TextStyle(fontWeight: FontWeight.w900)));
-          }
-
-          var stats = snapshot.data!;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("THE\nEGO BOARD.", style: TextStyle(fontSize: 50, fontWeight: FontWeight.w900, letterSpacing: -3, height: 0.85, color: Colors.black)),
-                const SizedBox(height: 32),
-
-                // --- 1. THE OFFICIAL PLAYER ID CARD ---
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    border: Border.all(color: Colors.black, width: 4),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [BoxShadow(color: Color(0xFF39B54A), offset: Offset(8, 8))], 
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(12)),
-                            child: Text(stats['style'], style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Color(0xFFFFD700), letterSpacing: 1)),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(color: stats['tierColor'], borderRadius: BorderRadius.circular(12)),
-                            child: Text(stats['tierName'], style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: stats['tierName'] == 'UNRANKED' ? Colors.white : Colors.black, letterSpacing: 1)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      Text(displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 40, letterSpacing: -1, color: Colors.white)),
-                      const SizedBox(height: 32),
-                      
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF39B54A), 
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.black, width: 3),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.verified, color: Colors.black, size: 24),
-                            const SizedBox(width: 12),
-                            Text("${stats['games']} MATCHES PLAYED", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.black)),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 40),
-
-                // --- 2. REPUTATION & WIN RATE ---
-                Row(
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ---- Header ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 12),
+                child: Row(
                   children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VoltEyebrow('PLAYER · CAREER'),
+                        VoltGap(h: 4),
+                        VoltTitle('THE EGO BOARD', size: 34),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              Expanded(
+                child: FutureBuilder<Map<String, dynamic>>(
+                  future: _fetchCareerStats(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Volt.pagePad),
+                          child: Text(
+                            "ERROR LOADING ARCHIVES: ${snapshot.error}",
+                            textAlign: TextAlign.center,
+                            style: Volt.body(
+                              color: Volt.red,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    var stats = snapshot.data!;
+
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                          Volt.pagePad, 8, Volt.pagePad, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // --- 1. PLAYER ID HERO CARD ---
+                          VoltCard(
+                            watermark: initial,
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
                               children: [
-                                Text(stats['rating'].toStringAsFixed(1), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: -2, height: 1.0)),
-                                const Icon(Icons.star, color: Color(0xFFFFD700), size: 24),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                    VoltTag(
+                                      stats['style'],
+                                      tone: VoltTagTone.neutral,
+                                    ),
+                                    VoltTag(
+                                      stats['tierName'],
+                                      tone: stats['tierTone'] as VoltTagTone,
+                                    ),
+                                  ],
+                                ),
+                                const VoltGap(h: 22),
+                                VoltAvatar(initial,
+                                    size: 56, color: Volt.volt),
+                                const VoltGap(h: 14),
+                                VoltTitle(displayName, size: 38),
+                                const VoltGap(h: 20),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 18, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: Volt.voltDim,
+                                    borderRadius:
+                                        BorderRadius.circular(Volt.rPill),
+                                    border: Border.all(color: Volt.volt),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.verified,
+                                        color: Volt.volt,
+                                        size: 16,
+                                      ),
+                                      const VoltGap(w: 8),
+                                      Text(
+                                        "${stats['games']} MATCHES PLAYED",
+                                        style: Volt.body(
+                                          size: 11,
+                                          color: Volt.volt,
+                                          weight: FontWeight.w800,
+                                          letterSpacing: 1.2,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            Text("${stats['reviewCount']} REVIEWS", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54, letterSpacing: 1)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-                        child: Column(
-                          children: [
-                            Text("${stats['winRate'].toStringAsFixed(0)}%", style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: -2, height: 1.0, color: Color(0xFF4169E1))),
-                            const SizedBox(height: 8),
-                            const Text("WIN RATE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54, letterSpacing: 1)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                          ),
+                          const VoltGap(h: 16),
 
-                // --- 3. THE OVERALL WIN/LOSS PROGRESS BAR ---
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text("${stats['wins']} W", style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF39B54A))),
-                          Text("${stats['draws']} D", style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.grey)),
-                          Text("${stats['losses']} L", style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)),
+                          // --- 2. REPUTATION & WIN RATE ---
+                          Row(
+                            children: [
+                              Expanded(
+                                child: VoltPanel(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          VoltNumber(
+                                            stats['rating'].toStringAsFixed(1),
+                                            size: 40,
+                                          ),
+                                          const VoltGap(w: 4),
+                                          const Icon(
+                                            Icons.star_rounded,
+                                            color: Volt.volt,
+                                            size: 26,
+                                          ),
+                                        ],
+                                      ),
+                                      const VoltGap(h: 8),
+                                      VoltEyebrow(
+                                        "${stats['reviewCount']} REVIEWS",
+                                        color: Volt.muted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const VoltGap(w: 12),
+                              Expanded(
+                                child: VoltPanel(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Column(
+                                    children: [
+                                      VoltNumber(
+                                        "${stats['winRate'].toStringAsFixed(0)}%",
+                                        size: 40,
+                                        color: Volt.volt,
+                                      ),
+                                      const VoltGap(h: 8),
+                                      const VoltEyebrow(
+                                        "WIN RATE",
+                                        color: Volt.muted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const VoltGap(h: 12),
+
+                          // --- 3. W / D / L BAR ---
+                          VoltPanel(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      "${stats['wins']} W",
+                                      style: Volt.body(
+                                        size: 12,
+                                        color: Volt.green,
+                                        weight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                    Text(
+                                      "${stats['draws']} D",
+                                      style: Volt.body(
+                                        size: 12,
+                                        color: Volt.muted,
+                                        weight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                    Text(
+                                      "${stats['losses']} L",
+                                      style: Volt.body(
+                                        size: 12,
+                                        color: Volt.red,
+                                        weight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const VoltGap(h: 10),
+                                ClipRRect(
+                                  borderRadius:
+                                      BorderRadius.circular(Volt.rPill),
+                                  child: SizedBox(
+                                    height: 8,
+                                    child: stats['games'] == 0
+                                        ? Container(color: Volt.hairlineStrong)
+                                        : Row(
+                                            children: [
+                                              if (stats['wins'] > 0)
+                                                Expanded(
+                                                  flex: stats['wins'],
+                                                  child: Container(
+                                                      color: Volt.green),
+                                                ),
+                                              if (stats['draws'] > 0)
+                                                Expanded(
+                                                  flex: stats['draws'],
+                                                  child: Container(
+                                                      color: Volt.muted),
+                                                ),
+                                              if (stats['losses'] > 0)
+                                                Expanded(
+                                                  flex: stats['losses'],
+                                                  child: Container(
+                                                      color: Volt.red),
+                                                ),
+                                            ],
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const VoltGap(h: 26),
+
+                          // --- 4. POSITIONAL MASTERY ---
+                          const VoltSectionHeader("POSITIONAL MASTERY"),
+                          const VoltGap(h: 12),
+                          VoltPanel(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              children: [
+                                _buildPositionalRow(
+                                  "ATTACKER",
+                                  stats['positionStats']['ATTACKER'],
+                                  Volt.heat,
+                                ),
+                                const VoltGap(h: 18),
+                                _buildPositionalRow(
+                                  "MIDFIELDER",
+                                  stats['positionStats']['MIDFIELDER'],
+                                  Volt.volt,
+                                ),
+                                const VoltGap(h: 18),
+                                _buildPositionalRow(
+                                  "DEFENDER",
+                                  stats['positionStats']['DEFENDER'],
+                                  Volt.squadBlue,
+                                ),
+                                const VoltGap(h: 18),
+                                _buildPositionalRow(
+                                  "GOALKEEPER",
+                                  stats['positionStats']['GOALKEEPER'],
+                                  Volt.muted,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const VoltGap(h: 26),
+
+                          // --- 5. PITCH PERFORMANCE ---
+                          const VoltSectionHeader("PITCH PERFORMANCE"),
+                          const VoltGap(h: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildGridStat(
+                                  "GOALS",
+                                  stats['goals'].toString(),
+                                  Icons.sports_soccer,
+                                  Volt.volt,
+                                ),
+                              ),
+                              const VoltGap(w: 12),
+                              Expanded(
+                                child: _buildGridStat(
+                                  "ASSISTS",
+                                  stats['assists'].toString(),
+                                  Icons.directions_run,
+                                  Volt.squadBlueTint,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const VoltGap(h: 12),
+                          _buildDisciplineStat(stats['yellow'], stats['red']),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        height: 20,
-                        width: double.infinity,
-                        decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.black, width: 2)),
-                        child: Row(
-                          children: [
-                            if (stats['games'] > 0 && stats['wins'] > 0)
-                              Expanded(flex: stats['wins'], child: Container(decoration: BoxDecoration(color: const Color(0xFF39B54A), borderRadius: BorderRadius.circular(8)))),
-                            if (stats['games'] > 0 && stats['draws'] > 0)
-                              Expanded(flex: stats['draws'], child: Container(color: Colors.grey)),
-                            if (stats['games'] > 0 && stats['losses'] > 0)
-                              Expanded(flex: stats['losses'], child: const SizedBox()),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
+                    );
+                  },
                 ),
-                const SizedBox(height: 40),
-
-                // --- 4. NEW: POSITIONAL MASTERY ---
-                const Text("POSITIONAL MASTERY", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black54, letterSpacing: 1)),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-                  child: Column(
-                    children: [
-                      _buildPositionalRow("ATTACKER", stats['positionStats']['ATTACKER'], const Color(0xFFFF6B00)),
-                      const SizedBox(height: 20),
-                      _buildPositionalRow("MIDFIELDER", stats['positionStats']['MIDFIELDER'], const Color(0xFF39B54A)),
-                      const SizedBox(height: 20),
-                      _buildPositionalRow("DEFENDER", stats['positionStats']['DEFENDER'], const Color(0xFF4169E1)),
-                      const SizedBox(height: 20),
-                      _buildPositionalRow("GOALKEEPER", stats['positionStats']['GOALKEEPER'], Colors.black87),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 40),
-
-                // --- 5. PITCH PERFORMANCE ---
-                const Text("PITCH PERFORMANCE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black54)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: _buildGridStat("GOALS", stats['goals'].toString(), Icons.sports_soccer, const Color(0xFF39B54A))),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildGridStat("ASSISTS", stats['assists'].toString(), Icons.directions_run, const Color(0xFF4169E1))),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _buildDisciplineStat(stats['yellow'], stats['red']),
-                
-                const SizedBox(height: 40),
-              ],
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  // 🔥 NEW WIDGET FOR POSITIONAL STATS
-  Widget _buildPositionalRow(String title, Map<String, int> data, Color themeColor) {
+  Widget _buildPositionalRow(
+    String title,
+    Map<String, int> data,
+    Color themeColor,
+  ) {
     int games = data['games'] ?? 0;
     int wins = data['wins'] ?? 0;
     double winRate = games == 0 ? 0.0 : (wins / games) * 100;
@@ -349,71 +497,143 @@ class _StatsScreenState extends State<StatsScreen> {
           children: [
             Row(
               children: [
-                Container(width: 12, height: 12, decoration: BoxDecoration(color: themeColor, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 2))),
-                const SizedBox(width: 8),
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black)),
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: themeColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const VoltGap(w: 8),
+                VoltTitle(title, size: 17),
               ],
             ),
-            Text("${winRate.toStringAsFixed(0)}% WIN RATE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: games == 0 ? Colors.black38 : themeColor)),
+            Text(
+              "${winRate.toStringAsFixed(0)}% WIN RATE",
+              style: Volt.body(
+                size: 10.5,
+                color: games == 0 ? Volt.muted : themeColor,
+                weight: FontWeight.w800,
+                letterSpacing: 1.0,
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 8),
-        Container(
-          height: 12,
-          width: double.infinity,
-          decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.black, width: 2)),
-          child: Row(
-            children: [
-              if (games > 0 && wins > 0)
-                Expanded(flex: wins, child: Container(decoration: BoxDecoration(color: themeColor, borderRadius: BorderRadius.circular(4)))),
-              if (games > 0 && (games - wins) > 0)
-                Expanded(flex: (games - wins), child: const SizedBox()),
-            ],
+        const VoltGap(h: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Volt.rPill),
+          child: SizedBox(
+            height: 6,
+            child: Stack(
+              children: [
+                Container(color: Volt.hairlineStrong),
+                if (games > 0 && wins > 0)
+                  FractionallySizedBox(
+                    widthFactor: (wins / games).clamp(0.0, 1.0),
+                    child: Container(color: themeColor),
+                  ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 4),
-        Text("$games MATCHES PLAYED", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black38)),
+        const VoltGap(h: 5),
+        Text(
+          "$games MATCHES PLAYED",
+          style: Volt.body(
+            size: 9.5,
+            color: Volt.muted,
+            weight: FontWeight.w700,
+            letterSpacing: 1.0,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildGridStat(String label, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
+  Widget _buildGridStat(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
+    return VoltPanel(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 12),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 32, letterSpacing: -1, height: 1.0)),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54, letterSpacing: 1)),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const VoltGap(h: 14),
+          VoltNumber(value, size: 36, color: Volt.ink),
+          const VoltGap(h: 4),
+          VoltEyebrow(label, color: Volt.muted),
         ],
       ),
     );
   }
 
   Widget _buildDisciplineStat(int yellow, int red) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return VoltPanel(
+      padding: const EdgeInsets.all(18),
+      child: Row(
         children: [
-          const Icon(Icons.style, color: Colors.black, size: 24),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Text(yellow.toString(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFFFFD700), height: 1.0)),
-              const Text(" YELLOW   ", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54)),
-              Text(red.toString(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Color(0xFFFF3B30), height: 1.0)),
-              const Text(" RED", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54)),
-            ],
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Volt.surface2,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Volt.hairline),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.style, color: Volt.ink, size: 18),
           ),
-          const SizedBox(height: 4),
-          const Text("DISCIPLINARY RECORD", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54)),
+          const VoltGap(w: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const VoltEyebrow("DISCIPLINARY RECORD", color: Volt.muted),
+                const VoltGap(h: 6),
+                Row(
+                  children: [
+                    VoltNumber(yellow.toString(), size: 28, color: Volt.volt),
+                    const VoltGap(w: 6),
+                    Text(
+                      "YELLOW",
+                      style: Volt.body(
+                        size: 10.5,
+                        color: Volt.muted,
+                        weight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const VoltGap(w: 18),
+                    VoltNumber(red.toString(), size: 28, color: Volt.red),
+                    const VoltGap(w: 6),
+                    Text(
+                      "RED",
+                      style: Volt.body(
+                        size: 10.5,
+                        color: Volt.muted,
+                        weight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
+
 import '../../data/match_repository.dart';
 import '../../data/profile_repository.dart';
 import '../../data/review_repository.dart';
+import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class ReviewPlayersScreen extends StatefulWidget {
   final String gameId;
   final String fieldName;
 
-  // Notice: We don't even need playersJoined anymore, we let the database do the work!
   const ReviewPlayersScreen({
-    super.key, 
-    required this.gameId, 
-    required this.fieldName, 
+    super.key,
+    required this.gameId,
+    required this.fieldName,
   });
 
   @override
@@ -34,125 +36,198 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEBEBE6),
-      appBar: AppBar(
-        title: const Text("SQUAD REVIEW", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        backgroundColor: Colors.black,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4.0), 
-          child: Container(color: const Color(0xFF39B54A), height: 4.0)
-        ),
-      ),
-      // 🔥 WE FETCH THE MATCH DOC TO GET THE "CHECKED IN" LIST
-      body: StreamBuilder<Map<String, dynamic>?>(
-        stream: MatchRepository.watchMatch(widget.gameId),
-        builder: (context, matchSnap) {
-          final currentUser = _currentUser;
-          if (!matchSnap.hasData || currentUser == null) return const Center(child: CircularProgressIndicator(color: Colors.black));
-
-          var matchData = matchSnap.data ?? {};
-          
-          // 🔥 THE FIX: ONLY pull the emails of people who actually showed up!
-          List checkedInEmails = matchData['checkedInEmails'] ?? [];
-          
-          // Remove ourselves from the list so we don't review ourselves
-          List teammates = checkedInEmails.where((email) => email != currentUser.email).toList();
-
-          if (teammates.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.person_off, size: 80, color: Colors.black12),
-                  SizedBox(height: 16),
-                  Text("NO TEAMMATES TO REVIEW.", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Colors.black26, letterSpacing: -1)),
-                ],
-              )
-            );
-          }
-
-          return Column(
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ---- Header ----
               Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  "RATE YOUR SQUAD\nAT ${widget.fieldName.toUpperCase()}", 
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -1, height: 1.1)
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 12),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VoltEyebrow('POST-MATCH'),
+                        VoltGap(h: 4),
+                        VoltTitle('SQUAD REVIEW', size: 34),
+                      ],
+                    ),
+                  ],
                 ),
               ),
+
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  itemCount: teammates.length,
-                  itemBuilder: (context, index) {
-                    String targetEmail = teammates[index];
+                child: StreamBuilder<Map<String, dynamic>?>(
+                  stream: MatchRepository.watchMatch(widget.gameId),
+                  builder: (context, matchSnap) {
+                    final currentUser = _currentUser;
+                    if (!matchSnap.hasData || currentUser == null) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
 
-                    // Now we query the profiles by email to get their ID and Name
-                    return FutureBuilder<JomBolaUser?>(
-                      future: ProfileRepository.findByEmail(targetEmail),
-                      builder: (context, userSnap) {
-                        if (!userSnap.hasData || userSnap.data == null) {
-                          return const SizedBox.shrink(); 
-                        }
+                    var matchData = matchSnap.data ?? {};
+                    List checkedInEmails = matchData['checkedInEmails'] ?? [];
+                    List teammates = checkedInEmails
+                        .where((email) => email != currentUser.email)
+                        .toList();
 
-                        var userData = userSnap.data!;
-                        
-                        String targetPlayerId = userData.uid;
-                        String displayName = (userData.displayName ?? userData.email).toString().split('@')[0].toUpperCase();
-
-                        return GestureDetector(
-                          onTap: () => _showCommentDialog(context, targetPlayerId, displayName, targetEmail),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.black, width: 3),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
-                            ),
-                            child: Row(
+                    if (teammates.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Volt.pagePad),
+                          child: VoltPanel(
+                            padding: const EdgeInsets.all(28),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 40, height: 40,
-                                  decoration: BoxDecoration(color: const Color(0xFF4169E1), border: Border.all(color: Colors.black, width: 2), shape: BoxShape.circle),
-                                  child: const Icon(Icons.person, color: Colors.white),
+                                const Icon(
+                                  Icons.person_off_outlined,
+                                  size: 48,
+                                  color: Volt.muted,
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: -0.5)),
-                                      const Text("TAP TO RATE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54)),
-                                    ],
-                                  ),
+                                const VoltGap(h: 14),
+                                const VoltTitle(
+                                  "NO TEAMMATES TO REVIEW.",
+                                  size: 22,
+                                  align: TextAlign.center,
                                 ),
-                                const Icon(Icons.rate_review, color: Colors.black),
                               ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      );
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              Volt.pagePad, 8, Volt.pagePad, 16),
+                          child: VoltTitle(
+                            "RATE YOUR SQUAD\nAT ${widget.fieldName.toUpperCase()}",
+                            size: 26,
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(
+                                Volt.pagePad, 0, Volt.pagePad, 24),
+                            itemCount: teammates.length,
+                            itemBuilder: (context, index) {
+                              String targetEmail = teammates[index];
+
+                              return FutureBuilder<JomBolaUser?>(
+                                future:
+                                    ProfileRepository.findByEmail(targetEmail),
+                                builder: (context, userSnap) {
+                                  if (!userSnap.hasData ||
+                                      userSnap.data == null) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  var userData = userSnap.data!;
+                                  String targetPlayerId = userData.uid;
+                                  String displayName = (userData.displayName ??
+                                          userData.email)
+                                      .toString()
+                                      .split('@')[0]
+                                      .toUpperCase();
+                                  String initial = displayName.isNotEmpty
+                                      ? displayName[0]
+                                      : 'P';
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: Material(
+                                      color: Volt.surface,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(Volt.rInner),
+                                        side: const BorderSide(
+                                            color: Volt.hairline),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        onTap: () => _showCommentDialog(
+                                          context,
+                                          targetPlayerId,
+                                          displayName,
+                                          targetEmail,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Row(
+                                            children: [
+                                              VoltAvatar(
+                                                initial,
+                                                size: 40,
+                                                color: Volt.squadBlueTint,
+                                              ),
+                                              const VoltGap(w: 14),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    VoltTitle(displayName,
+                                                        size: 19),
+                                                    const VoltGap(h: 2),
+                                                    const VoltEyebrow(
+                                                      "TAP TO RATE",
+                                                      color: Volt.muted,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const Icon(
+                                                Icons.rate_review_outlined,
+                                                color: Volt.volt,
+                                                size: 20,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     );
                   },
                 ),
               ),
             ],
-          );
-        }
+          ),
+        ),
       ),
     );
   }
 
-  // --- THE UPGRADED REVIEW POP-UP (WITH TRIBUNAL LOGIC) ---
-  void _showCommentDialog(BuildContext context, String targetUid, String playerName, String targetEmail) {
+  void _showCommentDialog(
+    BuildContext context,
+    String targetUid,
+    String playerName,
+    String targetEmail,
+  ) {
     TextEditingController commentController = TextEditingController();
     bool isSubmitting = false;
-    int selectedRating = 0; 
+    int selectedRating = 0;
 
     showDialog(
       context: context,
@@ -160,107 +235,130 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFFF4F4F0),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: Colors.black, width: 4)),
-              title: Text("RATE $playerName", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1)),
+              backgroundColor: Volt.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Volt.rCard),
+                side: const BorderSide(color: Volt.hairline),
+              ),
+              title: VoltTitle("RATE $playerName", size: 26),
               content: Column(
-                mainAxisSize: MainAxisSize.min, 
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("SPORTSMANSHIP RATING (REQUIRED)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54)),
-                  const SizedBox(height: 8),
-                  
+                  const VoltEyebrow(
+                    "SPORTSMANSHIP RATING (REQUIRED)",
+                    color: Volt.muted,
+                  ),
+                  const VoltGap(h: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(5, (index) {
+                      final active = index < selectedRating;
                       return GestureDetector(
                         onTap: () => setState(() => selectedRating = index + 1),
                         child: Icon(
-                          index < selectedRating ? Icons.star : Icons.star_border,
-                          color: index < selectedRating ? const Color(0xFFFFD700) : Colors.black26,
-                          size: 40,
+                          active ? Icons.star_rounded : Icons.star_outline_rounded,
+                          color: active ? Volt.volt : Volt.muted,
+                          size: 38,
                         ),
                       );
                     }),
                   ),
-                  const SizedBox(height: 24),
-
-                  TextField(
+                  const VoltGap(h: 20),
+                  VoltField(
                     controller: commentController,
+                    hint: "LEAVE A COMMENT",
                     maxLines: 3,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    decoration: const InputDecoration(
-                      labelText: "LEAVE A COMMENT",
-                      labelStyle: TextStyle(fontWeight: FontWeight.w900, color: Colors.black54, fontSize: 12),
-                      alignLabelWithHint: true,
-                      enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2)),
-                      focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFF39B54A), width: 3)),
-                    ),
                   ),
-                  
                   if (selectedRating == 0 && isSubmitting)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8.0),
-                      child: Text("SELECT A STAR RATING.", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w900, fontSize: 12)),
-                    )
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        "SELECT A STAR RATING.",
+                        style: Volt.body(
+                          size: 11.5,
+                          color: Volt.red,
+                          weight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
                 ],
               ),
+              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("CANCEL", style: TextStyle(color: Colors.black54, fontWeight: FontWeight.w900)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: VoltButton(
+                        "CANCEL",
+                        variant: VoltButtonVariant.ghost,
+                        height: 44,
+                        onTap: () => Navigator.pop(context),
+                      ),
+                    ),
+                    const VoltGap(w: 10),
+                    Expanded(
+                      child: VoltButton(
+                        "SUBMIT",
+                        height: 44,
+                        busy: isSubmitting && selectedRating > 0,
+                        onTap: isSubmitting && selectedRating > 0
+                            ? null
+                            : () async {
+                                if (selectedRating == 0) {
+                                  setState(() => isSubmitting = true);
+                                  return;
+                                }
+
+                                setState(() => isSubmitting = true);
+
+                                await ReviewRepository.addPlayerReview({
+                                  'reviewerId': _currentUser!.uid,
+                                  'revieweeId': targetUid,
+                                  'gameId': widget.gameId,
+                                  'rating': selectedRating,
+                                  'comment': commentController.text.trim(),
+                                });
+
+                                // THE TRIBUNAL TRIGGER
+                                if (selectedRating <= 2) {
+                                  await ReviewRepository.addPlayerReport({
+                                    'status': 'pending',
+                                    'rating': selectedRating,
+                                    'reportedUserEmail': targetEmail,
+                                    'reportedUserId': targetUid,
+                                    'reason':
+                                        commentController.text.trim().isEmpty
+                                            ? "Poor sportsmanship rating received."
+                                            : commentController.text.trim(),
+                                    'matchFieldName': widget.fieldName,
+                                  });
+                                }
+
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        "REVIEW SECURED.",
+                                        style: Volt.body(
+                                          size: 12.5,
+                                          color: Volt.ink,
+                                          weight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      backgroundColor: Volt.green,
+                                    ),
+                                  );
+                                }
+                              },
+                      ),
+                    ),
+                  ],
                 ),
-                
-                GestureDetector(
-                  onTap: isSubmitting ? null : () async {
-                    if (selectedRating == 0) {
-                      setState(() => isSubmitting = true); 
-                      return; 
-                    }
-                    
-                    setState(() => isSubmitting = true);
-
-                    await ReviewRepository.addPlayerReview({
-                      'reviewerId': _currentUser!.uid,
-                      'revieweeId': targetUid,
-                      'gameId': widget.gameId,
-                      'rating': selectedRating, 
-                      'comment': commentController.text.trim(),
-                    });
-
-                    // THE TRIBUNAL TRIGGER
-                    if (selectedRating <= 2) {
-                      await ReviewRepository.addPlayerReport({
-                        'status': 'pending', 
-                        'rating': selectedRating,
-                        'reportedUserEmail': targetEmail,
-                        'reportedUserId': targetUid,
-                        'reason': commentController.text.trim().isEmpty ? "Poor sportsmanship rating received." : commentController.text.trim(),
-                        'matchFieldName': widget.fieldName,
-                      });
-                    }
-
-                    if (context.mounted) {
-                      Navigator.pop(context); 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("REVIEW SECURED.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), 
-                          backgroundColor: Color(0xFF39B54A)
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(color: Colors.black, border: Border.all(color: Colors.black, width: 2)),
-                    child: isSubmitting && selectedRating > 0
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : const Text("SUBMIT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-                  ),
-                )
               ],
             );
-          }
+          },
         );
       },
     );

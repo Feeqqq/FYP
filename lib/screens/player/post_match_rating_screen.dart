@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
+
 import '../../data/match_repository.dart';
+import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class PostMatchRatingScreen extends StatefulWidget {
   final String matchId;
@@ -21,8 +24,8 @@ class PostMatchRatingScreen extends StatefulWidget {
 }
 
 class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
-  Map<String, int> _ratings = {};
-  Map<String, TextEditingController> _comments = {};
+  final Map<String, int> _ratings = {};
+  final Map<String, TextEditingController> _comments = {};
   bool _isSubmitting = false;
   late final Future<Map<String, dynamic>?> _matchFuture;
 
@@ -61,12 +64,36 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("REPUTATION SCORES LOCKED IN.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), backgroundColor: Color(0xFF39B54A)));
-        Navigator.pop(context); 
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "REPUTATION SCORES LOCKED IN.",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: Volt.green,
+          ),
+        );
+        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("SYSTEM ERROR: $e"), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "SYSTEM ERROR: $e",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isSubmitting = false);
       }
     }
@@ -75,164 +102,251 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("RATE SQUAD.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFFFFD700), height: 4.0)), 
-      ),
-      // 🔥 WE WRAP THE BODY TO FETCH THE LIVE CHECK-IN LIST
-      body: FutureBuilder<Map<String, dynamic>?>(
-        future: _matchFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
-
-          var matchData = snapshot.data ?? {};
-          List checkedInEmails = matchData['checkedInEmails'] ?? [];
-
-          // 🔥 THE FIX: We filter joinedPlayers down to ONLY those who actually checked in
-          List actualAttendees = widget.joinedPlayers.where((p) {
-            if (p is Map) return checkedInEmails.contains(p['email']);
-            return false;
-          }).toList();
-
-          // Now we split the filtered list!
-          List teammates = actualAttendees.where((p) => p['team'] == widget.currentUserTeam && p['email'] != widget.currentUser.email).toList();
-          List opponents = actualAttendees.where((p) => p['team'] != widget.currentUserTeam && p['email'] != widget.currentUser.email).toList();
-
-          return Column(
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("REPUTATION\nMATTERS.", style: TextStyle(fontSize: 45, fontWeight: FontWeight.w900, letterSpacing: -2, height: 0.9, color: Colors.black)),
-                      const SizedBox(height: 8),
-                      const Text("Rate your teammates to build the JomBola community. Opponents are optional.", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54)),
-                      const SizedBox(height: 32),
-
-                      // --- TEAMMATES SECTION ---
-                      const Text("YOUR SQUAD (REQUIRED)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black38)),
-                      const SizedBox(height: 12),
-                      if (teammates.isEmpty)
-                        const Text("No teammates attended.", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black26))
-                      else
-                        ...teammates.map((p) => _buildRatingCard(p['name'] ?? 'PLAYER', p['email'], p['position'] ?? 'ANY', true)).toList(),
-
-                      const SizedBox(height: 40),
-
-                      // --- OPPONENTS SECTION ---
-                      const Text("OPPONENTS (OPTIONAL)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black38)),
-                      const SizedBox(height: 12),
-                      if (opponents.isEmpty)
-                        const Text("No opponents attended.", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black26))
-                      else
-                        ...opponents.map((p) => _buildRatingCard(p['name'] ?? 'PLAYER', p['email'], p['position'] ?? 'ANY', false)).toList(),
-                    ],
-                  ),
+              // ---- Header ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 12),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VoltEyebrow('POST-MATCH'),
+                        VoltGap(h: 4),
+                        VoltTitle('RATE SQUAD', size: 34),
+                      ],
+                    ),
+                  ],
                 ),
               ),
 
-              // --- SUBMIT BUTTON ---
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(color: Color(0xFFF4F4F0), border: Border(top: BorderSide(color: Colors.black, width: 3))),
-                child: _isSubmitting 
-                  ? const Center(child: CircularProgressIndicator(color: Colors.black))
-                  : GestureDetector(
-                      onTap: () {
-                        final allTeammatesRated = teammates
-                            .every((p) => _ratings.containsKey(p['email']));
-                        if (!allTeammatesRated) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("RATE ALL TEAMMATES TO CONTINUE.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.black));
-                          return;
-                        }
-                        _submitRatings();
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFD700), 
-                          border: Border.all(color: Colors.black, width: 4),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
+              Expanded(
+                child: FutureBuilder<Map<String, dynamic>?>(
+                  future: _matchFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
+
+                    var matchData = snapshot.data ?? {};
+                    List checkedInEmails = matchData['checkedInEmails'] ?? [];
+
+                    List actualAttendees = widget.joinedPlayers.where((p) {
+                      if (p is Map) return checkedInEmails.contains(p['email']);
+                      return false;
+                    }).toList();
+
+                    List teammates = actualAttendees
+                        .where((p) =>
+                            p['team'] == widget.currentUserTeam &&
+                            p['email'] != widget.currentUser.email)
+                        .toList();
+                    List opponents = actualAttendees
+                        .where((p) =>
+                            p['team'] != widget.currentUserTeam &&
+                            p['email'] != widget.currentUser.email)
+                        .toList();
+
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                                Volt.pagePad, 8, Volt.pagePad, 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const VoltTitle("REPUTATION MATTERS.", size: 30),
+                                const VoltGap(h: 6),
+                                Text(
+                                  "Rate your teammates to build the JomBola community. Opponents are optional.",
+                                  style: Volt.body(
+                                      size: 12.5, color: Volt.muted),
+                                ),
+                                const VoltGap(h: 24),
+
+                                // --- TEAMMATES ---
+                                const VoltSectionHeader(
+                                  "YOUR SQUAD",
+                                  trailing: "REQUIRED",
+                                ),
+                                const VoltGap(h: 12),
+                                if (teammates.isEmpty)
+                                  VoltPanel(
+                                    child: Text(
+                                      "No teammates attended.",
+                                      style: Volt.body(
+                                          size: 12.5, color: Volt.muted),
+                                    ),
+                                  )
+                                else
+                                  ...teammates.map(
+                                    (p) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: _buildRatingCard(
+                                        (p['name'] ?? 'PLAYER').toString(),
+                                        p['email'],
+                                        (p['position'] ?? 'ANY').toString(),
+                                        true,
+                                      ),
+                                    ),
+                                  ),
+
+                                const VoltGap(h: 22),
+
+                                // --- OPPONENTS ---
+                                const VoltSectionHeader(
+                                  "OPPONENTS",
+                                  trailing: "OPTIONAL",
+                                ),
+                                const VoltGap(h: 12),
+                                if (opponents.isEmpty)
+                                  VoltPanel(
+                                    child: Text(
+                                      "No opponents attended.",
+                                      style: Volt.body(
+                                          size: 12.5, color: Volt.muted),
+                                    ),
+                                  )
+                                else
+                                  ...opponents.map(
+                                    (p) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: _buildRatingCard(
+                                        (p['name'] ?? 'PLAYER').toString(),
+                                        p['email'],
+                                        (p['position'] ?? 'ANY').toString(),
+                                        false,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                        alignment: Alignment.center,
-                        child: const Text("SUBMIT RATING", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.black, letterSpacing: 0.5)),
-                      ),
-                    ),
-              )
+
+                        // --- STICKY SUBMIT ---
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(
+                              Volt.pagePad, 12, Volt.pagePad, 16),
+                          decoration: const BoxDecoration(
+                            color: Volt.canvas,
+                            border: Border(
+                              top: BorderSide(color: Volt.hairline),
+                            ),
+                          ),
+                          child: VoltButton(
+                            "SUBMIT RATING",
+                            arrow: true,
+                            height: 58,
+                            busy: _isSubmitting,
+                            onTap: _isSubmitting
+                                ? null
+                                : () {
+                                    final allTeammatesRated = teammates.every(
+                                        (p) =>
+                                            _ratings.containsKey(p['email']));
+                                    if (!allTeammatesRated) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            "RATE ALL TEAMMATES TO CONTINUE.",
+                                            style: Volt.body(
+                                              size: 12.5,
+                                              color: Volt.ink,
+                                              weight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          backgroundColor: Volt.surface2,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    _submitRatings();
+                                  },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ],
-          );
-        }
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildRatingCard(String name, String email, String position, bool isTeammate) {
+  Widget _buildRatingCard(
+    String name,
+    String email,
+    String position,
+    bool isTeammate,
+  ) {
     int currentStars = _ratings[email] ?? 0;
+    String initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black, width: 3),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
-      ),
+    return VoltCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text(name.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: isTeammate ? Colors.black : Colors.black12, borderRadius: BorderRadius.circular(6)),
-                child: Text(position, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: isTeammate ? Colors.white : Colors.black54)),
-              )
+              VoltAvatar(
+                initial,
+                size: 38,
+                color: isTeammate ? Volt.volt : Volt.heatTint,
+              ),
+              const VoltGap(w: 12),
+              Expanded(child: VoltTitle(name, size: 20)),
+              VoltTag(
+                position,
+                tone: isTeammate ? VoltTagTone.volt : VoltTagTone.neutral,
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          
+          const VoltGap(h: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(5, (index) {
               int starValue = index + 1;
+              final active = starValue <= currentStars;
               return GestureDetector(
                 onTap: () => setState(() => _ratings[email] = starValue),
-                child: Icon(
-                  starValue <= currentStars ? Icons.star : Icons.star_border,
-                  color: starValue <= currentStars ? const Color(0xFFFFD700) : Colors.black26,
-                  size: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Icon(
+                    active ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: active ? Volt.volt : Volt.muted,
+                    size: 38,
+                  ),
                 ),
               );
             }),
           ),
-          
           if (currentStars > 0) ...[
-            const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(color: const Color(0xFFF4F4F0), border: Border.all(color: Colors.black, width: 2), borderRadius: BorderRadius.circular(8)),
-              child: TextField(
-                controller: _comments[email],
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                decoration: const InputDecoration(
-                  hintText: "Add a quick note (Optional)...",
-                  hintStyle: TextStyle(color: Colors.black38),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-              ),
+            const VoltGap(h: 14),
+            VoltField(
+              controller: _comments[email],
+              hint: "Add a quick note (Optional)...",
             ),
-          ]
+          ],
         ],
       ),
     );

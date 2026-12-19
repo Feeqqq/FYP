@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../data/profile_repository.dart';
 import '../data/supabase_client.dart';
-import '../models/user_model.dart'; 
+import '../models/user_model.dart';
+import '../theme/volt.dart';
+import '../widgets/volt.dart';
 
 class ProfileScreen extends StatefulWidget {
   final JomBolaUser user;
 
-  const ProfileScreen({required this.user});
+  const ProfileScreen({super.key, required this.user});
 
   @override
   _ProfileScreenState createState() => _ProfileScreenState();
@@ -20,7 +23,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Pre-fill with existing data so they don't have to re-type it
     _nameController = TextEditingController(text: widget.user.displayName ?? "");
     _selectedPosition = widget.user.preferredPosition ?? "ANY";
   }
@@ -33,28 +35,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _saveProfile() async {
     if (_nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("ENTER A PITCH NAME.")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "ENTER A PITCH NAME.",
+            style: Volt.body(
+              size: 12.5,
+              color: Volt.ink,
+              weight: FontWeight.w800,
+            ),
+          ),
+          backgroundColor: Volt.surface2,
+        ),
+      );
       return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      // 🔥 PUSH TO PROFILE REPOSITORY
       await ProfileRepository.updateUser(widget.user.uid, {
-        'displayName': _nameController.text.trim().toUpperCase(), // Force uppercase
+        'displayName': _nameController.text.trim().toUpperCase(),
         'preferredPosition': _selectedPosition,
       });
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("DOSSIER UPDATED."), backgroundColor: Color(0xFF39B54A))
+          SnackBar(
+            content: Text(
+              "DOSSIER UPDATED.",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: Volt.green,
+          ),
         );
-        Navigator.pop(context); // Send them back
+        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Error: ${errorMessage(e)}",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isLoading = false);
       }
     }
@@ -63,157 +98,163 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     bool isOwner = widget.user.role == 'field_owner';
+    String baseName = (widget.user.displayName?.trim().isNotEmpty == true)
+        ? widget.user.displayName!.trim()
+        : widget.user.email.split('@')[0];
+    String initial = baseName.isNotEmpty ? baseName[0].toUpperCase() : 'P';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("IDENTITY.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "YOUR\nPROFILE.", 
-              style: TextStyle(fontSize: 50, fontWeight: FontWeight.w900, letterSpacing: -3, height: 0.9, color: Colors.black)
-            ),
-            const SizedBox(height: 40),
-
-            // --- 1. THE LOCKED ID CARD (Your original design) ---
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black, width: 4),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(8, 8))],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ROLE BADGE
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isOwner ? const Color(0xFFFF6B00) : const Color(0xFF39B54A),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: Colors.black, width: 2),
-                    ),
-                    child: Text(
-                      isOwner ? "FIELD OWNER" : "PLAYER", 
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black)
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  const Text("ACCOUNT EMAIL (LOCKED)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black38)),
-                  Text(widget.user.email, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.black54)),
-                  
-                  const SizedBox(height: 20),
-                  const Divider(color: Colors.black, thickness: 2),
-                  const SizedBox(height: 20),
-
-                  // THE EDITABLE PITCH NAME
-                  const Text("KNOWN AS", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black38)),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _nameController,
-                    textCapitalization: TextCapitalization.characters,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1),
-                    decoration: const InputDecoration(
-                      hintText: "ENTER NAME",
-                      hintStyle: TextStyle(color: Colors.black26),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 40),
-
-            // --- 2. THE ROLE SELECTOR ---
-            const Text("FUTURE ALERTS (PREFERRED POSITION)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54)),
-            const SizedBox(height: 12),
-            
-            Row(
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+                Volt.pagePad, 14, Volt.pagePad, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: _buildRoleButton("ATTACKER", const Color(0xFFFF6B00))),
-                const SizedBox(width: 16),
-                Expanded(child: _buildRoleButton("MIDFIELDER", const Color(0xFF39B54A))),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(child: _buildRoleButton("DEFENDER", const Color(0xFF4169E1))),
-                const SizedBox(width: 16),
-                Expanded(child: _buildRoleButton("GOALKEEPER", Colors.grey.shade300)), 
-              ],
-            ),
-
-            const SizedBox(height: 60),
-
-            // --- 3. THE SAVE BUTTON ---
-            _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.black))
-              : GestureDetector(
-                  onTap: _saveProfile,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF39B54A),
-                      border: Border.all(color: Colors.black, width: 4),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
+                // ---- Header ----
+                Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
                     ),
-                    alignment: Alignment.center,
-                    child: const Text("SAVE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: Colors.black, letterSpacing: -0.5)),
+                    const VoltGap(w: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VoltEyebrow('IDENTITY'),
+                        VoltGap(h: 4),
+                        VoltTitle('YOUR PROFILE', size: 36),
+                      ],
+                    ),
+                  ],
+                ),
+                const VoltGap(h: 24),
+
+                // --- 1. LOCKED ID CARD ---
+                VoltCard(
+                  watermark: initial,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          VoltAvatar(
+                            initial,
+                            size: 50,
+                            color: isOwner ? Volt.heat : Volt.volt,
+                          ),
+                          VoltTag(
+                            isOwner ? "FIELD OWNER" : "PLAYER",
+                            tone: isOwner
+                                ? VoltTagTone.orange
+                                : VoltTagTone.volt,
+                          ),
+                        ],
+                      ),
+                      const VoltGap(h: 22),
+                      const VoltEyebrow(
+                        "ACCOUNT EMAIL (LOCKED)",
+                        color: Volt.muted,
+                      ),
+                      const VoltGap(h: 6),
+                      Text(
+                        widget.user.email,
+                        style: Volt.body(
+                          size: 14.5,
+                          color: Volt.ink.withValues(alpha: 0.8),
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 18),
+                        child: Divider(color: Volt.hairline, height: 1),
+                      ),
+                      const VoltEyebrow("KNOWN AS", color: Volt.muted),
+                      const VoltGap(h: 10),
+                      VoltField(
+                        controller: _nameController,
+                        hint: "ENTER NAME",
+                        icon: Icons.badge_outlined,
+                        textCapitalization: TextCapitalization.characters,
+                      ),
+                    ],
                   ),
                 ),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
-    );
-  }
 
-  // 🔥 THE TACTILE RADIO BUTTON
-  Widget _buildRoleButton(String role, Color tagColor) {
-    bool isSelected = _selectedPosition == role;
+                const VoltGap(h: 28),
 
-    return GestureDetector(
-      onTap: () => setState(() => _selectedPosition = role),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white, 
-          border: Border.all(color: Colors.black, width: 3),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isSelected ? [] : const [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(color: tagColor, border: Border.all(color: isSelected ? Colors.white : Colors.black, width: 2), shape: BoxShape.circle),
+                // --- 2. PREFERRED POSITION ---
+                const VoltSectionHeader(
+                  "PREFERRED POSITION",
+                  trailing: "FUTURE ALERTS",
+                ),
+                const VoltGap(h: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: VoltChip(
+                        "ATTACKER",
+                        height: 46,
+                        selected: _selectedPosition == "ATTACKER",
+                        onTap: () =>
+                            setState(() => _selectedPosition = "ATTACKER"),
+                      ),
+                    ),
+                    const VoltGap(w: 10),
+                    Expanded(
+                      child: VoltChip(
+                        "MIDFIELDER",
+                        height: 46,
+                        selected: _selectedPosition == "MIDFIELDER",
+                        onTap: () =>
+                            setState(() => _selectedPosition = "MIDFIELDER"),
+                      ),
+                    ),
+                  ],
+                ),
+                const VoltGap(h: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: VoltChip(
+                        "DEFENDER",
+                        height: 46,
+                        selected: _selectedPosition == "DEFENDER",
+                        onTap: () =>
+                            setState(() => _selectedPosition = "DEFENDER"),
+                      ),
+                    ),
+                    const VoltGap(w: 10),
+                    Expanded(
+                      child: VoltChip(
+                        "GOALKEEPER",
+                        height: 46,
+                        selected: _selectedPosition == "GOALKEEPER",
+                        onTap: () =>
+                            setState(() => _selectedPosition = "GOALKEEPER"),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const VoltGap(h: 36),
+
+                // --- 3. SAVE BUTTON ---
+                VoltButton(
+                  "SAVE",
+                  arrow: true,
+                  height: 58,
+                  busy: _isLoading,
+                  onTap: _isLoading ? null : _saveProfile,
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            Text(
-              role, 
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: isSelected ? Colors.white : Colors.black)
-            ),
-          ],
+          ),
         ),
       ),
     );

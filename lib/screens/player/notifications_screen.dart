@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
+
 import '../../data/notification_repository.dart';
-// import 'package:timeago/timeago.dart' as timeago; // Highly recommend adding this package later!
+import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -13,13 +15,10 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-
-  // 🔥 ACTION: Mark a single notification as read
   Future<void> _markAsRead(String docId) async {
     await NotificationRepository.markRead(docId);
   }
 
-  // 🔥 ACTION: Mark ALL as read (Great UX)
   Future<void> _markAllAsRead() async {
     await NotificationRepository.markAllRead(widget.user.uid);
   }
@@ -27,130 +26,226 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("RADAR.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.done_all, color: Color(0xFF39B54A)),
-            tooltip: "Mark all as read",
-            onPressed: _markAllAsRead,
-          )
-        ],
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFFFF6B00), height: 4.0)),
-      ),
-      body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: NotificationRepository.watchNotifications(widget.user.uid),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) return const Center(child: Text("COMMUNICATION OFFLINE."));
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ---- Header ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 12),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VoltEyebrow('INCOMING · ALERTS'),
+                          VoltGap(h: 4),
+                          VoltTitle('RADAR', size: 36),
+                        ],
+                      ),
+                    ),
+                    Tooltip(
+                      message: "Mark all as read",
+                      child: VoltIconButton(
+                        Icons.done_all,
+                        onTap: _markAllAsRead,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
-          var notifications = snapshot.data ?? [];
+              // ---- Notifications Feed ----
+              Expanded(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
+                  stream:
+                      NotificationRepository.watchNotifications(widget.user.uid),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          "COMMUNICATION OFFLINE.",
+                          style: Volt.eyebrow(color: Volt.red),
+                        ),
+                      );
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
 
-          if (notifications.isEmpty) {
-            return _buildEmptyState();
-          }
+                    var notifications = snapshot.data ?? [];
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(24),
-            itemCount: notifications.length,
-            itemBuilder: (context, index) {
-              var data = notifications[index];
-              String docId = data['id'].toString();
-              return _buildNotificationCard(data, docId);
-            },
-          );
-        },
+                    if (notifications.isEmpty) {
+                      return _buildEmptyState();
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(
+                          Volt.pagePad, 6, Volt.pagePad, 24),
+                      itemCount: notifications.length,
+                      itemBuilder: (context, index) {
+                        var data = notifications[index];
+                        String docId = data['id'].toString();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _buildNotificationCard(data, docId),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildNotificationCard(Map<String, dynamic> data, String docId) {
     bool isRead = data['isRead'] ?? false;
-    String type = data['type'] ?? 'SYSTEM'; // MATCH, PAYMENT, SYSTEM, ALERT
-    String title = data['title'] ?? 'Incoming Transmission';
-    String message = data['message'] ?? '';
-    
-    // Dynamic styling based on notification type
-    Color accentColor = Colors.black;
-    IconData icon = Icons.notifications;
+    String type = (data['type'] ?? 'SYSTEM').toString().toUpperCase();
+    String title = (data['title'] ?? 'Incoming Transmission').toString();
+    String message = (data['message'] ?? '').toString();
 
-    if (type == 'MATCH') { accentColor = const Color(0xFF39B54A); icon = Icons.sports_soccer; }
-    else if (type == 'PAYMENT') { accentColor = const Color(0xFF4169E1); icon = Icons.receipt_long; }
-    else if (type == 'ALERT') { accentColor = Colors.redAccent; icon = Icons.warning_amber_rounded; }
-    else if (type == 'SYSTEM') { accentColor = const Color(0xFFFFD700); icon = Icons.memory; }
+    Color accentColor = Volt.volt;
+    Color bgTint = Volt.voltDim;
+    IconData icon = Icons.notifications_none;
+    VoltTagTone tagTone = VoltTagTone.neutral;
 
-    return GestureDetector(
-      onTap: () {
-        if (!isRead) _markAsRead(docId);
-        // FUTURE: Add deep-linking here (e.g., if type == 'MATCH', navigate to GameDetailsScreen)
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: isRead ? Colors.white70 : Colors.white,
-          border: Border.all(color: Colors.black, width: isRead ? 2 : 4),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isRead ? [] : [BoxShadow(color: accentColor, offset: const Offset(4, 4))],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The Color Bar & Icon
-            Container(
-              width: 60,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(
-                color: isRead ? Colors.black12 : accentColor,
-                borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), bottomLeft: Radius.circular(8)),
-                border: Border(right: BorderSide(color: Colors.black, width: isRead ? 2 : 4)),
-              ),
-              alignment: Alignment.center,
-              child: Icon(icon, color: isRead ? Colors.black38 : (type == 'SYSTEM' ? Colors.black : Colors.white), size: 28),
+    if (type == 'MATCH') {
+      accentColor = Volt.volt;
+      bgTint = Volt.voltDim;
+      icon = Icons.sports_soccer;
+      tagTone = VoltTagTone.volt;
+    } else if (type == 'PAYMENT') {
+      accentColor = Volt.squadBlueTint;
+      bgTint = Volt.squadBlueDim;
+      icon = Icons.receipt_long;
+      tagTone = VoltTagTone.blue;
+    } else if (type == 'ALERT') {
+      accentColor = Volt.red;
+      bgTint = Volt.red.withValues(alpha: 0.14);
+      icon = Icons.warning_amber_rounded;
+      tagTone = VoltTagTone.red;
+    } else if (type == 'SYSTEM') {
+      accentColor = Volt.heatTint;
+      bgTint = Volt.heatDim;
+      icon = Icons.memory;
+      tagTone = VoltTagTone.orange;
+    }
+
+    final inner = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: isRead ? Volt.surface2 : bgTint,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isRead
+                  ? Volt.hairline
+                  : accentColor.withValues(alpha: 0.45),
             ),
-            
-            // The Content
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(title.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: -0.5, color: isRead ? Colors.black54 : Colors.black)),
-                        ),
-                        if (!isRead)
-                          Container(width: 10, height: 10, decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle)),
-                      ],
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            color: isRead ? Volt.muted : accentColor,
+            size: 20,
+          ),
+        ),
+        const VoltGap(w: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  VoltTag(type, tone: isRead ? VoltTagTone.neutral : tagTone),
+                  if (!isRead)
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Volt.volt,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(message, style: TextStyle(fontWeight: isRead ? FontWeight.normal : FontWeight.bold, fontSize: 13, color: isRead ? Colors.black54 : Colors.black87)),
-                  ],
-                ),
+                ],
               ),
-            ),
-          ],
+              const VoltGap(h: 8),
+              VoltTitle(
+                title,
+                size: 19,
+                color: isRead ? Volt.muted : Volt.ink,
+              ),
+              if (message.isNotEmpty) ...[
+                const VoltGap(h: 4),
+                Text(
+                  message,
+                  style: Volt.body(
+                    size: 12.5,
+                    color: isRead ? Volt.muted.withValues(alpha: 0.75) : Volt.muted,
+                    weight: isRead ? FontWeight.w500 : FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
+      ],
+    );
+
+    if (isRead) {
+      return Opacity(
+        opacity: 0.72,
+        child: VoltPanel(padding: const EdgeInsets.all(14), child: inner),
+      );
+    }
+
+    return VoltCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => _markAsRead(docId),
+      child: inner,
     );
   }
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.radar, size: 80, color: Colors.black12),
-          const SizedBox(height: 16),
-          const Text("RADAR CLEAR.", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Colors.black26, letterSpacing: -1)),
-          const Text("No new incoming transmissions.", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black26)),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(Volt.pagePad),
+        child: VoltPanel(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.radar, size: 48, color: Volt.muted),
+              const VoltGap(h: 14),
+              const VoltTitle("RADAR CLEAR.", size: 24),
+              const VoltGap(h: 6),
+              Text(
+                "No new incoming transmissions.",
+                textAlign: TextAlign.center,
+                style: Volt.body(size: 12.5, color: Volt.muted),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

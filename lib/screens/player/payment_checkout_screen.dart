@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../data/match_repository.dart';
 import '../../data/payment_repository.dart';
 import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 import 'payment_webview_screen.dart';
 
 class PaymentCheckoutScreen extends StatefulWidget {
@@ -65,164 +68,366 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         );
 
         if (mounted) {
-          Navigator.pop(context, true); 
+          Navigator.pop(context, true);
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PAYMENT CANCELLED OR FAILED.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "PAYMENT CANCELLED OR FAILED.",
+                style: Volt.body(
+                  size: 12.5,
+                  color: Volt.ink,
+                  weight: FontWeight.w800,
+                ),
+              ),
+              backgroundColor: Volt.red,
+            ),
+          );
           setState(() => _isProcessing = false);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("PAYMENT ERROR: $e", style: const TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "PAYMENT ERROR: $e",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isProcessing = false);
       }
     }
   }
 
+  Widget _buildDashedDivider() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const dashWidth = 6.0;
+        const dashGap = 5.0;
+        final count =
+            (constraints.maxWidth / (dashWidth + dashGap)).floor().clamp(1, 80);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(
+            count,
+            (_) => Container(
+              width: dashWidth,
+              height: 1.5,
+              decoration: BoxDecoration(
+                color: Volt.hairlineStrong,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // 🔥 THE MATHEMATICS ENGINE (Double-Sided Split)
-    final double toyyibPayFee = 1.00;
-    final double jombolaPlayerFee = 1.50;
+    // Double-sided split pricing
+    const double toyyibPayFee = 1.00;
+    const double jombolaPlayerFee = 1.50;
     final double totalAmount = widget.price + toyyibPayFee + jombolaPlayerFee;
-
-    // Determine colors based on team
-    bool isBlue = widget.selectedTeam.contains("BLUE");
-    Color teamColor = isBlue ? const Color(0xFF4169E1) : const Color(0xFFFF6B00);
+    final String compactPrice = widget.price == widget.price.roundToDouble()
+        ? widget.price.toInt().toString()
+        : widget.price.toStringAsFixed(2);
+    final bool isBlue = widget.selectedTeam.contains("BLUE");
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-      ),
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("SECURE\nCHECKOUT.", style: TextStyle(fontSize: 45, fontWeight: FontWeight.w900, letterSpacing: -2, height: 1.0)),
-                const SizedBox(height: 32),
-                
-                // --- THE TRANSPARENT RECEIPT ---
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.black, width: 4),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("ORDER SUMMARY", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54, letterSpacing: 1)),
-                      const SizedBox(height: 16),
-                      
-                      _buildReceiptRow("MATCH TICKET", "RM ${widget.price.toStringAsFixed(2)}"),
-                      const SizedBox(height: 8),
-                      // 🔥 BROKEN OUT FOR ULTIMATE TRANSPARENCY
-                      _buildReceiptRow("JOMBOLA PLAYER FEE", "RM ${jombolaPlayerFee.toStringAsFixed(2)}", textColor: Colors.black54),
-                      const SizedBox(height: 8),
-                      _buildReceiptRow("BANK GATEWAY (FPX)", "RM ${toyyibPayFee.toStringAsFixed(2)}", textColor: Colors.black54),
-                      
-                      const SizedBox(height: 16),
-                      const Divider(color: Colors.black, thickness: 2),
-                      const SizedBox(height: 16),
-                      
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ---- Header ----
+                    Row(
+                      children: [
+                        VoltIconButton(
+                          Icons.arrow_back,
+                          onTap: () => Navigator.pop(context),
+                        ),
+                        const VoltGap(w: 14),
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            VoltEyebrow('STEP 2 OF 3'),
+                            VoltGap(h: 4),
+                            VoltTitle('LOCK IN', size: 38),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    // ---- 3-Segment Progress ----
+                    const VoltGap(h: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: Volt.volt,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                        ),
+                        const VoltGap(w: 7),
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: Volt.volt,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                        ),
+                        const VoltGap(w: 7),
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            decoration: BoxDecoration(
+                              color: Volt.hairlineStrong,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // ---- Mini Match Summary Row ----
+                    const VoltGap(h: 18),
+                    VoltPanel(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 15, vertical: 13),
+                      child: Row(
                         children: [
-                          const Text("TOTAL", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
-                          Text("RM ${totalAmount.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 28, letterSpacing: -1, color: Color(0xFF39B54A))),
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: isBlue ? Volt.squadBlueDim : Volt.heatDim,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isBlue
+                                    ? Volt.squadBlueTint.withValues(alpha: 0.4)
+                                    : Volt.heatTint.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.sports_soccer,
+                              size: 20,
+                              color: isBlue
+                                  ? Volt.squadBlueTint
+                                  : Volt.squadOrangeTint,
+                            ),
+                          ),
+                          const VoltGap(w: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                VoltTitle(widget.selectedTeam, size: 19),
+                                const VoltGap(h: 2),
+                                Text(
+                                  widget.selectedPosition.toUpperCase(),
+                                  style: Volt.body(
+                                    size: 10,
+                                    color: Volt.muted,
+                                    weight: FontWeight.w700,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          VoltNumber('RM$compactPrice',
+                              size: 24, color: Volt.volt),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // --- SQUAD ASSIGNMENT TICKET ---
-                const Text("YOUR ASSIGNMENT", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54, letterSpacing: 1)),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: teamColor, 
-                    border: Border.all(color: Colors.black, width: 3),
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(3, 3))]
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(widget.selectedTeam, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: isBlue ? Colors.white : Colors.black)),
-                      Text(widget.selectedPosition, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: isBlue ? Colors.white : Colors.black)),
-                    ],
-                  ),
-                ),
-
-                const Spacer(),
-
-                // --- THE FINAL TRIGGER ---
-                GestureDetector(
-                  onTap: _isProcessing ? null : () => _processPaymentAndJoin(),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      border: Border.all(color: Colors.black, width: 3),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [BoxShadow(color: Color(0xFF39B54A), offset: Offset(4, 4))],
                     ),
-                    alignment: Alignment.center,
-                    child: const Row(
+
+                    // ---- Assignment Chips (locked from Draft Room) ----
+                    const VoltGap(h: 20),
+                    const VoltEyebrow('SQUAD', color: Volt.muted),
+                    const VoltGap(h: 9),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        VoltChip(
+                          'SQUAD BLUE',
+                          height: 40,
+                          selected: isBlue,
+                        ),
+                        VoltChip(
+                          'SQUAD ORANGE',
+                          height: 40,
+                          selected: !isBlue,
+                        ),
+                      ],
+                    ),
+
+                    const VoltGap(h: 16),
+                    const VoltEyebrow('POSITION', color: Volt.muted),
+                    const VoltGap(h: 9),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final pos in const [
+                          'ATTACKER',
+                          'MIDFIELDER',
+                          'DEFENDER',
+                          'GOALKEEPER',
+                        ])
+                          VoltChip(
+                            pos,
+                            height: 40,
+                            selected: widget.selectedPosition.toUpperCase() == pos,
+                          ),
+                      ],
+                    ),
+
+                    // ---- Receipt Card ----
+                    const VoltGap(h: 22),
+                    VoltCard(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildReceiptRow(
+                            "Match ticket",
+                            "RM ${widget.price.toStringAsFixed(2)}",
+                          ),
+                          const VoltGap(h: 10),
+                          _buildReceiptRow(
+                            "FPX gateway",
+                            "RM ${toyyibPayFee.toStringAsFixed(2)}",
+                          ),
+                          const VoltGap(h: 10),
+                          _buildReceiptRow(
+                            "JomBola player fee",
+                            "RM ${jombolaPlayerFee.toStringAsFixed(2)}",
+                          ),
+                          const VoltGap(h: 16),
+                          _buildDashedDivider(),
+                          const VoltGap(h: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 6),
+                                child: VoltEyebrow("TOTAL", color: Volt.muted),
+                              ),
+                              VoltNumber(
+                                "RM ${totalAmount.toStringAsFixed(2)}",
+                                size: 50,
+                                color: Volt.volt,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    // ---- Proceed CTA ----
+                    VoltButton(
+                      "PROCEED TO TOYYIBPAY",
+                      arrow: true,
+                      height: 60,
+                      busy: _isProcessing,
+                      onTap: _isProcessing ? null : _processPaymentAndJoin,
+                    ),
+                    const VoltGap(h: 12),
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.lock, color: Colors.white, size: 18),
-                        SizedBox(width: 8),
-                        Text("PROCEED TO TOYYIBPAY", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 1)),
+                        const Icon(Icons.lock_outline,
+                            size: 13, color: Volt.muted),
+                        const VoltGap(w: 7),
+                        Text(
+                          "ENCRYPTED · FPX · DUITNOW QR",
+                          style: Volt.body(
+                            size: 9,
+                            color: Volt.muted,
+                            weight: FontWeight.w800,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              if (_isProcessing)
+                Container(
+                  color: Volt.canvas.withValues(alpha: 0.85),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(
+                          color: Volt.volt,
+                          strokeWidth: 4,
+                        ),
+                        const VoltGap(h: 20),
+                        Text(
+                          "INITIATING SECURE GATEWAY...",
+                          style: Volt.eyebrow(color: Volt.ink),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Center(child: Text("Secured by FPX & ToyyibPay", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black38, letterSpacing: 1))),
-              ],
-            ),
+            ],
           ),
-
-          if (_isProcessing)
-            Container(
-              color: Colors.black.withOpacity(0.8),
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Color(0xFF39B54A), strokeWidth: 6),
-                    SizedBox(height: 24),
-                    Text("INITIATING SECURE GATEWAY...", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1)),
-                  ],
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildReceiptRow(String item, String price, {Color textColor = Colors.black87}) {
+  Widget _buildReceiptRow(String item, String price) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(item, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: textColor)),
-        Text(price, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: textColor)),
+        Text(
+          item,
+          style: Volt.body(
+            size: 12.5,
+            color: Volt.muted,
+            weight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          price,
+          style: Volt.body(
+            size: 13,
+            color: Volt.ink,
+            weight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }

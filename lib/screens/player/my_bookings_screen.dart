@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
-import '../../data/match_repository.dart';
-import 'post_match_rating_screen.dart';
-import '../boarding_pass_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../data/match_repository.dart';
+import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
+import '../boarding_pass_screen.dart';
+import 'post_match_rating_screen.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -40,7 +43,6 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         hour = int.tryParse(tParts[0].trim()) ?? 0;
         min = int.tryParse(tParts[1].trim()) ?? 0;
 
-        // Convert to 24-hour
         if (isPM && hour != 12) hour += 12;
         if (isAM && hour == 12) hour = 0;
       }
@@ -55,214 +57,168 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   Future<void> _launchGPS(BuildContext context, String? mapLink) async {
     if (mapLink == null || mapLink.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text("NO GPS LINK AVAILABLE FOR THIS ARENA."),
-            backgroundColor: Colors.black),
+        SnackBar(
+          content: Text(
+            "NO GPS LINK AVAILABLE FOR THIS ARENA.",
+            style: Volt.body(
+                size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+          ),
+          backgroundColor: Volt.surface2,
+        ),
       );
       return;
     }
 
     final Uri url = Uri.parse(mapLink);
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text("COULD NOT LAUNCH GPS APP."),
-            backgroundColor: Colors.redAccent),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "COULD NOT LAUNCH GPS APP.",
+              style: Volt.body(
+                  size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text(
-          "MY BOOKINGS",
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            letterSpacing: -1,
-          ),
-        ),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4.0),
-          child: Container(color: const Color(0xFF39B54A), height: 4.0),
-        ),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border:
-                  Border(bottom: BorderSide(color: Colors.black, width: 4)),
-            ),
-            child: const Text(
-              "YOUR\nBATTLES.",
-              style: TextStyle(
-                fontSize: 50,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -3,
-                height: 0.85,
-                color: Colors.black,
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ---- Header ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 14, Volt.pagePad, 0),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VoltEyebrow('PLAYER · SCHEDULE'),
+                        VoltGap(h: 4),
+                        VoltTitle('MY BOOKINGS', size: 36),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
 
-          // Tab Switcher
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.black, width: 4),
-                borderRadius: BorderRadius.circular(12),
-                color: Colors.white,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _activeTab = "UPCOMING"),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          color: _activeTab == "UPCOMING"
-                              ? Colors.black
-                              : Colors.transparent,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(8),
-                            bottomLeft: Radius.circular(8),
-                          ),
-                          border: Border(
-                            right: BorderSide(
-                              color: Colors.black,
-                              width: _activeTab == "UPCOMING" ? 4 : 2,
-                            ),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          "UPCOMING",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 16,
-                            color: _activeTab == "UPCOMING"
-                                ? Colors.white
-                                : Colors.black38,
-                          ),
-                        ),
+              // ---- Tab Switcher ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 18, Volt.pagePad, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: VoltChip(
+                        "UPCOMING",
+                        height: 40,
+                        selected: _activeTab == "UPCOMING",
+                        onTap: () => setState(() => _activeTab = "UPCOMING"),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _activeTab = "PAST"),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          color: _activeTab == "PAST"
-                              ? Colors.black
-                              : Colors.transparent,
-                          borderRadius: const BorderRadius.only(
-                            topRight: Radius.circular(8),
-                            bottomRight: Radius.circular(8),
-                          ),
-                          border: Border(
-                            left: BorderSide(
-                              color: Colors.black,
-                              width: _activeTab == "PAST" ? 4 : 2,
-                            ),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          "PAST GAMES",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 16,
-                            color: _activeTab == "PAST"
-                                ? Colors.white
-                                : Colors.black38,
-                          ),
-                        ),
+                    const VoltGap(w: 10),
+                    Expanded(
+                      child: VoltChip(
+                        "PAST GAMES",
+                        height: 40,
+                        selected: _activeTab == "PAST",
+                        onTap: () => setState(() => _activeTab = "PAST"),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
 
-          // Match List
-          Expanded(
-            child: StreamBuilder<List<Map<String, dynamic>>>(
-              stream: MatchRepository.watchAll(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return const Center(child: Text("COMMUNICATION ERROR."));
-                }
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.black),
-                  );
-                }
+              // ---- Match List ----
+              Expanded(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: MatchRepository.watchAll(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          "COMMUNICATION ERROR.",
+                          style: Volt.eyebrow(color: Volt.red),
+                        ),
+                      );
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
 
-                var allMatches = snapshot.data ?? [];
+                    var allMatches = snapshot.data ?? [];
 
-                List<Map<String, dynamic>> myMatches = allMatches.where((data) {
-                  List joined = data['joinedPlayers'] ?? [];
-                  return joined.any((p) =>
-                      p is Map
+                    List<Map<String, dynamic>> myMatches =
+                        allMatches.where((data) {
+                      List joined = data['joinedPlayers'] ?? [];
+                      return joined.any((p) => p is Map
                           ? p['email'] == widget.user.email
                           : p == widget.user.email);
-                }).toList();
+                    }).toList();
 
+                    List<Map<String, dynamic>> upcoming =
+                        myMatches.where((data) {
+                      bool isEnded = data['isEnded'] ?? false;
+                      bool isPastTime =
+                          _isPastMatch(data['date'] ?? '', data['time'] ?? '');
+                      return !isEnded && !isPastTime;
+                    }).toList();
 
+                    List<Map<String, dynamic>> past = myMatches.where((data) {
+                      bool isEnded = data['isEnded'] ?? false;
+                      bool isPastTime =
+                          _isPastMatch(data['date'] ?? '', data['time'] ?? '');
+                      return isEnded || isPastTime;
+                    }).toList();
 
-// 🔥 THE NEW UPGRADED FILTER LOGIC
-                List<Map<String, dynamic>> upcoming = myMatches.where((data) {
-                  bool isEnded = data['isEnded'] ?? false;
-                  bool isPastTime = _isPastMatch(data['date'] ?? '', data['time'] ?? '');
-                  
-                  // It is upcoming ONLY if staff hasn't ended it AND the clock hasn't passed it
-                  return !isEnded && !isPastTime; 
-                }).toList();
+                    List<Map<String, dynamic>> displayList =
+                        _activeTab == "UPCOMING" ? upcoming : past;
 
-                List<Map<String, dynamic>> past = myMatches.where((data) {
-                  bool isEnded = data['isEnded'] ?? false;
-                  bool isPastTime = _isPastMatch(data['date'] ?? '', data['time'] ?? '');
-                  
-                  // If staff ended it early, OR the clock ran out naturally, it's history.
-                  return isEnded || isPastTime; 
-                }).toList();
+                    if (displayList.isEmpty) {
+                      return _buildEmptyState(_activeTab);
+                    }
 
-                List<Map<String, dynamic>> displayList = _activeTab == "UPCOMING" ? upcoming : past;
-
-                if (displayList.isEmpty) return _buildEmptyState(_activeTab);
-
-                return ListView.builder(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                  itemCount: displayList.length,
-                  itemBuilder: (context, index) {
-                    var matchData = displayList[index];
-                    String matchId = matchData['id'].toString();
-                    return _buildBookingCard(
-                        matchData, matchId, _activeTab == "PAST");
+                    return ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(
+                          Volt.pagePad, 4, Volt.pagePad, 24),
+                      itemCount: displayList.length,
+                      itemBuilder: (context, index) {
+                        var matchData = displayList[index];
+                        String matchId = matchData['id'].toString();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: _buildBookingCard(
+                            matchData,
+                            matchId,
+                            _activeTab == "PAST",
+                          ),
+                        );
+                      },
+                    );
                   },
-                );
-              },
-            ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -291,244 +247,115 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     bool isDraw = winner == "DRAW" && isMatchEnded;
     bool iLost = !iWon && !isDraw;
 
-    Color cardAccent = isPast ? Colors.black45 : const Color(0xFF39B54A);
     List ratedBy = matchData['ratedByEmails'] ?? [];
     bool hasRatedAlready = ratedBy.contains(widget.user.email);
 
-    Color btnColor;
-    Color txtColor;
     String btnText;
-    IconData btnIcon;
+    VoltButtonVariant btnVariant;
+    bool showArrow;
 
     if (!isPast) {
-      btnColor = Colors.black;
-      txtColor = Colors.white;
       btnText = "VIEW MATCH QR";
-      btnIcon = Icons.qr_code;
+      btnVariant = VoltButtonVariant.primary;
+      showArrow = true;
     } else if (hasRatedAlready) {
-      btnColor = const Color(0xFFE0E0E0);
-      txtColor = Colors.black38;
       btnText = "SQUAD RATED";
-      btnIcon = Icons.check_circle;
+      btnVariant = VoltButtonVariant.dark;
+      showArrow = false;
     } else {
-      btnColor = const Color(0xFFFFD700);
-      txtColor = Colors.black;
       btnText = "RATE SQUAD";
-      btnIcon = Icons.star;
+      btnVariant = VoltButtonVariant.primary;
+      showArrow = true;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black, width: 4),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(color: Colors.black, offset: Offset(6, 6)),
-        ],
-      ),
+    final isBlue = myTeam.contains("BLUE");
+    final outcomeLabel = iWon
+        ? "VICTORY"
+        : isDraw
+            ? "DRAW"
+            : iLost
+                ? "DEFEAT"
+                : "PENDING";
+    final outcomeTone = iWon
+        ? VoltTagTone.volt
+        : isDraw
+            ? VoltTagTone.neutral
+            : iLost
+                ? VoltTagTone.red
+                : VoltTagTone.orange;
+
+    return VoltCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // VICTORY / STALEMATE / DEFEAT ribbon
-          if (isPast && isMatchEnded)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: iWon
-                    ? const Color(0xFF39B54A)
-                    : isDraw
-                        ? Colors.grey
-                        : iLost
-                            ? Colors.redAccent
-                            : Colors.black26,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
-                border: const Border(
-                  bottom: BorderSide(color: Colors.black, width: 3),
-                ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              VoltEyebrow(
+                (matchData['date'] ?? "TBA").toString(),
+                color: isPast ? Volt.muted : Volt.volt,
               ),
-              alignment: Alignment.center,
-              child: Text(
-                iWon
-                    ? "VICTORY"
-                    : isDraw
-                        ? "DRAW"
-                        : iLost
-                            ? "DEFEAT"
-                            : "PENDING",
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  fontSize: 12,
-                  letterSpacing: 2,
-                ),
-              ),
-            ),
-
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              if (isPast && isMatchEnded)
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      matchData['date'] ?? "TBA",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: cardAccent,
-                        fontSize: 14,
-                      ),
+                    VoltTag(outcomeLabel, tone: outcomeTone),
+                    const VoltGap(w: 8),
+                    VoltNumber("$blueScore - $orangeScore", size: 26),
+                  ],
+                )
+              else
+                VoltTag(
+                  (matchData['time'] ?? "TBA").toString(),
+                  tone: isPast ? VoltTagTone.neutral : VoltTagTone.volt,
+                ),
+            ],
+          ),
+          const VoltGap(h: 12),
+          VoltTitle((matchData['fieldName'] ?? "ARENA").toString(), size: 26),
+          if (!isPast) ...[
+            const VoltGap(h: 10),
+            GestureDetector(
+              onTap: () => _launchGPS(context, matchData['mapLink']),
+              child: const VoltTag("GET DIRECTIONS", tone: VoltTagTone.blue),
+            ),
+          ],
+          const VoltGap(h: 14),
+          VoltPanel(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const VoltEyebrow("YOUR ASSIGNMENT", color: Volt.muted),
+                    const VoltGap(h: 4),
+                    VoltTitle(
+                      myTeam,
+                      size: 18,
+                      color: isBlue ? Volt.squadBlueTint : Volt.squadOrangeTint,
                     ),
-                    // Score if ended, time badge if upcoming
-                    isMatchEnded
-                        ? Text(
-                            "$blueScore - $orangeScore",
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 24,
-                              letterSpacing: -1,
-                            ),
-                          )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              matchData['time'] ?? "TBA",
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
                   ],
                 ),
-                const SizedBox(height: 12),
-
-                Text(
-                  (matchData['fieldName'] ?? "ARENA").toUpperCase(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 24,
-                    letterSpacing: -1,
-                    height: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // GPS Pill (upcoming only)
-                if (!isPast)
-                  GestureDetector(
-                    onTap: () =>
-                        _launchGPS(context, matchData['mapLink']),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.black, width: 2),
-                        boxShadow: const [
-                          BoxShadow(
-                              color: Color(0xFF4169E1),
-                              offset: Offset(2, 2))
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.near_me, color: Colors.black, size: 14),
-                          SizedBox(width: 6),
-                          Text(
-                            "GET DIRECTIONS",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 10,
-                                letterSpacing: 0.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                const SizedBox(height: 16),
-
-                // Assignment box
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F4F0),
-                    border: Border.all(color: Colors.black, width: 2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "YOUR ASSIGNMENT",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          Text(
-                            myTeam,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              color: myTeam.contains("BLUE")
-                                  ? const Color(0xFF4169E1)
-                                  : const Color(0xFFFF6B00),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Text(
-                            "POSITION",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          Text(
-                            myPosition,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const VoltEyebrow("POSITION", color: Volt.muted),
+                    const VoltGap(h: 4),
+                    VoltTitle(myPosition, size: 18, color: Volt.ink),
+                  ],
                 ),
               ],
             ),
           ),
-
-          // CTA Button
-          GestureDetector(
+          const VoltGap(h: 14),
+          VoltButton(
+            btnText,
+            variant: btnVariant,
+            arrow: showArrow,
+            height: 48,
             onTap: () {
               if (!isPast) {
                 Navigator.push(
@@ -543,9 +370,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 );
               } else if (hasRatedAlready) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("YOU ALREADY RATED THIS SQUAD."),
-                    backgroundColor: Colors.black,
+                  SnackBar(
+                    content: Text(
+                      "YOU ALREADY RATED THIS SQUAD.",
+                      style: Volt.body(
+                          size: 12.5,
+                          color: Volt.ink,
+                          weight: FontWeight.w800),
+                    ),
+                    backgroundColor: Volt.surface2,
                   ),
                 );
               } else {
@@ -562,37 +395,6 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 );
               }
             },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              decoration: BoxDecoration(
-                color: btnColor,
-                border: const Border(
-                  top: BorderSide(color: Colors.black, width: 4),
-                ),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(12),
-                  bottomRight: Radius.circular(12),
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(btnIcon, color: txtColor, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    btnText,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      color: txtColor,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
@@ -602,35 +404,34 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   Widget _buildEmptyState(String tab) {
     bool isPast = tab == "PAST";
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isPast ? Icons.history : Icons.calendar_today,
-            size: 80,
-            color: Colors.black12,
+      child: Padding(
+        padding: const EdgeInsets.all(Volt.pagePad),
+        child: VoltPanel(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isPast ? Icons.history : Icons.calendar_today_outlined,
+                size: 48,
+                color: Volt.muted,
+              ),
+              const VoltGap(h: 14),
+              VoltTitle(
+                isPast ? "NO ARCHIVES." : "SCHEDULE CLEAR.",
+                size: 24,
+              ),
+              const VoltGap(h: 6),
+              Text(
+                isPast
+                    ? "You haven't finished any games yet."
+                    : "Head to the feed to join a squad.",
+                textAlign: TextAlign.center,
+                style: Volt.body(size: 12.5, color: Volt.muted),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            isPast ? "NO ARCHIVES." : "SCHEDULE CLEAR.",
-            style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 24,
-              color: Colors.black26,
-              letterSpacing: -1,
-            ),
-          ),
-          Text(
-            isPast
-                ? "You haven't finished any games yet."
-                : "Head to the feed to join a squad.",
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: Colors.black26,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
