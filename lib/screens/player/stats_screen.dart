@@ -69,12 +69,13 @@ class _StatsScreenState extends State<StatsScreen> {
         }
 
         // Calculate Goals/Assists/Cards
-        if (data.containsKey('matchStats') && data['matchStats'][widget.user.email] != null) {
-          var myStats = data['matchStats'][widget.user.email];
-          goals += (myStats['goals'] ?? 0) as int;
-          assists += (myStats['assists'] ?? 0) as int;
-          yellowCards += (myStats['yellow'] ?? 0) as int;
-          redCards += (myStats['red'] ?? 0) as int;
+        final matchStats = data['matchStats'];
+        if (matchStats is Map && matchStats[widget.user.email] is Map) {
+          final myStats = matchStats[widget.user.email] as Map;
+          goals += (myStats['goals'] as num?)?.toInt() ?? 0;
+          assists += (myStats['assists'] as num?)?.toInt() ?? 0;
+          yellowCards += (myStats['yellow'] as num?)?.toInt() ?? 0;
+          redCards += (myStats['red'] as num?)?.toInt() ?? 0;
         }
       }
     }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -6,8 +7,10 @@ import '../models/user_model.dart';
 import '../services/authentication_service.dart';
 import 'login_screen.dart';
 import 'player/player_home_screen.dart'; // The Green Feed
-// import 'admin/admin_home_screen.dart'; // The Royal Blue God
+import 'owner/owner_dashboard.dart';
+import 'staff/staff_dashboard.dart';
 import 'admin/hq_dashboard_screen.dart';
+import 'admin/admin_web_dashboard.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -43,17 +46,34 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       if (mounted) {
-        // 🚨 THE ROUTING INTERCEPTOR
+        // 🚨 THE ROUTING INTERCEPTOR (mirrors LoginScreen)
         if (user.role == 'admin') {
-          // 👑 GOD MODE
+          if (kIsWeb) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AdminWebDashboard(user: user),
+              ),
+            );
+          } else {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => HQDashboardScreen(user: user),
+              ),
+            );
+          }
+        } else if (user.role == 'field_owner') {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (_) => HQDashboardScreen(user: user),
-            ),
+            MaterialPageRoute(builder: (_) => OwnerDashboard(user: user)),
+          );
+        } else if (user.role == 'staff') {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => StaffDashboard(user: user)),
           );
         } else {
-          // ⚽ PLAYER & OWNER MODE
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: user)),

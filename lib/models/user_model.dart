@@ -6,6 +6,8 @@ class JomBolaUser {
   final String? businessName;
   final String? displayName;
   final String? preferredPosition;
+  final bool isBanned;
+  final String accountStatus;
 
   JomBolaUser({
     required this.uid,
@@ -15,6 +17,8 @@ class JomBolaUser {
     this.businessName,
     this.displayName,
     this.preferredPosition,
+    this.isBanned = false,
+    this.accountStatus = 'active',
   });
 
   Map<String, dynamic> toMap() {
@@ -23,6 +27,8 @@ class JomBolaUser {
       'email': email,
       'role': role,
       'isApproved': isApproved,
+      'isBanned': isBanned,
+      'accountStatus': accountStatus,
       if (businessName != null) 'businessName': businessName,
       if (displayName != null) 'displayName': displayName,
       if (preferredPosition != null) 'preferredPosition': preferredPosition,
@@ -43,6 +49,8 @@ class JomBolaUser {
       businessName: map['businessName'],
       displayName: map['displayName'],
       preferredPosition: map['preferredPosition'],
+      isBanned: map['isBanned'] == true,
+      accountStatus: map['accountStatus']?.toString() ?? 'active',
     );
   }
 }

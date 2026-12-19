@@ -60,14 +60,29 @@ class AuthService {
       password: password,
     );
     if (res.user == null) return null;
-    return _profileFor(res.user!.id, fallbackEmail: res.user!.email ?? email.trim());
+    final profile = await _profileFor(
+      res.user!.id,
+      fallbackEmail: res.user!.email ?? email.trim(),
+    );
+    if (profile != null &&
+        (profile.isBanned || profile.accountStatus == 'suspended')) {
+      await supabase.auth.signOut();
+      throw Exception('ACCOUNT SUSPENDED — CONTACT HQ.');
+    }
+    return profile;
   }
 
   /// Session restore on app relaunch (used by the splash screen).
   static Future<JomBolaUser?> getCurrentUser() async {
     final user = supabase.auth.currentUser;
     if (user == null) return null;
-    return _profileFor(user.id, fallbackEmail: user.email ?? '');
+    final profile = await _profileFor(user.id, fallbackEmail: user.email ?? '');
+    if (profile != null &&
+        (profile.isBanned || profile.accountStatus == 'suspended')) {
+      await supabase.auth.signOut();
+      return null;
+    }
+    return profile;
   }
 
   static Future<void> signOut() async {

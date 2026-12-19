@@ -3,8 +3,13 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 class PaymentWebviewScreen extends StatefulWidget {
   final String billCode;
+  final String? billUrl;
 
-  const PaymentWebviewScreen({super.key, required this.billCode});
+  const PaymentWebviewScreen({
+    super.key,
+    required this.billCode,
+    this.billUrl,
+  });
 
   @override
   _PaymentWebviewScreenState createState() => _PaymentWebviewScreenState();
@@ -52,7 +57,9 @@ class _PaymentWebviewScreenState extends State<PaymentWebviewScreen> {
           },
         ),
       )
-      ..loadRequest(Uri.parse('https://dev.toyyibpay.com/${widget.billCode}'));
+      ..loadRequest(
+        Uri.parse(widget.billUrl ?? 'https://dev.toyyibpay.com/${widget.billCode}'),
+      );
   }
 
   // 🔥 THE VICTORY / DEFEAT DELAY ROUTINE

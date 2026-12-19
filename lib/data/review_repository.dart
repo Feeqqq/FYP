@@ -1,3 +1,4 @@
+import 'profile_repository.dart';
 import 'supabase_client.dart';
 
 /// Repository for reviews, player_reviews and player_reports (moderation).
@@ -27,46 +28,53 @@ class ReviewRepository {
   }
 
   /// Realtime moderation queue: pending reports rated <= 2, lowest first.
+  /// Stream unfiltered and filter/sort client-side so resolved reports leave
+  /// the queue immediately.
   static Stream<List<Map<String, dynamic>>> watchPendingReports() {
     return supabase
         .from('player_reports')
         .stream(primaryKey: ['id'])
-        .eq('status', 'pending')
-        .lte('rating', 2)
-        .order('rating', ascending: true)
-        .map((rows) => fromRows(rows));
+        .map((rows) {
+          final filtered = fromRows(rows)
+              .where((r) =>
+                  r['status'] == 'pending' &&
+                  ((r['rating'] as num?) ?? 0) <= 2)
+              .toList();
+          filtered.sort((a, b) =>
+              ((a['rating'] as num?) ?? 0).compareTo((b['rating'] as num?) ?? 0));
+          return filtered;
+        });
   }
 
   /// Resolves a report and applies the penalty to the reported profile.
   /// [action] is 'SUSPEND', 'WARN' or anything else (no penalty).
+  /// Penalty is applied BEFORE closing the report so a failure leaves the
+  /// report pending for retry.
   static Future<void> resolveReport({
     required String reportId,
     required String action,
     String? targetUserId,
   }) async {
+    String? uid = targetUserId?.trim();
+    if (uid != null && uid.contains('@')) {
+      final profile = await ProfileRepository.findByEmail(uid);
+      uid = profile?.uid;
+    }
+
+    if (uid != null && uid.isNotEmpty) {
+      if (action == 'SUSPEND') {
+        await supabase
+            .from('profiles')
+            .update({'account_status': 'suspended'}).eq('id', uid);
+      } else if (action == 'WARN') {
+        await ProfileRepository.incrementWarnings(uid);
+      }
+    }
+
     await supabase.from('player_reports').update({
       'status': 'resolved',
       'resolution': action,
       'resolved_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', reportId);
-
-    final uid = targetUserId;
-    if (uid == null) return;
-
-    if (action == 'SUSPEND') {
-      await supabase.from('profiles').update({'account_status': 'suspended'}).eq('id', uid);
-    } else if (action == 'WARN') {
-      await ProfileRepositoryHelper.incrementWarnings(uid);
-    }
-  }
-}
-
-/// Small internal helper so this file does not need to import the profile
-/// repository (keeps the data layer dependency-free).
-class ProfileRepositoryHelper {
-  static Future<void> incrementWarnings(String uid) async {
-    final row = await supabase.from('profiles').select('warnings_count').eq('id', uid).maybeSingle();
-    final current = (row?['warnings_count'] as num?)?.toInt() ?? 0;
-    await supabase.from('profiles').update({'warnings_count': current + 1}).eq('id', uid);
   }
 }

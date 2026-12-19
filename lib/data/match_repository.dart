@@ -63,13 +63,15 @@ class MatchRepository {
   }
 
   /// Ended matches waiting for payout (admin payout screen).
+  /// Stream unfiltered and filter client-side so matches transition out of the
+  /// list immediately when marked paid.
   static Stream<List<Map<String, dynamic>>> watchUnpaidEnded() {
     return supabase
         .from(_table)
         .stream(primaryKey: ['id'])
-        .eq('is_ended', true)
-        .eq('payout_status', 'unpaid')
-        .map((rows) => fromRows(rows));
+        .map((rows) => fromRows(rows)
+            .where((m) => m['isEnded'] == true && m['payoutStatus'] == 'unpaid')
+            .toList());
   }
 
   /// One-shot ended matches (player stats screen).
