@@ -1,30 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// JomBola "Matchday" design tokens — flat, functional, one signal accent.
+/// JomBola "Matchday / Edge" design tokens — flat and functional, with a
+/// sport-editorial edge: condensed uppercase display, solid status blocks,
+/// sharp controls, one signal accent.
 ///
-/// Source of truth: `~/share/jombola_ui_v3.html`.
-/// Rules: flat surfaces (no gradients/shadows/glows), hairline dividers,
-/// Inter Tight for headings + numerals, Inter for body/controls, sentence-case
-/// headings, accent reserved for primary actions and "live".
+/// Source of truth: `~/share/jombola_ui_v4.html`.
+/// Flat surfaces only (no gradients / shadows / glows / blur / watermarks).
+/// Barlow Condensed 800 for headings, dates, prices, scores.
+/// Inter for body, labels, inputs. Signal orange ONLY for primary actions + LIVE.
 class Ui {
   Ui._();
 
-  // ---- colour (flat, no gradients) ---------------------------------------
-  static const Color canvas = Color(0xFF0E0F11);
-  static const Color surface = Color(0xFF17181C);
-  static const Color surface2 = Color(0xFF1E2025);
+  // ---- colour (flat) ------------------------------------------------------
+  static const Color canvas = Color(0xFF09090A);
+  static const Color surface = Color(0xFF141416);
+  static const Color surface2 = Color(0xFF1C1D20);
 
-  static const Color ink = Color(0xFFF1F2F3);
-  static const Color muted = Color(0xFF8C9099);
-  static const Color dim = Color(0xFF6B6F78);
+  static const Color ink = Color(0xFFFFFFFF);
+  static const Color muted = Color(0xFF9A9DA5);
+  static const Color dim = Color(0xFF6E7178);
 
-  /// Single signal accent — primary actions, live states. (Name kept as
-  /// `volt` so older call-sites keep compiling; it is the orange signal now.)
+  /// Signal accent — primary actions and LIVE only. (Name kept as `volt` so
+  /// call-sites keep compiling.)
   static const Color volt = Color(0xFFFF4D1F);
-  static const Color voltDark = Color(0xFFE03E13); // pressed
-  static const Color voltDim = Color(0x26FF4D1F); // 15% signal tint
-  static const Color onVolt = Color(0xFFFFFFFF); // text/icon on accent
+  static const Color voltDark = Color(0xFFD93C12); // pressed
+  static const Color voltDim = Color(0x26FF4D1F);
+  static const Color onVolt = Color(0xFFFFFFFF);
+
+  /// White block / black ink — selected segments, chips.
+  static const Color inverse = Color(0xFFFFFFFF);
+  static const Color onInverse = Color(0xFF0B0B0C);
 
   static const Color heat = Color(0xFFFF4D1F);
   static const Color heatDim = Color(0x24FF4D1F);
@@ -41,30 +47,32 @@ class Ui {
   static const Color red = Color(0xFFFF5D5D);
   static const Color redDim = Color(0x1FFF5D5D);
 
-  /// 1px hairline borders on flat surfaces.
-  static const Color hairline = Color(0xFF2A2C33);
-  static const Color hairlineStrong = Color(0xFF3A3D46);
+  /// 1px rules on flat surfaces (scoreboard rules use 2px ink directly).
+  static const Color hairline = Color(0xFF2A2B30);
+  static const Color hairlineStrong = Color(0xFF3F4046);
+  static const Color track = Color(0xFF24252A);
 
   // ---- shape --------------------------------------------------------------
-  static const double rCard = 14;
-  static const double rInner = 10;
-  static const double rCtl = 10;
+  static const double rCard = 12;
+  static const double rInner = 8;
+  static const double rCtl = 8;
+  static const double rTag = 4;
   static const double rPill = 999;
 
   // ---- spacing (4-pt grid) -----------------------------------------------
   static const double pagePad = 16;
 
   // ---- type ---------------------------------------------------------------
-  /// Inter Tight 700 — headings, dates, prices, scores. Sentence case,
-  /// negative tracking, never italic, never force-uppercased.
+  /// Barlow Condensed 800 — headings, dates, prices, scores. Uppercase is
+  /// applied by the widgets; never italic.
   static TextStyle display({
     double size = 24,
     Color color = ink,
-    double height = 1.15,
-    FontWeight weight = FontWeight.w700,
-    double letterSpacing = -0.02,
+    double height = 0.95,
+    FontWeight weight = FontWeight.w800,
+    double letterSpacing = 0.02,
   }) {
-    return GoogleFonts.interTight(
+    return GoogleFonts.barlowCondensed(
       fontSize: size,
       fontWeight: weight,
       height: height,
@@ -73,7 +81,7 @@ class Ui {
     );
   }
 
-  /// Inter — body copy, labels, buttons.
+  /// Inter — body copy, labels, inputs, facts.
   static TextStyle body({
     double size = 13,
     Color color = ink,
@@ -90,30 +98,30 @@ class Ui {
     );
   }
 
-  /// 11px, w600, +0.08em tracking, muted — small section labels only.
+  /// Inter 10.5 / w700 / +0.14em — small uppercase section labels.
   static TextStyle eyebrow({Color color = muted}) {
     return GoogleFonts.inter(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.9,
+      fontSize: 10.5,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.5,
       color: color,
       height: 1.2,
     );
   }
 
-  /// Tabular display numerals (prices, scores, counters).
-  static TextStyle number({double size = 20, Color color = ink, double height = 1.1}) {
-    return GoogleFonts.interTight(
+  /// Tabular condensed numerals (prices, scores, dates).
+  static TextStyle number({double size = 20, Color color = ink, double height = 0.95}) {
+    return GoogleFonts.barlowCondensed(
       fontSize: size,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       height: height,
-      letterSpacing: -0.02 * size,
+      letterSpacing: 0.01 * size,
       color: color,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
   }
 
-  /// App-wide ThemeData (Material 3 dark, flat).
+  /// App-wide ThemeData (Material 3 dark, flat, sharp).
   static ThemeData theme() {
     final base = ThemeData(
       useMaterial3: true,
@@ -145,11 +153,7 @@ class Ui {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: surface2,
         elevation: 0,
-        contentTextStyle: GoogleFonts.inter(
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          color: ink,
-        ),
+        contentTextStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: ink),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(rCtl),
@@ -163,7 +167,7 @@ class Ui {
           borderRadius: BorderRadius.circular(rCard),
           side: const BorderSide(color: hairline),
         ),
-        titleTextStyle: display(size: 18),
+        titleTextStyle: display(size: 21),
         contentTextStyle: body(size: 13, color: muted),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -203,10 +207,7 @@ class Ui {
           borderSide: const BorderSide(color: red, width: 1.4),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: ink,
-        linearTrackColor: Color(0xFF1E2025),
-      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: ink, linearTrackColor: track),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? Colors.white : muted,
@@ -221,18 +222,26 @@ class Ui {
           backgroundColor: volt,
           foregroundColor: onVolt,
           elevation: 0,
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
-          textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.barlowCondensed(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.0,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
-          side: const BorderSide(color: hairlineStrong),
-          minimumSize: const Size.fromHeight(48),
+          side: const BorderSide(color: ink, width: 1.5),
+          minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
-          textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.barlowCondensed(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.0,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
