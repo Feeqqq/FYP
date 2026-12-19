@@ -35,12 +35,15 @@ class OwnerStatsScreen extends StatelessWidget {
 
           for (var data in matches) {
             // Extract raw data safely
-            double price = (data['pricePerPlayer'] ?? 0.0).toDouble();
+            final financials = data['financials'];
+            final double earned = financials is Map
+                ? ((financials['total_payable_to_owner'] ?? 0) as num).toDouble()
+                : 0.0;
             List joinedPlayers = data['joinedPlayers'] ?? [];
             int slots = data['totalSlots'] ?? 0;
 
             // Calculate metrics
-            totalRevenue += (price * joinedPlayers.length);
+            totalRevenue += earned;
             totalPlayersHosted += joinedPlayers.length;
             totalCapacityOffered += slots;
           }
