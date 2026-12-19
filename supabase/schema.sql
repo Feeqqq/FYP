@@ -218,7 +218,9 @@ $$;
 create or replace function public.guard_profile_privileges()
 returns trigger language plpgsql as $$
 begin
-  if public.is_admin() then
+  -- auth.uid() is null for direct SQL (SQL Editor / service role): allow, so
+  -- bootstrapping admins and manual moderation still works.
+  if auth.uid() is null or public.is_admin() then
     return new;
   end if;
 
@@ -247,7 +249,7 @@ create trigger guard_profiles_privileges before update on public.profiles
 create or replace function public.guard_field_approval()
 returns trigger language plpgsql as $$
 begin
-  if not public.is_admin() then
+  if auth.uid() is not null and not public.is_admin() then
     new.is_approved := old.is_approved;
     new.approved_at := old.approved_at;
     new.approved_by := old.approved_by;
@@ -267,7 +269,7 @@ create trigger guard_field_approval before update on public.fields
 create or replace function public.guard_match_payouts()
 returns trigger language plpgsql as $$
 begin
-  if not (public.is_admin() or public.is_staff()) then
+  if auth.uid() is not null and not (public.is_admin() or public.is_staff()) then
     new.payout_status := old.payout_status;
     new.payout_date := old.payout_date;
     if current_setting('jombola.allow_finalize', true) is distinct from 'true' then
