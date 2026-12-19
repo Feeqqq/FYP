@@ -1,76 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// JomBola "Volt (clean)" design tokens — the neon Volt identity without the
-/// slop: flat gunmetal surfaces, electric lime accent, Barlow Condensed Italic
-/// display, round cards and pill controls. NO gradients, glows, blur, textures
-/// or watermark numerals.
+/// JomBola "Hermes Amber" design tokens — the Hermes dashboard skin applied to
+/// JomBola: amber #FFAC02 on near-black #170D02, Oswald display + Mona Sans
+/// body, amber hairline borders, squared 4px controls, dot-grid backdrop.
 ///
-/// Source of truth: `~/share/jombola_ui_v5.html`.
+/// Source of truth: `~/share/jombola_ui_v6.html`.
+/// Flat surfaces only (no gradients on cards, no shadows, no glow on controls,
+/// no watermark numerals).
 class Ui {
   Ui._();
 
-  // ---- colour (flat) ------------------------------------------------------
-  static const Color canvas = Color(0xFF0B0C0E);
-  static const Color surface = Color(0xFF15171B);
-  static const Color surface2 = Color(0xFF1C1F24);
+  // ---- colour (Hermes amber on near-black) --------------------------------
+  static const Color canvas = Color(0xFF170D02);
+  static const Color surface = Color(0xFF1E1304);
+  static const Color surface2 = Color(0xFF271A06);
 
-  static const Color ink = Color(0xFFF2F4F4);
-  static const Color muted = Color(0xFF8F97A3);
-  static const Color dim = Color(0xFF6B727C);
+  static const Color ink = Color(0xFFFFFFFF);
+  static const Color muted = Color(0xFFB3A288);
+  static const Color dim = Color(0xFF86765D);
 
-  /// Electric lime — the one accent: primary CTAs, prices, LIVE, selected.
-  static const Color volt = Color(0xFFD9FF3F);
-  static const Color voltDark = Color(0xFFC2E82F); // pressed
-  static const Color voltDim = Color(0x1FD9FF3F); // 12% lime tint
-  static const Color onVolt = Color(0xFF0A0B0D); // ink on lime
+  /// Amber — the single accent: primary CTA, prices, LIVE, selected.
+  static const Color volt = Color(0xFFFFAC02);
+  static const Color voltDark = Color(0xFFD48F00); // pressed
+  static const Color voltDim = Color(0x1FFFAC02); // 12% amber
+  static const Color onVolt = Color(0xFF170D02); // ink on amber
 
-  /// Selected controls (chips/segments) = lime fill with dark ink.
-  static const Color inverse = Color(0xFFD9FF3F);
-  static const Color onInverse = Color(0xFF0A0B0D);
+  /// Selected segment = amber block with dark ink.
+  static const Color inverse = Color(0xFFFFAC02);
+  static const Color onInverse = Color(0xFF170D02);
 
-  static const Color heat = Color(0xFFFF7A45);
-  static const Color heatDim = Color(0x24FF7A45);
-  static const Color heatTint = Color(0xFFFFA184);
+  /// Pending / unpaid / squad orange (coral, distinct from the amber accent).
+  static const Color heat = Color(0xFFFF6B3D);
+  static const Color heatDim = Color(0x24FF6B3D);
+  static const Color heatTint = Color(0xFFFF9A78);
 
-  static const Color squadBlue = Color(0xFF5B9DFF);
-  static const Color squadBlueTint = Color(0xFF9CC0FF);
-  static const Color squadBlueDim = Color(0x295B9DFF);
-  static const Color squadOrange = Color(0xFFFF7A45);
-  static const Color squadOrangeTint = Color(0xFFFFA184);
+  static const Color squadBlue = Color(0xFF7FA8FF);
+  static const Color squadBlueTint = Color(0xFFB3CCFF);
+  static const Color squadBlueDim = Color(0x247FA8FF);
+  static const Color squadOrange = Color(0xFFFF6B3D);
+  static const Color squadOrangeTint = Color(0xFFFF9A78);
 
-  static const Color green = Color(0xFF2FBF71);
-  static const Color greenDim = Color(0x242FBF71);
-  static const Color red = Color(0xFFFF5D5D);
-  static const Color redDim = Color(0x1FFF5D5D);
+  static const Color green = Color(0xFF5ED08A);
+  static const Color greenDim = Color(0x245ED08A);
+  static const Color red = Color(0xFFFF6B6B);
+  static const Color redDim = Color(0x1FFF6B6B);
 
-  /// 1px hairlines on flat surfaces.
-  static const Color hairline = Color(0xFF262A31);
-  static const Color hairlineStrong = Color(0xFF363B44);
-  static const Color track = Color(0xFF24272D);
+  /// Hairlines are amber at 18% / 35% (as on the Hermes sign-in page).
+  static const Color hairline = Color(0x2EFFAC02);
+  static const Color hairlineStrong = Color(0x59FFAC02);
+  static const Color track = Color(0x1AFFAC02);
 
-  // ---- shape --------------------------------------------------------------
-  static const double rCard = 20;
-  static const double rInner = 14;
-  static const double rCtl = 14;
-  static const double rTag = 999;
+  // ---- shape (restrained) -------------------------------------------------
+  static const double rCard = 8;
+  static const double rInner = 6;
+  static const double rCtl = 4;
+  static const double rTag = 4;
   static const double rPill = 999;
 
   // ---- spacing (4-pt grid) -----------------------------------------------
   static const double pagePad = 16;
 
   // ---- type ---------------------------------------------------------------
-  /// Barlow Condensed **Italic** 800 — headlines, dates, prices, scores.
+  /// Oswald 600 — uppercase headlines, dates, prices, scores.
   static TextStyle display({
     double size = 24,
     Color color = ink,
-    double height = 0.92,
-    FontWeight weight = FontWeight.w800,
+    double height = 1.05,
+    FontWeight weight = FontWeight.w600,
     double letterSpacing = 0.02,
   }) {
-    return GoogleFonts.barlowCondensed(
+    return GoogleFonts.oswald(
       fontSize: size,
-      fontStyle: FontStyle.italic,
       fontWeight: weight,
       height: height,
       letterSpacing: letterSpacing * size,
@@ -78,15 +79,15 @@ class Ui {
     );
   }
 
-  /// Inter — body copy, labels, inputs, facts.
+  /// Mona Sans — body copy, labels, inputs, facts.
   static TextStyle body({
     double size = 13,
     Color color = ink,
     FontWeight weight = FontWeight.w400,
-    double height = 1.42,
+    double height = 1.45,
     double letterSpacing = 0.0,
   }) {
-    return GoogleFonts.inter(
+    return GoogleFonts.monaSans(
       fontSize: size,
       color: color,
       fontWeight: weight,
@@ -95,23 +96,22 @@ class Ui {
     );
   }
 
-  /// Inter 11 / w600 / +0.9 tracking — small uppercase section labels.
+  /// Mona Sans 10.5 / w600 / +0.14em — small uppercase section labels.
   static TextStyle eyebrow({Color color = muted}) {
-    return GoogleFonts.inter(
-      fontSize: 11,
+    return GoogleFonts.monaSans(
+      fontSize: 10.5,
       fontWeight: FontWeight.w600,
-      letterSpacing: 0.9,
+      letterSpacing: 1.4,
       color: color,
       height: 1.2,
     );
   }
 
-  /// Condensed ITALIC tabular numerals (prices, scores, dates).
-  static TextStyle number({double size = 20, Color color = ink, double height = 0.85}) {
-    return GoogleFonts.barlowCondensed(
+  /// Oswald tabular numerals (prices, scores, dates).
+  static TextStyle number({double size = 20, Color color = ink, double height = 1.0}) {
+    return GoogleFonts.oswald(
       fontSize: size,
-      fontStyle: FontStyle.italic,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w600,
       height: height,
       letterSpacing: 0.01 * size,
       color: color,
@@ -119,7 +119,7 @@ class Ui {
     );
   }
 
-  /// App-wide ThemeData (Material 3 dark, flat, pill controls).
+  /// App-wide ThemeData (Material 3 dark, Hermes amber, squared controls).
   static ThemeData theme() {
     final base = ThemeData(
       useMaterial3: true,
@@ -151,7 +151,7 @@ class Ui {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: surface2,
         elevation: 0,
-        contentTextStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: ink),
+        contentTextStyle: GoogleFonts.monaSans(fontSize: 13, fontWeight: FontWeight.w500, color: ink),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(rCtl),
@@ -165,7 +165,7 @@ class Ui {
           borderRadius: BorderRadius.circular(rCard),
           side: const BorderSide(color: hairline),
         ),
-        titleTextStyle: display(size: 24),
+        titleTextStyle: display(size: 22),
         contentTextStyle: body(size: 13, color: muted),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -183,7 +183,7 @@ class Ui {
         filled: true,
         fillColor: surface2,
         hintStyle: body(size: 14, color: dim),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(rCtl),
           borderSide: const BorderSide(color: hairline),
@@ -220,13 +220,12 @@ class Ui {
           backgroundColor: volt,
           foregroundColor: onVolt,
           elevation: 0,
-          minimumSize: const Size.fromHeight(54),
-          shape: const StadiumBorder(),
-          textStyle: GoogleFonts.barlowCondensed(
-            fontSize: 19,
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
+          textStyle: GoogleFonts.oswald(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.4,
           ),
         ),
       ),
@@ -234,20 +233,19 @@ class Ui {
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
           side: const BorderSide(color: hairlineStrong),
-          minimumSize: const Size.fromHeight(54),
-          shape: const StadiumBorder(),
-          textStyle: GoogleFonts.barlowCondensed(
-            fontSize: 19,
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rCtl)),
+          textStyle: GoogleFonts.oswald(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.4,
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: volt,
-          textStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.monaSans(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
       listTileTheme: const ListTileThemeData(

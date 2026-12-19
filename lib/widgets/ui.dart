@@ -2,30 +2,67 @@ import 'package:flutter/material.dart';
 
 import '../theme/ui.dart';
 
-/// "Volt (clean)" widget kit — neon lime + condensed italic display, flat
-/// surfaces, round cards and pill controls. No glow / gradient / blur /
-/// texture / watermark. Design reference: `~/share/jombola_ui_v5.html`.
+/// "Hermes Amber" widget kit — the Hermes dashboard skin applied to JomBola:
+/// amber on near-black, Oswald display + Mona Sans body, amber hairline
+/// borders, squared 4px controls, faint dot-grid backdrop.
+/// Design reference: `~/share/jombola_ui_v6.html`.
 
 // ---------------------------------------------------------------------------
 // Background
 // ---------------------------------------------------------------------------
 
-/// Flat gunmetal canvas. No gradient, no glow, no texture.
+/// Canvas with the Hermes sign-in backdrop: a faint amber dot grid + a soft
+/// amber radial at the top. No card gradients, no glow on controls.
 class UiBackground extends StatelessWidget {
   final Widget child;
   const UiBackground({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(color: Ui.canvas, child: child);
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0, -1.0),
+                radius: 1.0,
+                colors: [Color(0x14FFAC02), Color(0x00FFAC02)],
+                stops: [0.0, 0.55],
+              ),
+            ),
+          ),
+        ),
+        const Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
+        child,
+      ],
+    );
   }
+}
+
+class _DotGridPainter extends CustomPainter {
+  const _DotGridPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0x0EFFAC02); // ~5.5% amber
+    const step = 14.0;
+    for (double y = 7; y < size.height; y += step) {
+      for (double x = 7; x < size.width; x += step) {
+        canvas.drawCircle(Offset(x, y), 1.0, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ---------------------------------------------------------------------------
 // Text
 // ---------------------------------------------------------------------------
 
-/// 11px uppercase section label (muted by default).
+/// 10.5px uppercase section label (warm muted by default).
 class UiEyebrow extends StatelessWidget {
   final String text;
   final Color color;
@@ -37,8 +74,8 @@ class UiEyebrow extends StatelessWidget {
   }
 }
 
-/// Barlow Condensed Italic 800 headline, uppercase.
-/// `size` is pre-condensed scale: 24 → ~30px rendered, 19 → ~24, 15 → ~19.
+/// Oswald 600 uppercase headline. `size` is pre-rendered scale:
+/// 24 → ~27px, 19 → ~21px, 15 → ~17px.
 class UiTitle extends StatelessWidget {
   final String text;
   final double size;
@@ -50,7 +87,7 @@ class UiTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rendered = (size * 1.28).clamp(12.0, 46.0);
+    final rendered = (size * 1.12).clamp(12.0, 42.0);
     return Text(
       text.toUpperCase(),
       textAlign: align,
@@ -61,7 +98,7 @@ class UiTitle extends StatelessWidget {
   }
 }
 
-/// Condensed italic tabular numerals (price, score, counter). `size` ×1.15.
+/// Oswald tabular numerals (price, score, counter). `size` ×1.15.
 class UiNumber extends StatelessWidget {
   final String text;
   final double size;
@@ -83,9 +120,9 @@ class UiNumber extends StatelessWidget {
 
 enum UiButtonVariant { primary, ghost, dark }
 
-/// Pill button (54px, radius 999, condensed italic label).
-/// Primary = lime fill + dark ink (only one per screen region).
-/// Ghost = hairline outline. Dark = raised surface fill.
+/// Squared button (radius 4, 52px, Oswald uppercase label).
+/// Primary = amber fill + dark ink (only one per screen region).
+/// Ghost = amber hairline outline. Dark = raised surface fill.
 class UiButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -99,7 +136,7 @@ class UiButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.variant = UiButtonVariant.primary,
-    this.height = 54,
+    this.height = 52,
     this.arrow = false,
     this.busy = false,
     this.expand = true,
@@ -128,7 +165,7 @@ class UiButton extends StatelessWidget {
         break;
     }
     final bool enabled = onTap != null && !busy;
-    final radius = BorderRadius.circular(Ui.rPill);
+    final radius = BorderRadius.circular(Ui.rCtl);
 
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -146,7 +183,7 @@ class UiButton extends StatelessWidget {
               label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Ui.display(size: 19, color: fg, height: 1.0),
+              style: Ui.display(size: 17, color: fg, height: 1.0, letterSpacing: 0.08),
             ),
           ),
         if (arrow && !busy) ...[
@@ -168,7 +205,7 @@ class UiButton extends StatelessWidget {
             height: height,
             width: expand ? double.infinity : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(child: content),
             ),
           ),
@@ -178,14 +215,14 @@ class UiButton extends StatelessWidget {
   }
 }
 
-/// Circular hairline icon button — back, bell, map.
+/// Square (radius 4) hairline icon button — back, bell, map.
 class UiIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final double size;
   final String? badge;
   const UiIconButton(this.icon,
-      {super.key, this.onTap, this.size = 36, this.badge});
+      {super.key, this.onTap, this.size = 34, this.badge});
 
   @override
   Widget build(BuildContext context) {
@@ -194,14 +231,17 @@ class UiIconButton extends StatelessWidget {
       children: [
         Material(
           color: Colors.transparent,
-          shape: CircleBorder(side: const BorderSide(color: Ui.hairlineStrong)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Ui.rCtl),
+            side: const BorderSide(color: Ui.hairlineStrong),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
               width: size,
               height: size,
-              child: Icon(icon, size: size * 0.48, color: Ui.ink),
+              child: Icon(icon, size: size * 0.5, color: Ui.ink),
             ),
           ),
         ),
@@ -210,16 +250,16 @@ class UiIconButton extends StatelessWidget {
             top: -5,
             right: -5,
             child: Container(
-              constraints: const BoxConstraints(minWidth: 17),
-              height: 17,
+              constraints: const BoxConstraints(minWidth: 16),
+              height: 16,
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: Ui.volt,
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(2),
               ),
               alignment: Alignment.center,
               child: Text(badge!,
-                  style: Ui.body(size: 10, color: Ui.onVolt, weight: FontWeight.w800, height: 1.0)),
+                  style: Ui.display(size: 12, color: Ui.onVolt, height: 1.0)),
             ),
           ),
       ],
@@ -231,22 +271,22 @@ class UiIconButton extends StatelessWidget {
 // Chips & tags
 // ---------------------------------------------------------------------------
 
-/// 32px filter chip, radius 6, hairline border. Selected = lime text +
-/// lime border + 12% lime tint (no saturated fill).
+/// 30px filter chip, radius 4, amber hairline border. Selected = amber text +
+/// amber border + 12% amber tint (no saturated fill).
 class UiChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback? onTap;
   final double height;
   const UiChip(this.label,
-      {super.key, this.selected = false, this.onTap, this.height = 32});
+      {super.key, this.selected = false, this.onTap, this.height = 30});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: selected ? Ui.voltDim : Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(Ui.rCtl),
         side: BorderSide(color: selected ? Ui.volt : Ui.hairlineStrong),
       ),
       clipBehavior: Clip.antiAlias,
@@ -254,7 +294,7 @@ class UiChip extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           alignment: Alignment.center,
           child: Text(
             label,
@@ -275,15 +315,14 @@ class UiChip extends StatelessWidget {
 enum UiTagTone { neutral, volt, blue, orange, live, red, squadOrange }
 
 /// Compact status token: 22px, radius 4, hairline border, tight tracking.
-/// Quiet by default — saturated fill is reserved for ONE primary status:
-/// `live` (solid lime). Secondary states are carried by a dot or a team
-/// swatch on a neutral surface:
-/// - volt (checked in / approved / paid / you're in): lime dot + white text
-/// - orange (pending / unpaid): orange dot + white text
+/// Quiet by default — saturated fill only for ONE primary status: `live`
+/// (solid amber). Secondary states use a dot or team swatch:
+/// - volt (checked in / approved / paid / you're in): amber dot + white text
+/// - orange (pending / unpaid): coral dot + white text
 /// - red (full / suspended / failed): red dot + white text
 /// - blue (squad blue / role): blue square swatch + muted text, no border
-/// - squadOrange: orange square swatch + muted text, no border
-/// - neutral: no dot, muted text, hairline border
+/// - squadOrange: coral square swatch + muted text, no border
+/// - neutral: muted text, amber hairline border
 class UiTag extends StatelessWidget {
   final String label;
   final UiTagTone tone;
@@ -306,11 +345,11 @@ class UiTag extends StatelessWidget {
         break;
       case UiTagTone.blue:
         swatchColor = Ui.squadBlue;
-        textColor = const Color(0xFFB6BCC6);
+        textColor = Ui.muted;
         break;
       case UiTagTone.squadOrange:
         swatchColor = Ui.squadOrange;
-        textColor = const Color(0xFFB6BCC6);
+        textColor = Ui.muted;
         break;
       case UiTagTone.orange:
         dotColor = Ui.heat;
@@ -337,7 +376,7 @@ class UiTag extends StatelessWidget {
         Container(
           width: 8,
           height: 8,
-          decoration: BoxDecoration(color: swatchColor, borderRadius: BorderRadius.circular(2)),
+          decoration: BoxDecoration(color: swatchColor, borderRadius: BorderRadius.circular(1)),
         )
       else if (dotColor != null)
         Container(
@@ -353,7 +392,7 @@ class UiTag extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: isSwatch ? 0 : 6),
       decoration: BoxDecoration(
         color: isLive ? Ui.volt : Colors.transparent,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Ui.rTag),
         border: (isLive || isSwatch) ? null : Border.all(color: borderColor),
       ),
       child: Row(
@@ -410,14 +449,13 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Surfaces
 // ---------------------------------------------------------------------------
 
-/// Flat card: surface fill, 1px hairline, radius 20. [accentTop] adds the 3px
-/// lime bar on top (the "Next up" match card). [watermark] is deprecated &
-/// ignored — remove it at call sites.
+/// Flat card: surface fill, amber hairline border, radius 8. [accentTop] adds
+/// the 3px amber bar on top (the "Next up" match card). [watermark] is
+/// deprecated & ignored.
 class UiCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -428,7 +466,7 @@ class UiCard extends StatelessWidget {
   const UiCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(14),
     this.watermark,
     this.onTap,
     this.gradient = true,
@@ -465,7 +503,7 @@ class UiCard extends StatelessWidget {
   }
 }
 
-/// Flat inner panel (radius 14) — squad blocks, grouped rows.
+/// Flat inner panel (radius 6) — squad blocks, grouped rows.
 class UiPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -490,7 +528,7 @@ class UiPanel extends StatelessWidget {
 // Avatar
 // ---------------------------------------------------------------------------
 
-/// 30px circle with condensed italic initial. [ghost] = dashed "open slot +".
+/// 30px circle with Oswald initial. [ghost] = dashed "open slot +".
 class UiAvatar extends StatelessWidget {
   final String initial;
   final Color? color;
@@ -524,7 +562,7 @@ class UiAvatar extends StatelessWidget {
       ),
       child: Text(
         initial.toUpperCase(),
-        style: Ui.display(size: size * 0.52, color: Ui.ink, height: 1.0),
+        style: Ui.display(size: size * 0.5, color: Ui.ink, height: 1.0),
       ),
     );
   }
@@ -534,19 +572,19 @@ class UiAvatar extends StatelessWidget {
 // Progress
 // ---------------------------------------------------------------------------
 
-/// 6px pill progress bar — white fill by default, [accent] uses lime.
+/// 5px progress bar (radius 2) — white fill by default, [accent] uses amber.
 /// Width tweens 200ms ease-out.
 class UiProgress extends StatelessWidget {
   final double value; // 0..1
   final double height;
   final bool accent;
-  const UiProgress(this.value, {super.key, this.height = 6, this.accent = false});
+  const UiProgress(this.value, {super.key, this.height = 5, this.accent = false});
 
   @override
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(Ui.rPill),
+      borderRadius: BorderRadius.circular(2),
       child: SizedBox(
         height: height,
         child: Stack(
@@ -572,7 +610,7 @@ class UiProgress extends StatelessWidget {
 // Section header
 // ---------------------------------------------------------------------------
 
-/// Condensed italic uppercase title with a 3px lime tick + optional caption.
+/// Oswald uppercase title with a 3px amber tick + optional warning caption.
 class UiSectionHeader extends StatelessWidget {
   final String title;
   final String? trailing;
@@ -584,7 +622,7 @@ class UiSectionHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(width: 3, height: size * 1.2, color: Ui.volt),
+        Container(width: 3, height: size * 1.15, color: Ui.volt),
         const SizedBox(width: 8),
         Expanded(child: UiTitle(title, size: size, maxLines: 1)),
         if (trailing != null)
@@ -598,7 +636,7 @@ class UiSectionHeader extends StatelessWidget {
 // Text field
 // ---------------------------------------------------------------------------
 
-/// 52px flat input, radius 14, surface2 fill.
+/// 48px flat input, radius 4, surface2 fill (Hermes sign-in field look).
 class UiField extends StatelessWidget {
   final TextEditingController? controller;
   final String hint;
@@ -638,7 +676,7 @@ class UiField extends StatelessWidget {
           enabled: enabled,
           onChanged: onChanged,
           cursorColor: Ui.volt,
-          style: Ui.body(size: 14, color: Ui.ink, weight: FontWeight.w400),
+          style: Ui.body(size: 14, color: Ui.ink),
           decoration: InputDecoration(
             hintText: hint,
             errorText: errorText,
@@ -646,11 +684,11 @@ class UiField extends StatelessWidget {
             prefixIcon: icon == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 8),
+                    padding: const EdgeInsets.only(left: 14, right: 8),
                     child: Icon(icon, size: 18, color: Ui.muted),
                   ),
             prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: const BoxConstraints(minHeight: 48),
           ),
         ),
       ],
@@ -669,8 +707,8 @@ class UiDockItem {
   const UiDockItem(this.icon, this.label, {this.onTap});
 }
 
-/// Flat bottom navigation: surface fill, hairline top rule, 64px. Active item
-/// gets a 3px lime top bar + white icon/label (condensed italic).
+/// Flat bottom navigation: surface fill, amber hairline top rule, 62px.
+/// Active item gets a 2px amber top bar + white icon/label (Oswald).
 class UiDock extends StatelessWidget {
   final List<UiDockItem> items;
   final int currentIndex;
@@ -685,12 +723,12 @@ class UiDock extends StatelessWidget {
         children.add(GestureDetector(
           onTap: onFabTap,
           child: Container(
-            width: 42,
-            height: 42,
+            width: 40,
+            height: 40,
             margin: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: Ui.volt,
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(Ui.rCtl),
             ),
             child: const Icon(Icons.add, color: Ui.onVolt, size: 24),
           ),
@@ -704,9 +742,9 @@ class UiDock extends StatelessWidget {
             child: Stack(
               alignment: Alignment.topCenter,
               children: [
-                if (active) Container(width: 28, height: 3, color: Ui.volt),
+                if (active) Container(width: 26, height: 2, color: Ui.volt),
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.only(top: 9),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -716,7 +754,7 @@ class UiDock extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Ui.display(
-                              size: 14, color: active ? Ui.ink : Ui.muted, height: 1.0)),
+                              size: 13, color: active ? Ui.ink : Ui.muted, height: 1.0)),
                     ],
                   ),
                 ),
@@ -728,7 +766,7 @@ class UiDock extends StatelessWidget {
     }
 
     return Container(
-      height: 64,
+      height: 62,
       decoration: const BoxDecoration(
         color: Ui.surface,
         border: Border(top: BorderSide(color: Ui.hairline)),
@@ -747,7 +785,7 @@ class UiSkeleton extends StatefulWidget {
   final double width;
   final double height;
   final double radius;
-  const UiSkeleton({super.key, this.width = double.infinity, this.height = 12, this.radius = 6});
+  const UiSkeleton({super.key, this.width = double.infinity, this.height = 12, this.radius = 2});
 
   @override
   State<UiSkeleton> createState() => _UiSkeletonState();
@@ -834,7 +872,7 @@ class UiErrorBanner extends StatelessWidget {
   }
 }
 
-/// Empty state: condensed italic title + one-line reason + optional action.
+/// Empty state: Oswald title + one-line reason + optional single action.
 class UiEmptyState extends StatelessWidget {
   final String title;
   final String message;
@@ -858,15 +896,15 @@ class UiEmptyState extends StatelessWidget {
         Text(message, style: Ui.body(size: 13, color: Ui.muted)),
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: 12),
-          UiButton(actionLabel!, onTap: onAction, variant: UiButtonVariant.ghost, height: 44, expand: false),
+          UiButton(actionLabel!, onTap: onAction, variant: UiButtonVariant.ghost, height: 42, expand: false),
         ],
       ],
     );
   }
 }
 
-/// Segmented control: surface2 track, radius 6, selected = lime block with
-/// dark ink (radius 4 inside).
+/// Segmented control: surface2 track (radius 4), selected = amber block with
+/// dark ink (radius 2).
 class UiSegmented<T> extends StatelessWidget {
   final List<T> options;
   final T value;
@@ -886,7 +924,7 @@ class UiSegmented<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: Ui.surface2,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(Ui.rCtl),
         border: Border.all(color: Ui.hairline),
       ),
       child: Row(
@@ -901,14 +939,14 @@ class UiSegmented<T> extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: on ? Ui.inverse : Colors.transparent,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(2),
                 ),
                 child: Text(
                   labelOf(o).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Ui.display(
-                    size: 16,
+                    size: 15,
                     color: on ? Ui.onInverse : Ui.muted,
                     height: 1.0,
                   ),
@@ -947,7 +985,7 @@ class UiOpenSlot extends StatelessWidget {
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Ui.rTag),
         border: Border.all(color: Ui.hairline),
       ),
       alignment: Alignment.center,
@@ -957,7 +995,7 @@ class UiOpenSlot extends StatelessWidget {
   }
 }
 
-/// 30px lime rounded square with a condensed italic "J".
+/// 30px amber square (radius 4) with an Oswald "J".
 class UiLogoMark extends StatelessWidget {
   final double size;
   const UiLogoMark({super.key, this.size = 30});
@@ -969,11 +1007,10 @@ class UiLogoMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: Ui.volt,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(4),
       ),
       alignment: Alignment.center,
-      child: Text('J',
-          style: Ui.display(size: size * 0.72, color: Ui.onVolt, height: 1.0)),
+      child: Text('J', style: Ui.display(size: size * 0.68, color: Ui.onVolt, height: 1.0)),
     );
   }
 }
