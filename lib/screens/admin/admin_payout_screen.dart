@@ -12,12 +12,18 @@ class AdminPayoutScreen extends StatefulWidget {
 }
 
 class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
-  late final Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
+  late Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
 
   @override
   void initState() {
     super.initState();
     _unpaidPayoutsStream = MatchRepository.watchUnpaidEnded();
+  }
+
+  void _retryPayouts() {
+    setState(() {
+      _unpaidPayoutsStream = MatchRepository.watchUnpaidEnded();
+    });
   }
 
   // CLEARANCE ENGINE
@@ -30,28 +36,23 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              backgroundColor: Ui.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Ui.rCard),
-                side: const BorderSide(color: Ui.hairlineStrong),
-              ),
-              title: const UiTitle("CONFIRM BANK TRANSFER?", size: 24),
+              title: const UiTitle('Confirm bank transfer?', size: 18),
               content: Text(
-                "Have you successfully transferred RM ${amount.toStringAsFixed(2)} to the owner of $fieldName?\n\nThis action will clear their pending balance and turn their ledger green.",
-                style: Ui.body(size: 13.5, color: Ui.muted),
+                'Have you successfully transferred RM ${amount.toStringAsFixed(2)} to the owner of $fieldName?\n\nThis action will clear their pending balance and turn their ledger green.',
+                style: Ui.body(size: 13, color: Ui.muted),
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               actions: [
                 UiButton(
-                  "CANCEL",
+                  'Cancel',
                   variant: UiButtonVariant.ghost,
-                  height: 44,
+                  height: 40,
                   expand: false,
                   onTap: () => Navigator.of(context).pop(false),
                 ),
                 UiButton(
-                  "FUNDS TRANSFERRED",
-                  height: 44,
+                  'Funds transferred',
+                  height: 40,
                   expand: false,
                   arrow: true,
                   onTap: () => Navigator.of(context).pop(true),
@@ -69,10 +70,9 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "PAYMENT SETTLED. LEDGER UPDATED.",
-              style: Ui.body(size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+              'Payment settled. Ledger updated.',
+              style: Ui.body(size: 13, color: Ui.green, weight: FontWeight.w500),
             ),
-            backgroundColor: Ui.green,
           ),
         );
       }
@@ -134,14 +134,14 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  UiEyebrow("HQ · LEDGER"),
-                                  UiGap(h: 6),
-                                  UiTitle("PENDING PAYOUTS", size: 38),
+                                  UiEyebrow('Ledger'),
+                                  UiGap(h: 4),
+                                  UiTitle('Pending payouts', size: 24),
                                 ],
                               ),
                             ),
                             UiTag(
-                              "${payable.length} UNPAID",
+                              '${payable.length} unpaid',
                               tone: payable.isEmpty
                                   ? UiTagTone.neutral
                                   : UiTagTone.orange,
@@ -162,39 +162,28 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: Ui.heatDim,
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: Ui.heat.withValues(alpha: 0.45),
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.account_balance_outlined,
-                                  color: Ui.heatTint,
-                                  size: 18,
-                                ),
+                              const Icon(
+                                Icons.account_balance_outlined,
+                                color: Ui.muted,
+                                size: 18,
                               ),
-                              const UiGap(w: 12),
+                              const UiGap(w: 10),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const UiEyebrow(
-                                      "ACTION REQUIRED",
-                                      color: Ui.heatTint,
-                                    ),
-                                    const UiGap(h: 3),
                                     Text(
-                                      "Transfer funds to owners",
+                                      'Action required',
                                       style: Ui.body(
-                                        size: 12.5,
-                                        color: Ui.muted,
+                                        size: 12,
+                                        color: Ui.ink,
                                         weight: FontWeight.w600,
                                       ),
+                                    ),
+                                    const UiGap(h: 2),
+                                    Text(
+                                      'Transfer funds to venue owners.',
+                                      style: Ui.body(size: 12, color: Ui.muted),
                                     ),
                                   ],
                                 ),
@@ -204,11 +193,14 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const UiEyebrow("TOTAL OWED", color: Ui.muted),
-                                    const UiGap(h: 4),
+                                    Text(
+                                      'Total owed',
+                                      style: Ui.body(size: 11, color: Ui.muted),
+                                    ),
+                                    const UiGap(h: 2),
                                     UiNumber(
-                                      "RM ${totalOwed.toStringAsFixed(2)}",
-                                      size: 24,
+                                      'RM ${totalOwed.toStringAsFixed(2)}',
+                                      size: 20,
                                       color: Ui.volt,
                                     ),
                                   ],
@@ -219,69 +211,39 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                         ),
                       ),
 
-                      const UiGap(h: 14),
+                      const UiGap(h: 16),
 
                       // Payouts list
                       Expanded(
                         child: snapshot.hasError
-                            ? Center(
-                                child: Text(
-                                  "DATABASE ERROR",
-                                  style: Ui.body(
-                                    size: 13,
-                                    color: Ui.red,
-                                    weight: FontWeight.w800,
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Ui.pagePad,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.topCenter,
+                                  child: UiErrorBanner(
+                                    message: "Couldn't load payouts",
+                                    detail: 'Check your connection and try again.',
+                                    onRetry: _retryPayouts,
                                   ),
                                 ),
                               )
                             : snapshot.connectionState == ConnectionState.waiting
-                                ? const Center(
-                                    child: CircularProgressIndicator(
-                                      color: Ui.volt,
-                                      strokeWidth: 3,
-                                    ),
-                                  )
+                                ? _buildSkeletonList()
                                 : payable.isEmpty
-                                    ? Center(
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: Ui.pagePad,
-                                          ),
-                                          child: UiPanel(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 40,
-                                              horizontal: 24,
-                                            ),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  Icons.check_circle_outline,
-                                                  size: 52,
-                                                  color: Ui.hairlineStrong,
-                                                ),
-                                                const UiGap(h: 14),
-                                                const UiTitle(
-                                                  "ALL LEDGERS CLEARED.",
-                                                  size: 22,
-                                                  color: Ui.muted,
-                                                  align: TextAlign.center,
-                                                ),
-                                                const UiGap(h: 6),
-                                                Text(
-                                                  "No unpaid ended matches waiting for settlement.",
-                                                  style: Ui.body(
-                                                    size: 13,
-                                                    color: Ui.muted,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                    ? const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: Ui.pagePad,
+                                          vertical: 8,
+                                        ),
+                                        child: UiEmptyState(
+                                          title: 'All ledgers cleared',
+                                          message:
+                                              'No unpaid ended matches waiting for settlement.',
                                         ),
                                       )
-                                    : ListView.builder(
+                                    : ListView.separated(
                                         padding: const EdgeInsets.fromLTRB(
                                           Ui.pagePad,
                                           0,
@@ -289,19 +251,22 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
                                           24,
                                         ),
                                         itemCount: payable.length,
+                                        separatorBuilder: (_, _) =>
+                                            const Divider(color: Ui.hairline, height: 1),
                                         itemBuilder: (context, index) {
                                           final matchData = payable[index];
                                           final matchId = matchData['id'].toString();
                                           final totalEarned = _extractTotal(matchData);
                                           final fieldName = (matchData['fieldName'] ??
-                                                  'UNKNOWN ARENA')
+                                                  'Unknown arena')
                                               .toString();
 
-                                          return _buildPayoutCard(
+                                          return _buildPayoutRow(
                                             matchId,
                                             matchData,
                                             totalEarned,
                                             fieldName,
+                                            isFirst: index == 0,
                                           );
                                         },
                                       ),
@@ -317,98 +282,118 @@ class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
     );
   }
 
-  Widget _buildPayoutCard(
+  Widget _buildSkeletonList() {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 0, Ui.pagePad, 24),
+      itemCount: 3,
+      itemBuilder: (context, index) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: Border(
+              top: index == 0
+                  ? const BorderSide(color: Ui.hairline)
+                  : BorderSide.none,
+              bottom: const BorderSide(color: Ui.hairline),
+            ),
+          ),
+          child: const Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UiSkeleton(width: 160, height: 12),
+                    UiGap(h: 8),
+                    UiSkeleton(width: 120, height: 10),
+                  ],
+                ),
+              ),
+              UiGap(w: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  UiSkeleton(width: 72, height: 16),
+                  UiGap(h: 8),
+                  UiSkeleton(width: 84, height: 32, radius: 10),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPayoutRow(
     String matchId,
     Map<String, dynamic> matchData,
     double amountOwed,
-    String fieldName,
-  ) {
+    String fieldName, {
+    required bool isFirst,
+  }) {
     final String date = (matchData['date'] ?? 'TBA').toString();
     final String time = (matchData['time'] ?? 'TBA').toString();
     final int joinedCount = ((matchData['joinedPlayers'] as List?) ?? const []).length;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: UiCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      decoration: isFirst
+          ? const BoxDecoration(
+              border: Border(top: BorderSide(color: Ui.hairline)),
+            )
+          : null,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UiTitle(fieldName, size: 22),
-                      const UiGap(h: 6),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            size: 13,
-                            color: Ui.muted,
-                          ),
-                          const UiGap(w: 6),
-                          Flexible(
-                            child: Text(
-                              "$date @ $time".toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Ui.body(
-                                size: 11,
-                                color: Ui.muted,
-                                weight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                Text(
+                  fieldName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ui.display(size: 16),
                 ),
-                const UiGap(w: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                const UiGap(h: 3),
+                Text(
+                  '$date · $time',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ui.body(size: 12, color: Ui.muted),
+                ),
+                const UiGap(h: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    const UiEyebrow("AMOUNT OWED", color: Ui.muted),
-                    const UiGap(h: 4),
-                    UiNumber(
-                      "RM ${amountOwed.toStringAsFixed(2)}",
-                      size: 32,
-                      color: Ui.volt,
-                    ),
+                    const UiTag('Unpaid', tone: UiTagTone.orange),
+                    UiTag('$joinedCount paid', tone: UiTagTone.neutral),
                   ],
                 ),
               ],
             ),
-            const UiGap(h: 14),
-            const Divider(color: Ui.hairline, height: 1),
-            const UiGap(h: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      const UiTag("UNPAID", tone: UiTagTone.orange),
-                      UiTag("$joinedCount PLAYERS PAID", tone: UiTagTone.neutral),
-                    ],
-                  ),
-                ),
-                const UiGap(w: 10),
-                UiButton(
-                  "MARK PAID",
-                  height: 44,
-                  expand: false,
-                  onTap: () => _processPayout(matchId, amountOwed, fieldName),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const UiGap(w: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              UiNumber(
+                'RM ${amountOwed.toStringAsFixed(2)}',
+                size: 18,
+                color: Ui.ink,
+              ),
+              const UiGap(h: 10),
+              UiButton(
+                'Mark paid',
+                height: 36,
+                expand: false,
+                onTap: () => _processPayout(matchId, amountOwed, fieldName),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
