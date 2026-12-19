@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb; // 🔥 1. THE WEB DETECTOR
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../data/supabase_client.dart';
 import '../models/user_model.dart';
 import '../services/authentication_service.dart';
+import '../theme/volt.dart';
+import '../widgets/volt.dart';
 import 'player/player_home_screen.dart';
 import 'owner/owner_dashboard.dart';
 import 'admin/hq_dashboard_screen.dart';
-import 'admin/admin_web_dashboard.dart'; // 🔥 2. IMPORT THE WEB DASHBOARD
-import 'staff/staff_dashboard.dart'; 
-
+import 'admin/admin_web_dashboard.dart';
+import 'staff/staff_dashboard.dart';
 
 class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
   @override
-  _LoginScreenState createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -25,7 +28,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _authenticate() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("FILL ALL FIELDS.")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("FILL ALL FIELDS."),
+          backgroundColor: Volt.red,
+        ),
+      );
       return;
     }
 
@@ -50,33 +58,66 @@ class _LoginScreenState extends State<LoginScreen> {
       if (currentUser != null) {
         if (mounted) {
           // ==========================================
-          // 🔥 3. THE ADMIN CROSS-PLATFORM ROUTER
+          // ADMIN CROSS-PLATFORM ROUTER
           // ==========================================
           if (currentUser.role == 'admin') {
             if (kIsWeb) {
-              // THEY ARE ON A COMPUTER
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AdminWebDashboard(user: currentUser!)));
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AdminWebDashboard(user: currentUser!),
+                ),
+              );
             } else {
-              // THEY ARE ON A PHONE
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HQDashboardScreen(user: currentUser!)));
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => HQDashboardScreen(user: currentUser!),
+                ),
+              );
             }
           } else if (currentUser.role == 'field_owner') {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => OwnerDashboard(user: currentUser!)));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OwnerDashboard(user: currentUser!),
+              ),
+            );
           } else if (currentUser.role == 'staff') {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => StaffDashboard(user: currentUser!)));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => StaffDashboard(user: currentUser!),
+              ),
+            );
           } else {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: currentUser!)));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PlayerHomeScreen(user: currentUser!),
+              ),
+            );
           }
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("LOGIN FAILED.")));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("LOGIN FAILED."),
+              backgroundColor: Volt.red,
+            ),
+          );
           setState(() => _isLoading = false);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage(e)),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isLoading = false);
       }
     }
@@ -85,95 +126,134 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // THE MASSIVE LOGO TEXT
-                const Text("JOM\nBOLA.", style: TextStyle(fontSize: 70, fontWeight: FontWeight.w900, letterSpacing: -4, height: 0.9, color: Colors.black)),
-                const SizedBox(height: 8),
-                Text(_isLogin ? "ENTER THE ARENA." : "JOIN THE SQUAD.", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.black54, letterSpacing: -0.5)),
-                
-                const SizedBox(height: 48),
-
-                // CHUNKY INPUTS
-                _buildNeoInput(controller: _emailController, hint: "EMAIL", icon: Icons.alternate_email, isObscure: false),
-                const SizedBox(height: 16),
-                _buildNeoInput(controller: _passwordController, hint: "PASSWORD", icon: Icons.lock_outline, isObscure: true),
-                
-                const SizedBox(height: 40),
-
-                // THE PRIMARY ACTION BUTTON
-                _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Colors.black))
-                  : GestureDetector(
-                      onTap: _authenticate,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF39B54A), // JomBola Green
-                          border: Border.all(color: Colors.black, width: 4),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Volt.pagePad,
+                  vertical: 20,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 40,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Brand header
+                        const VoltGap(h: 8),
+                        const Row(
+                          children: [
+                            VoltLogoMark(size: 42),
+                            VoltGap(w: 11),
+                            VoltTitle('JOMBOLA', size: 25),
+                          ],
                         ),
-                        alignment: Alignment.center,
-                        child: Text(_isLogin ? "LOGIN" : "CREATE ACCOUNT", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: Colors.black, letterSpacing: -0.5)),
-                      ),
-                    ),
 
-                const SizedBox(height: 24),
+                        const VoltGap(h: 52),
 
-                // THE NEW 100,000x BETTER TOGGLE UX
-                GestureDetector(
-                  onTap: () => setState(() => _isLogin = !_isLogin),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: const TextStyle(fontSize: 15, color: Colors.black54, fontWeight: FontWeight.bold, letterSpacing: -0.5),
-                        children: [
-                          TextSpan(text: _isLogin ? "New to the pitch?  " : "Already in the squad?  "),
-                          TextSpan(
-                            text: _isLogin ? "CREATE ACCOUNT" : "LOG IN",
-                            style: const TextStyle(
-                              color: Colors.black, 
-                              fontWeight: FontWeight.w900, 
-                              decoration: TextDecoration.underline, 
-                              decorationThickness: 3, 
+                        // Hero display headline
+                        VoltTitle(
+                          _isLogin ? 'FIND YOUR\nGAME.' : 'JOIN THE\nSQUAD.',
+                          size: 56,
+                          maxLines: 2,
+                        ),
+                        const VoltTitle(
+                          'OWN THE PITCH.',
+                          size: 56,
+                          color: Volt.volt,
+                          maxLines: 2,
+                        ),
+                        const VoltGap(h: 16),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 290),
+                          child: Text(
+                            _isLogin
+                                ? 'Book futsal pitches around you, jump into open squads, pay in seconds.'
+                                : 'Enter the arena and create your player account in seconds.',
+                            style: Volt.body(
+                              size: 12.5,
+                              color: Volt.muted,
+                              height: 1.55,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+
+                        const Spacer(),
+                        const VoltGap(h: 36),
+
+                        // Inputs
+                        VoltField(
+                          controller: _emailController,
+                          hint: 'EMAIL',
+                          icon: Icons.mail_outline,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const VoltGap(h: 12),
+                        VoltField(
+                          controller: _passwordController,
+                          hint: 'PASSWORD',
+                          icon: Icons.lock_outline,
+                          obscure: true,
+                        ),
+                        const VoltGap(h: 14),
+
+                        // Primary CTA
+                        VoltButton(
+                          _isLogin ? 'LOG IN' : 'CREATE ACCOUNT',
+                          onTap: _authenticate,
+                          arrow: true,
+                          height: 58,
+                          busy: _isLoading,
+                        ),
+                        const VoltGap(h: 10),
+
+                        // Toggle Login / Create account
+                        VoltButton(
+                          _isLogin ? 'CREATE ACCOUNT' : 'LOG IN',
+                          onTap: _isLoading
+                              ? null
+                              : () => setState(() => _isLogin = !_isLogin),
+                          variant: VoltButtonVariant.ghost,
+                        ),
+                        const VoltGap(h: 20),
+
+                        // Footer
+                        Text.rich(
+                          TextSpan(
+                            style: Volt.eyebrow(color: Volt.muted).copyWith(
+                              fontSize: 9.5,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            children: const [
+                              TextSpan(text: 'SECURED BY '),
+                              TextSpan(
+                                text: 'SUPABASE',
+                                style: TextStyle(color: Volt.ink),
+                              ),
+                              TextSpan(text: ' · PAYMENTS BY '),
+                              TextSpan(
+                                text: 'TOYYIBPAY',
+                                style: TextStyle(color: Volt.ink),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const VoltGap(h: 4),
+                      ],
                     ),
                   ),
-                )
-              ],
-            ),
+                ),
+              );
+            },
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildNeoInput({required TextEditingController controller, required String hint, required IconData icon, required bool isObscure}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black, width: 3),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: isObscure,
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
-        decoration: InputDecoration(hintText: hint, hintStyle: const TextStyle(color: Colors.black38), prefixIcon: Icon(icon, color: Colors.black), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 20)),
       ),
     );
   }
