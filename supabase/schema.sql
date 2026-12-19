@@ -209,6 +209,79 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 -- ---------------------------------------------------------------------------
+-- 2c. Privilege / approval / payout guard triggers
+-- ---------------------------------------------------------------------------
+
+-- Prevent non-admins from escalating privileges or clearing moderation flags.
+-- Only allow the self-service transition 'player' -> 'field_owner', forcing
+-- is_approved = false so HQ admin still has to approve the owner account.
+create or replace function public.guard_profile_privileges()
+returns trigger language plpgsql as $$
+begin
+  if public.is_admin() then
+    return new;
+  end if;
+
+  new.is_banned := old.is_banned;
+  new.account_status := old.account_status;
+  new.warnings_count := old.warnings_count;
+
+  if new.role is distinct from old.role then
+    if old.role = 'player' and new.role = 'field_owner' then
+      new.is_approved := false;
+    else
+      raise exception 'ROLE CHANGE NOT ALLOWED';
+    end if;
+  else
+    new.is_approved := old.is_approved;
+  end if;
+
+  return new;
+end $$;
+
+drop trigger if exists guard_profiles_privileges on public.profiles;
+create trigger guard_profiles_privileges before update on public.profiles
+  for each row execute function public.guard_profile_privileges();
+
+-- Prevent field owners from self-approving their own fields.
+create or replace function public.guard_field_approval()
+returns trigger language plpgsql as $$
+begin
+  if not public.is_admin() then
+    new.is_approved := old.is_approved;
+    new.approved_at := old.approved_at;
+    new.approved_by := old.approved_by;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists guard_field_approval on public.fields;
+create trigger guard_field_approval before update on public.fields
+  for each row execute function public.guard_field_approval();
+
+-- Prevent non-staff/non-admins from modifying payout state or ending matches
+-- directly. Do NOT guard financials or joined_players here because the
+-- security-definer join_match RPC updates them as the calling player.
+-- finalize_match sets the transaction-local GUC `jombola.allow_finalize` so
+-- match owners can still finalize their own matches via the RPC.
+create or replace function public.guard_match_payouts()
+returns trigger language plpgsql as $$
+begin
+  if not (public.is_admin() or public.is_staff()) then
+    new.payout_status := old.payout_status;
+    new.payout_date := old.payout_date;
+    if current_setting('jombola.allow_finalize', true) is distinct from 'true' then
+      new.is_ended := old.is_ended;
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists guard_match_payouts on public.matches;
+create trigger guard_match_payouts before update on public.matches
+  for each row execute function public.guard_match_payouts();
+
+-- ---------------------------------------------------------------------------
 -- 3. Auto-create a profile when an auth user is created
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
@@ -218,8 +291,8 @@ begin
   values (
     new.id,
     coalesce(new.email, ''),
-    coalesce(new.raw_user_meta_data ->> 'role', 'player'),
-    coalesce((new.raw_user_meta_data ->> 'is_approved')::boolean, true)
+    'player',
+    true
   )
   on conflict (id) do nothing;
   return new;
@@ -296,12 +369,18 @@ begin
     from public.profiles where lower(email) = lower(p_email) limit 1;
 end $$;
 
--- Staff toggles a player's check-in state.
+-- Staff or match owner toggles a player's check-in state.
 create or replace function public.set_checkin(
   p_match_id uuid, p_email text, p_checked_in boolean
 ) returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_staff() then
+  if not (
+    public.is_staff()
+    or exists (
+      select 1 from public.matches m
+       where m.id = p_match_id and m.owner_id = auth.uid()
+    )
+  ) then
     raise exception 'NOT AUTHORIZED';
   end if;
   if p_checked_in then
@@ -316,14 +395,21 @@ begin
   end if;
 end $$;
 
--- Staff finalizes a match (scores + winner + isEnded).
+-- Staff or match owner finalizes a match (scores + winner + isEnded).
 create or replace function public.finalize_match(
   p_match_id uuid, p_match_stats jsonb, p_blue_score integer, p_orange_score integer, p_winner text
 ) returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_staff() then
+  if not (
+    public.is_staff()
+    or exists (
+      select 1 from public.matches m
+       where m.id = p_match_id and m.owner_id = auth.uid()
+    )
+  ) then
     raise exception 'NOT AUTHORIZED';
   end if;
+  perform set_config('jombola.allow_finalize', 'true', true);
   update public.matches
      set match_stats = p_match_stats,
          blue_score = p_blue_score,
@@ -331,6 +417,7 @@ begin
          winner = p_winner,
          is_ended = true
    where id = p_match_id;
+  perform set_config('jombola.allow_finalize', 'false', true);
 end $$;
 
 -- Player submits post-match ratings for every teammate/opponent in one shot.
@@ -343,30 +430,64 @@ create or replace function public.submit_ratings(
   p_comments jsonb default '{}'::jsonb
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
+  v_match public.matches%rowtype;
   v_target text;
   v_stars integer;
   v_comment text;
-  v_field text;
+  v_reported_user_id text;
 begin
   if auth.uid() is null then
     raise exception 'NOT AUTHENTICATED';
   end if;
-  select field_name into v_field from public.matches where id = p_match_id;
+  if not exists (
+    select 1 from public.profiles
+     where id = auth.uid()
+       and lower(trim(email)) = lower(trim(coalesce(p_reviewer_email, '')))
+  ) then
+    raise exception 'NOT AUTHORIZED';
+  end if;
+
+  select * into v_match from public.matches where id = p_match_id for update;
+  if not found then
+    raise exception 'MATCH NOT FOUND';
+  end if;
+
+  if not exists (
+    select 1 from jsonb_array_elements(coalesce(v_match.joined_players, '[]'::jsonb)) p
+     where lower(trim(p ->> 'email')) = lower(trim(p_reviewer_email))
+  ) then
+    raise exception 'NOT A PLAYER IN THIS MATCH';
+  end if;
+
+  if exists (
+    select 1 from unnest(coalesce(v_match.rated_by_emails, '{}'::text[])) e
+     where lower(trim(e)) = lower(trim(p_reviewer_email))
+  ) then
+    raise exception 'ALREADY RATED';
+  end if;
 
   for v_target in select jsonb_object_keys(p_ratings) loop
     v_stars := (p_ratings ->> v_target)::integer;
+    if v_stars is null or v_stars < 1 or v_stars > 5 then
+      raise exception 'INVALID RATING';
+    end if;
     v_comment := nullif(p_comments ->> v_target, '');
 
     insert into public.reviews (match_id, reviewer_email, target_email, stars, comment)
     values (p_match_id, p_reviewer_email, v_target, v_stars, v_comment);
 
     if v_stars <= 2 then
+      select id::text into v_reported_user_id
+        from public.profiles
+       where lower(email) = lower(v_target)
+       limit 1;
+
       insert into public.player_reports
         (status, rating, reported_user_email, reported_user_id, reason, match_field_name)
       values
-        ('pending', v_stars, v_target, v_target,
+        ('pending', v_stars, v_target, v_reported_user_id,
          coalesce(v_comment, 'Poor sportsmanship rating received.'),
-         coalesce(v_field, 'JomBola Arena'));
+         coalesce(v_match.field_name, 'JomBola Arena'));
     end if;
   end loop;
 
@@ -391,11 +512,15 @@ exception when duplicate_object then null; end $$;
 do $$ begin
   execute 'alter publication supabase_realtime add table public.notifications';
 exception when duplicate_object then null; end $$;
+do $$ begin
+  execute 'alter publication supabase_realtime add table public.player_reports';
+exception when duplicate_object then null; end $$;
 
 alter table public.profiles       replica identity full;
 alter table public.fields         replica identity full;
 alter table public.matches        replica identity full;
 alter table public.notifications  replica identity full;
+alter table public.player_reports replica identity full;
 
 alter table public.profiles       enable row level security;
 alter table public.fields         enable row level security;
@@ -414,7 +539,8 @@ create policy profiles_select on public.profiles
 
 drop policy if exists profiles_insert_own on public.profiles;
 create policy profiles_insert_own on public.profiles
-  for insert to authenticated with check (id = auth.uid());
+  for insert to authenticated
+  with check (id = auth.uid() and role = 'player' and is_approved = true and is_banned = false);
 
 drop policy if exists profiles_update_own on public.profiles;
 create policy profiles_update_own on public.profiles
@@ -429,7 +555,7 @@ create policy fields_select on public.fields
 
 drop policy if exists fields_insert_own on public.fields;
 create policy fields_insert_own on public.fields
-  for insert to authenticated with check (owner_id = auth.uid());
+  for insert to authenticated with check (owner_id = auth.uid() and is_approved = false);
 
 drop policy if exists fields_update_own_or_admin on public.fields;
 create policy fields_update_own_or_admin on public.fields
