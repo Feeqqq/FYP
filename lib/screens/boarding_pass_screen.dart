@@ -2,92 +2,383 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';
 import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class BoardingPassScreen extends StatelessWidget {
   final String matchId;
   final Map<String, dynamic> matchData;
   final JomBolaUser user;
 
-  const BoardingPassScreen({super.key, required this.matchId, required this.matchData, required this.user});
+  const BoardingPassScreen({
+    super.key,
+    required this.matchId,
+    required this.matchData,
+    required this.user,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // 🔥 THE SECURITY PAYLOAD: This is what the owner's camera actually reads
+    // Security payload read by the staff scanner camera.
     String securePayload = jsonEncode({
       'matchId': matchId,
       'email': user.email,
     });
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("BOARDING PASS", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: Colors.black, width: 4),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(12, 12))],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // TICKET HEADER
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF39B54A), // VIP Green
-                    borderRadius: BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18)),
-                    border: Border(bottom: BorderSide(color: Colors.black, width: 4)),
-                  ),
-                  child: Column(
-                    children: [
-                      Text((matchData['fieldName'] ?? "ARENA").toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 32, letterSpacing: -1, color: Colors.black, height: 1.0)),
-                      const SizedBox(height: 8),
-                      Text(matchData['time'] ?? "TBA", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Colors.black54)),
-                    ],
-                  ),
-                ),
-                
-                // THE QR PAYLOAD
-                Container(
-                  padding: const EdgeInsets.all(32),
-                  child: QrImageView(
-                    data: securePayload, // Injects the JSON into the pixels
-                    version: QrVersions.auto,
-                    size: 250.0,
-                    backgroundColor: Colors.white,
-                    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
-                    dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: Colors.black),
-                  ),
-                ),
+    final String fieldName = (matchData['fieldName'] ?? 'ARENA').toString();
+    final String time = (matchData['time'] ?? 'TBA').toString();
+    final String date = (matchData['date'] ?? '').toString().trim();
+    final String? formatRaw = matchData['format']?.toString().trim();
+    final String? watermark =
+        (formatRaw != null && formatRaw.isNotEmpty)
+            ? formatRaw.toUpperCase()
+            : null;
 
-                // PLAYER IDENTITY
-                const Divider(color: Colors.black, thickness: 4, height: 0),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: const BoxDecoration(color: Colors.black, borderRadius: BorderRadius.only(bottomLeft: Radius.circular(18), bottomRight: Radius.circular(18))),
-                  child: Column(
-                    children: [
-                      Text(user.email.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
-                      const SizedBox(height: 4),
-                      const Text("PRESENT TO JOMBOLA STAFF", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white54, letterSpacing: 2)),
-                    ],
+    // Read-only lookup of this player's team/position from joinedPlayers.
+    String? team;
+    String? position;
+    final dynamic joinedRaw = matchData['joinedPlayers'];
+    if (joinedRaw is List) {
+      for (final p in joinedRaw) {
+        if (p is Map &&
+            p['email']?.toString().toLowerCase() == user.email.toLowerCase()) {
+          final t = p['team']?.toString().trim();
+          final pos = p['position']?.toString().trim();
+          if (t != null && t.isNotEmpty) team = t.toUpperCase();
+          if (pos != null && pos.isNotEmpty) position = pos.toUpperCase();
+          break;
+        }
+      }
+    }
+
+    final String displayName = (user.displayName != null &&
+            user.displayName!.trim().isNotEmpty)
+        ? user.displayName!.trim().toUpperCase()
+        : user.email.split('@')[0].toUpperCase();
+    final String positionLabel = position ??
+        ((user.preferredPosition != null &&
+                user.preferredPosition!.trim().isNotEmpty)
+            ? user.preferredPosition!.trim().toUpperCase()
+            : 'PLAYER');
+    final String initial = displayName.isNotEmpty ? displayName[0] : '?';
+
+    final VoltTagTone teamTone = team == 'SQUAD ORANGE'
+        ? VoltTagTone.orange
+        : team == 'SQUAD BLUE'
+            ? VoltTagTone.blue
+            : VoltTagTone.neutral;
+
+    return Scaffold(
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              // ---- Header ----
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Volt.pagePad, 12, Volt.pagePad, 4),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VoltEyebrow('MATCH DAY · ENTRY'),
+                          VoltGap(h: 4),
+                          VoltTitle('BOARDING PASS', size: 30, maxLines: 1),
+                        ],
+                      ),
+                    ),
+                    const VoltGap(w: 8),
+                    const VoltTag('VERIFIED', tone: VoltTagTone.volt),
+                  ],
+                ),
+              ),
+
+              // ---- Ticket body ----
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(Volt.pagePad),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 380),
+                      child: VoltCard(
+                        padding: EdgeInsets.zero,
+                        watermark: watermark,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Volt ticket header
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+                              color: Volt.volt,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      VoltEyebrow(
+                                        'JOMBOLA · BOARDING PASS',
+                                        color: Volt.onVolt,
+                                      ),
+                                      Icon(
+                                        Icons.bolt,
+                                        color: Volt.onVolt,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
+                                  const VoltGap(h: 12),
+                                  VoltTitle(
+                                    fieldName,
+                                    size: 32,
+                                    color: Volt.onVolt,
+                                  ),
+                                  const VoltGap(h: 8),
+                                  Text(
+                                    date.isNotEmpty
+                                        ? '${date.toUpperCase()} · ${time.toUpperCase()}'
+                                        : time.toUpperCase(),
+                                    style: Volt.body(
+                                      size: 12,
+                                      color: Volt.onVolt,
+                                      weight: FontWeight.w800,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // QR payload section
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 28),
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: Volt.ink,
+                                    borderRadius:
+                                        BorderRadius.circular(Volt.rInner),
+                                  ),
+                                  child: QrImageView(
+                                    data: securePayload,
+                                    version: QrVersions.auto,
+                                    size: 220.0,
+                                    backgroundColor: Volt.ink,
+                                    eyeStyle: const QrEyeStyle(
+                                      eyeShape: QrEyeShape.square,
+                                      color: Volt.onVolt,
+                                    ),
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape:
+                                          QrDataModuleShape.square,
+                                      color: Volt.onVolt,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Ticket perforation divider
+                            const _TicketPerforation(),
+
+                            // Player / team / position details
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(22, 16, 22, 22),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      VoltAvatar(
+                                        initial,
+                                        size: 40,
+                                        color: team == 'SQUAD ORANGE'
+                                            ? Volt.squadOrangeTint
+                                            : team == 'SQUAD BLUE'
+                                                ? Volt.squadBlueTint
+                                                : Volt.volt,
+                                      ),
+                                      const VoltGap(w: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              displayName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Volt.display(
+                                                size: 22,
+                                                color: Volt.ink,
+                                              ),
+                                            ),
+                                            const VoltGap(h: 2),
+                                            Text(
+                                              user.email.toUpperCase(),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Volt.body(
+                                                size: 10.5,
+                                                color: Volt.muted,
+                                                weight: FontWeight.w700,
+                                                letterSpacing: 0.6,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  const VoltGap(h: 16),
+                                  Container(height: 1, color: Volt.hairline),
+                                  const VoltGap(h: 16),
+
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const VoltEyebrow(
+                                              'TEAM',
+                                              color: Volt.muted,
+                                            ),
+                                            const VoltGap(h: 6),
+                                            VoltTag(
+                                              team ?? 'UNASSIGNED',
+                                              tone: teamTone,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const VoltGap(w: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            const VoltEyebrow(
+                                              'POSITION',
+                                              color: Volt.muted,
+                                            ),
+                                            const VoltGap(h: 8),
+                                            Text(
+                                              positionLabel,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Volt.body(
+                                                size: 12.5,
+                                                color: Volt.ink,
+                                                weight: FontWeight.w800,
+                                                letterSpacing: 1.0,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  const VoltGap(h: 20),
+
+                                  Center(
+                                    child: Text(
+                                      'PRESENT TO JOMBOLA STAFF',
+                                      style: Volt.eyebrow(color: Volt.muted),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                )
-              ],
-            ),
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TicketPerforation extends StatelessWidget {
+  const _TicketPerforation();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 22,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const dashWidth = 6.0;
+                const dashGap = 5.0;
+                final count =
+                    (constraints.maxWidth / (dashWidth + dashGap)).floor();
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(
+                    count,
+                    (_) => Container(
+                      width: dashWidth,
+                      height: 1.5,
+                      color: Volt.hairlineStrong,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            left: -11,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: Volt.canvas,
+                shape: BoxShape.circle,
+                border: Border.all(color: Volt.hairline),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -11,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: Volt.canvas,
+                shape: BoxShape.circle,
+                border: Border.all(color: Volt.hairline),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
