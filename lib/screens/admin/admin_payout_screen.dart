@@ -1,203 +1,414 @@
 import 'package:flutter/material.dart';
+
 import '../../data/match_repository.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class AdminPayoutScreen extends StatefulWidget {
   const AdminPayoutScreen({super.key});
 
   @override
-  _AdminPayoutScreenState createState() => _AdminPayoutScreenState();
+  State<AdminPayoutScreen> createState() => _AdminPayoutScreenState();
 }
 
 class _AdminPayoutScreenState extends State<AdminPayoutScreen> {
+  late final Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
 
-  // 🔥 THE CLEARANCE ENGINE
-  Future<void> _processPayout(String matchId, double amount, String fieldName) async {
-    bool confirm = await showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFFF4F4F0),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: Colors.black, width: 4)),
-          title: const Text("CONFIRM BANK TRANSFER?", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Colors.black)),
-          content: Text(
-            "Have you successfully transferred RM ${amount.toStringAsFixed(2)} to the owner of $fieldName?\n\nThis action will clear their pending balance and turn their ledger green.",
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false), 
-              child: const Text("CANCEL", style: TextStyle(color: Colors.black54, fontWeight: FontWeight.w900))
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(color: const Color(0xFF39B54A), border: Border.all(color: Colors.black, width: 2)),
-                child: const Text("FUNDS TRANSFERRED", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+  @override
+  void initState() {
+    super.initState();
+    _unpaidPayoutsStream = MatchRepository.watchUnpaidEnded();
+  }
+
+  // CLEARANCE ENGINE
+  Future<void> _processPayout(
+    String matchId,
+    double amount,
+    String fieldName,
+  ) async {
+    final bool confirm = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: Volt.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Volt.rCard),
+                side: const BorderSide(color: Volt.hairlineStrong),
               ),
-            ),
-          ],
-        );
-      },
-    ) ?? false;
+              title: const VoltTitle("CONFIRM BANK TRANSFER?", size: 24),
+              content: Text(
+                "Have you successfully transferred RM ${amount.toStringAsFixed(2)} to the owner of $fieldName?\n\nThis action will clear their pending balance and turn their ledger green.",
+                style: Volt.body(size: 13.5, color: Volt.muted),
+              ),
+              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              actions: [
+                VoltButton(
+                  "CANCEL",
+                  variant: VoltButtonVariant.ghost,
+                  height: 44,
+                  expand: false,
+                  onTap: () => Navigator.of(context).pop(false),
+                ),
+                VoltButton(
+                  "FUNDS TRANSFERRED",
+                  height: 44,
+                  expand: false,
+                  arrow: true,
+                  onTap: () => Navigator.of(context).pop(true),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
 
     if (confirm) {
-      // Update the ledger to 'paid'
       await MatchRepository.markPayoutPaid(matchId);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("PAYMENT SETTLED. LEDGER UPDATED.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
-            backgroundColor: Color(0xFF39B54A),
-          )
+          SnackBar(
+            content: Text(
+              "PAYMENT SETTLED. LEDGER UPDATED.",
+              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.green,
+          ),
         );
       }
     }
   }
 
+  double _extractTotal(Map<String, dynamic> matchData) {
+    final financials = matchData['financials'];
+    if (financials is Map<String, dynamic>) {
+      return ((financials['total_payable_to_owner'] as num?) ?? 0.0).toDouble();
+    }
+    return 0.0;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final canPop = Navigator.canPop(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFEBEBE6),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("PENDING PAYOUTS", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800), // Keeps it looking good on Desktop Web
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF6B00),
-                  border: Border(bottom: BorderSide(color: Colors.black, width: 4)),
-                ),
-                child: const Text(
-                  "ACTION REQUIRED:\nTRANSFER FUNDS TO OWNERS", 
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 28, letterSpacing: -1, color: Colors.black, height: 1.1)
-                ),
-              ),
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: StreamBuilder<List<Map<String, dynamic>>>(
+                stream: _unpaidPayoutsStream,
+                builder: (context, snapshot) {
+                  final rawPayouts = snapshot.data ?? [];
+                  final payable =
+                      rawPayouts.where((m) => _extractTotal(m) > 0).toList();
+                  final totalOwed = payable.fold<double>(
+                    0.0,
+                    (sum, m) => sum + _extractTotal(m),
+                  );
 
-              Expanded(
-                child: StreamBuilder<List<Map<String, dynamic>>>(
-                  // 🔥 THE QUERY: Get completed games that have NOT been paid out
-                  stream: MatchRepository.watchUnpaidEnded(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) return const Center(child: Text("DATABASE ERROR", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.redAccent)));
-                    if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 6));
-
-                    var pendingPayouts = snapshot.data ?? [];
-
-                    if (pendingPayouts.isEmpty) {
-                      return const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Volt.pagePad,
+                          14,
+                          Volt.pagePad,
+                          0,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.check_circle_outline, size: 80, color: Colors.black12),
-                            SizedBox(height: 16),
-                            Text("ALL LEDGERS CLEARED.", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Colors.black26, letterSpacing: -1)),
+                            if (canPop) ...[
+                              VoltIconButton(
+                                Icons.arrow_back,
+                                onTap: () => Navigator.pop(context),
+                              ),
+                              const VoltGap(w: 12),
+                            ],
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  VoltEyebrow("HQ · LEDGER"),
+                                  VoltGap(h: 6),
+                                  VoltTitle("PENDING PAYOUTS", size: 38),
+                                ],
+                              ),
+                            ),
+                            VoltTag(
+                              "${payable.length} UNPAID",
+                              tone: payable.isEmpty
+                                  ? VoltTagTone.neutral
+                                  : VoltTagTone.orange,
+                            ),
                           ],
                         ),
-                      );
-                    }
+                      ),
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(24),
-                      itemCount: pendingPayouts.length,
-                      itemBuilder: (context, index) {
-                        var matchData = pendingPayouts[index];
-                        String matchId = matchData['id'].toString();
-                        
-                        Map<String, dynamic>? financials = matchData['financials'];
-                        double totalEarned = financials != null ? (financials['total_payable_to_owner'] ?? 0.0).toDouble() : 0.0;
-                        String fieldName = matchData['fieldName'] ?? 'UNKNOWN ARENA';
+                      const VoltGap(h: 16),
 
-                        // Don't show matches that made RM 0.00
-                        if (totalEarned <= 0) return const SizedBox.shrink();
+                      // Summary banner
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                        child: VoltPanel(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Volt.heatDim,
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(
+                                    color: Volt.heat.withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.account_balance_outlined,
+                                  color: Volt.heatTint,
+                                  size: 18,
+                                ),
+                              ),
+                              const VoltGap(w: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const VoltEyebrow(
+                                      "ACTION REQUIRED",
+                                      color: Volt.heatTint,
+                                    ),
+                                    const VoltGap(h: 3),
+                                    Text(
+                                      "Transfer funds to owners",
+                                      style: Volt.body(
+                                        size: 12.5,
+                                        color: Volt.muted,
+                                        weight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (payable.isNotEmpty) ...[
+                                const VoltGap(w: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    const VoltEyebrow("TOTAL OWED", color: Volt.muted),
+                                    const VoltGap(h: 4),
+                                    VoltNumber(
+                                      "RM ${totalOwed.toStringAsFixed(2)}",
+                                      size: 24,
+                                      color: Volt.volt,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
 
-                        return _buildPayoutCard(matchId, matchData, totalEarned, fieldName);
-                      },
-                    );
-                  },
-                ),
+                      const VoltGap(h: 14),
+
+                      // Payouts list
+                      Expanded(
+                        child: snapshot.hasError
+                            ? Center(
+                                child: Text(
+                                  "DATABASE ERROR",
+                                  style: Volt.body(
+                                    size: 13,
+                                    color: Volt.red,
+                                    weight: FontWeight.w800,
+                                  ),
+                                ),
+                              )
+                            : snapshot.connectionState == ConnectionState.waiting
+                                ? const Center(
+                                    child: CircularProgressIndicator(
+                                      color: Volt.volt,
+                                      strokeWidth: 3,
+                                    ),
+                                  )
+                                : payable.isEmpty
+                                    ? Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: Volt.pagePad,
+                                          ),
+                                          child: VoltPanel(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 40,
+                                              horizontal: 24,
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.check_circle_outline,
+                                                  size: 52,
+                                                  color: Volt.hairlineStrong,
+                                                ),
+                                                const VoltGap(h: 14),
+                                                const VoltTitle(
+                                                  "ALL LEDGERS CLEARED.",
+                                                  size: 22,
+                                                  color: Volt.muted,
+                                                  align: TextAlign.center,
+                                                ),
+                                                const VoltGap(h: 6),
+                                                Text(
+                                                  "No unpaid ended matches waiting for settlement.",
+                                                  style: Volt.body(
+                                                    size: 13,
+                                                    color: Volt.muted,
+                                                  ),
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          Volt.pagePad,
+                                          0,
+                                          Volt.pagePad,
+                                          24,
+                                        ),
+                                        itemCount: payable.length,
+                                        itemBuilder: (context, index) {
+                                          final matchData = payable[index];
+                                          final matchId = matchData['id'].toString();
+                                          final totalEarned = _extractTotal(matchData);
+                                          final fieldName = (matchData['fieldName'] ??
+                                                  'UNKNOWN ARENA')
+                                              .toString();
+
+                                          return _buildPayoutCard(
+                                            matchId,
+                                            matchData,
+                                            totalEarned,
+                                            fieldName,
+                                          );
+                                        },
+                                      ),
+                      ),
+                    ],
+                  );
+                },
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPayoutCard(String matchId, Map<String, dynamic> matchData, double amountOwed, String fieldName) {
-    String date = matchData['date'] ?? 'TBA';
-    String time = matchData['time'] ?? 'TBA';
-    int joinedCount = (matchData['joinedPlayers'] ?? []).length;
+  Widget _buildPayoutCard(
+    String matchId,
+    Map<String, dynamic> matchData,
+    double amountOwed,
+    String fieldName,
+  ) {
+    final String date = (matchData['date'] ?? 'TBA').toString();
+    final String time = (matchData['time'] ?? 'TBA').toString();
+    final int joinedCount = ((matchData['joinedPlayers'] as List?) ?? const []).length;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black, width: 4),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Left Side: Match Details
-          Expanded(
-            child: Column(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: VoltCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(fieldName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: -0.5)),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 14, color: Colors.black54),
-                    const SizedBox(width: 4),
-                    Text("$date @ $time", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black54)),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      VoltTitle(fieldName, size: 22),
+                      const VoltGap(h: 6),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 13,
+                            color: Volt.muted,
+                          ),
+                          const VoltGap(w: 6),
+                          Flexible(
+                            child: Text(
+                              "$date @ $time".toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Volt.body(
+                                size: 11,
+                                color: Volt.muted,
+                                weight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)),
-                  child: Text("$joinedCount PLAYERS PAID", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black)),
+                const VoltGap(w: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const VoltEyebrow("AMOUNT OWED", color: Volt.muted),
+                    const VoltGap(h: 4),
+                    VoltNumber(
+                      "RM ${amountOwed.toStringAsFixed(2)}",
+                      size: 32,
+                      color: Volt.volt,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-
-          // Right Side: Money & Action
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Text("AMOUNT OWED", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54, letterSpacing: 1)),
-              Text("RM ${amountOwed.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 28, color: Color(0xFF39B54A), letterSpacing: -1)),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () => _processPayout(matchId, amountOwed, fieldName),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.black, width: 2),
+            const VoltGap(h: 14),
+            const Divider(color: Volt.hairline, height: 1),
+            const VoltGap(h: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      const VoltTag("UNPAID", tone: VoltTagTone.orange),
+                      VoltTag("$joinedCount PLAYERS PAID", tone: VoltTagTone.neutral),
+                    ],
                   ),
-                  child: const Text("MARK AS PAID", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const VoltGap(w: 10),
+                VoltButton(
+                  "MARK PAID",
+                  height: 44,
+                  expand: false,
+                  onTap: () => _processPayout(matchId, amountOwed, fieldName),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

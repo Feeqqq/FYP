@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
-import '../login_screen.dart';
-import 'package:url_launcher/url_launcher.dart'; 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../data/field_repository.dart';
-import '../../data/profile_repository.dart';
 import '../../data/notification_repository.dart';
+import '../../data/match_repository.dart';
+import '../../data/profile_repository.dart';
+import '../../data/review_repository.dart';
+import '../../models/user_model.dart';
 import '../../services/authentication_service.dart';
+import '../../theme/volt.dart';
 import '../../utils/notification_service.dart';
+import '../../widgets/volt.dart';
+import '../login_screen.dart';
 
 class HQDashboardScreen extends StatefulWidget {
   final JomBolaUser user;
@@ -14,31 +19,79 @@ class HQDashboardScreen extends StatefulWidget {
   const HQDashboardScreen({super.key, required this.user});
 
   @override
-  _HQDashboardScreenState createState() => _HQDashboardScreenState();
+  State<HQDashboardScreen> createState() => _HQDashboardScreenState();
 }
 
 class _HQDashboardScreenState extends State<HQDashboardScreen> {
-  int _activeTab = 0; 
+  int _activeTab = 0;
   bool _isProcessing = false;
-  
-  // 🔥 NEW: TRIBUNAL SEARCH ENGINE STATE
+
+  // TRIBUNAL SEARCH ENGINE STATE
   String _userSearchQuery = "";
 
+  // CORE 2: THE MEGAPHONE
+  final _broadcastTitleController = TextEditingController();
+  final _broadcastMsgController = TextEditingController();
+  String _broadcastTarget = "ALL";
+
+  late final Stream<List<Map<String, dynamic>>> _pendingFieldsStream;
+  late final Stream<List<Map<String, dynamic>>> _allUsersStream;
+  late final Stream<List<Map<String, dynamic>>> _unpaidPayoutsStream;
+  late final Stream<List<Map<String, dynamic>>> _pendingReportsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _pendingFieldsStream = FieldRepository.watchPendingFields();
+    _allUsersStream = ProfileRepository.watchAllUsers();
+    _unpaidPayoutsStream = MatchRepository.watchUnpaidEnded();
+    _pendingReportsStream = ReviewRepository.watchPendingReports();
+  }
+
+  @override
+  void dispose() {
+    _broadcastTitleController.dispose();
+    _broadcastMsgController.dispose();
+    super.dispose();
+  }
+
   // ==========================================
-  // 🔥 CORE 1: THE GATEKEEPER
+  // CORE 1: THE GATEKEEPER
   // ==========================================
   Future<void> _launchGPS(BuildContext context, String? mapLink) async {
     if (mapLink == null || mapLink.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("NO GPS LINK PROVIDED.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "NO GPS LINK PROVIDED.",
+            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+          ),
+          backgroundColor: Volt.red,
+        ),
+      );
       return;
     }
     final Uri url = Uri.parse(mapLink);
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("INVALID LINK FORMAT.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+    final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "INVALID LINK FORMAT.",
+            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+          ),
+          backgroundColor: Volt.red,
+        ),
+      );
     }
   }
 
-  Future<void> _processApplication(String fieldDocId, String ownerEmail, String arenaName, bool isApproved) async {
+  Future<void> _processApplication(
+    String fieldDocId,
+    String ownerEmail,
+    String arenaName,
+    bool isApproved,
+  ) async {
     setState(() => _isProcessing = true);
 
     try {
@@ -53,7 +106,7 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
         if (owner != null) {
           final targetUserId = owner.uid;
           await ProfileRepository.updateUser(targetUserId, {'role': 'field_owner'});
-          
+
           await NotificationService.sendInAppNotification(
             targetUserId: targetUserId,
             type: 'SYSTEM',
@@ -66,25 +119,51 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isApproved ? "NEW FIELD HAS BEEN ADDED" : "APPLICATION TERMINATED.", style: const TextStyle(fontWeight: FontWeight.w900)), backgroundColor: isApproved ? const Color(0xFF39B54A) : Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isApproved ? "NEW FIELD HAS BEEN ADDED" : "APPLICATION TERMINATED.",
+              style: Volt.body(
+                size: 12.5,
+                color: Volt.ink,
+                weight: FontWeight.w800,
+              ),
+            ),
+            backgroundColor: isApproved ? Volt.green : Volt.red,
+          ),
+        );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("SYSTEM ERROR: $e"), backgroundColor: Colors.black));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "SYSTEM ERROR: $e",
+              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.surface2,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
   }
 
   // ==========================================
-  // 🔥 CORE 2: THE MEGAPHONE
+  // CORE 2: THE MEGAPHONE
   // ==========================================
-  final _broadcastTitleController = TextEditingController();
-  final _broadcastMsgController = TextEditingController();
-  String _broadcastTarget = "ALL"; 
-
   Future<void> _fireBroadcast() async {
     if (_broadcastTitleController.text.isEmpty || _broadcastMsgController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("FILL ALL INFORMATION BEFORE BROADCASTING.", style: TextStyle(fontWeight: FontWeight.w900))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "FILL ALL INFORMATION BEFORE BROADCASTING.",
+            style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+          ),
+          backgroundColor: Volt.surface2,
+        ),
+      );
       return;
     }
     setState(() => _isProcessing = true);
@@ -112,115 +191,317 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
 
       _broadcastTitleController.clear();
       _broadcastMsgController.clear();
-      
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("TRANSMISSION SENT TO $count USERS.", style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black)), backgroundColor: const Color(0xFFFFD700)));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "TRANSMISSION SENT TO $count USERS.",
+              style: Volt.body(size: 12.5, color: Volt.onVolt, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.volt,
+          ),
+        );
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("BROADCAST FAILED: $e", style: const TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "BROADCAST FAILED: $e",
+              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
+      }
     }
-    setState(() => _isProcessing = false);
+    if (mounted) setState(() => _isProcessing = false);
   }
 
   // ==========================================
-  // 🔥 CORE 3: THE TRIBUNAL
+  // CORE 3: THE TRIBUNAL
   // ==========================================
   Future<void> _toggleUserBan(String uid, bool isCurrentlyBanned) async {
     try {
       await ProfileRepository.updateUser(uid, {'isBanned': !isCurrentlyBanned});
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(!isCurrentlyBanned ? "USER SUSPENDED." : "USER REINSTATED.", style: const TextStyle(fontWeight: FontWeight.w900))));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              !isCurrentlyBanned ? "USER SUSPENDED." : "USER REINSTATED.",
+              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: !isCurrentlyBanned ? Volt.red : Volt.green,
+          ),
+        );
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("ERROR: $e")));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "ERROR: $e",
+              style: Volt.body(size: 12.5, color: Volt.ink, weight: FontWeight.w800),
+            ),
+            backgroundColor: Volt.red,
+          ),
+        );
+      }
     }
   }
 
   // ==========================================
-  // 🎨 UI RENDERING
+  // UI RENDERING
   // ==========================================
   @override
   Widget build(BuildContext context) {
+    final adminInitial = widget.user.email.isNotEmpty
+        ? widget.user.email[0].toUpperCase()
+        : 'A';
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("HQ GROUND CONTROL.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: () async {
-              await AuthService.signOut();
-              if (context.mounted) Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (route) => false);
-            },
-          )
-        ],
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(8.0), child: Container(color: const Color(0xFFFFD700), height: 8.0)), 
-      ),
-      body: Stack(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Stack(
             children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Colors.black, width: 4))),
-                child: Row(
-                  children: [
-                    _buildTab(0, "ARENAS", Icons.business_center),
-                    const SizedBox(width: 8),
-                    _buildTab(1, "BROADCAST", Icons.campaign),
-                    const SizedBox(width: 8),
-                    _buildTab(2, "USERS", Icons.group),
-                  ],
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Volt.pagePad,
+                      14,
+                      Volt.pagePad,
+                      0,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const VoltEyebrow('HQ · ADMIN'),
+                              const VoltGap(h: 6),
+                              const VoltTitle('COMMAND\nCENTRE', size: 38),
+                            ],
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            VoltAvatar(adminInitial, color: Volt.squadBlueTint, size: 42),
+                            const VoltGap(w: 8),
+                            VoltIconButton(
+                              Icons.logout,
+                              onTap: () async {
+                                await AuthService.signOut();
+                                if (context.mounted) {
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => LoginScreen()),
+                                    (route) => false,
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const VoltGap(h: 16),
+
+                  // 3-KPI Band
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                    child: _buildKpiBand(),
+                  ),
+
+                  const VoltGap(h: 16),
+
+                  // Pill tab selector
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Volt.pagePad),
+                    child: Row(
+                      children: [
+                        Expanded(child: _buildTab(0, "ARENAS")),
+                        const VoltGap(w: 8),
+                        Expanded(child: _buildTab(1, "BROADCAST")),
+                        const VoltGap(w: 8),
+                        Expanded(child: _buildTab(2, "USERS")),
+                      ],
+                    ),
+                  ),
+
+                  const VoltGap(h: 12),
+
+                  // Active tab content
+                  Expanded(
+                    child: _activeTab == 0
+                        ? _buildArenaQueue()
+                        : _activeTab == 1
+                            ? _buildMegaphone()
+                            : _buildTribunal(),
+                  ),
+
+                  // Footer counts
+                  _buildFooterCounts(),
+                ],
+              ),
+
+              if (_isProcessing)
+                Container(
+                  color: Volt.canvas.withValues(alpha: 0.85),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(
+                          color: Volt.volt,
+                          strokeWidth: 4,
+                        ),
+                        const VoltGap(h: 20),
+                        Text(
+                          "EXECUTING HQ DIRECTIVE...",
+                          style: Volt.eyebrow(color: Volt.ink),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _activeTab == 0 ? _buildArenaQueue() 
-                     : _activeTab == 1 ? _buildMegaphone() 
-                     : _buildTribunal(),
-              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
 
-          if (_isProcessing)
-            Container(
-              color: Colors.black.withOpacity(0.8),
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+  Widget _buildKpiBand() {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _allUsersStream,
+      builder: (context, usersSnap) {
+        final users = usersSnap.data ?? const [];
+        final totalUsers = usersSnap.hasData ? users.length.toString() : '—';
+        final playersCount = usersSnap.hasData
+            ? users
+                .where((u) => (u['role'] ?? 'player').toString().toLowerCase() == 'player')
+                .length
+                .toString()
+            : '—';
+
+        return StreamBuilder<List<Map<String, dynamic>>>(
+          stream: _pendingFieldsStream,
+          builder: (context, fieldsSnap) {
+            final pendingCount =
+                fieldsSnap.hasData ? (fieldsSnap.data ?? const []).length.toString() : '—';
+
+            return VoltPanel(
+              padding: EdgeInsets.zero,
+              child: IntrinsicHeight(
+                child: Row(
                   children: [
-                    CircularProgressIndicator(color: Color(0xFFFFD700), strokeWidth: 6),
-                    SizedBox(height: 24),
-                    Text("EXECUTING HQ DIRECTIVE...", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1)),
+                    Expanded(child: _buildKpiCell(totalUsers, 'USERS', Volt.ink)),
+                    const VerticalDivider(width: 1, thickness: 1, color: Volt.hairline),
+                    Expanded(child: _buildKpiCell(playersCount, 'PLAYERS', Volt.ink)),
+                    const VerticalDivider(width: 1, thickness: 1, color: Volt.hairline),
+                    Expanded(child: _buildKpiCell(pendingCount, 'PENDING', Volt.volt)),
                   ],
                 ),
               ),
-            )
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildKpiCell(String value, String label, Color valueColor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          VoltNumber(value, size: 30, color: valueColor),
+          const VoltGap(h: 5),
+          Text(
+            label,
+            style: Volt.body(
+              size: 8.5,
+              color: Volt.muted,
+              weight: FontWeight.w800,
+              letterSpacing: 1.7,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTab(int index, String label, IconData icon) {
-    bool isActive = _activeTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _activeTab = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isActive ? Colors.black : Colors.white,
-            border: Border.all(color: Colors.black, width: 3),
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: isActive ? [] : const [BoxShadow(color: Colors.black, offset: Offset(2, 2))]
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: isActive ? const Color(0xFFFFD700) : Colors.black, size: 20),
-              const SizedBox(height: 4),
-              Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: isActive ? Colors.white : Colors.black)),
-            ],
-          ),
-        ),
+  Widget _buildFooterCounts() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Volt.pagePad, 12, Volt.pagePad, 14),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Volt.hairline)),
       ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _unpaidPayoutsStream,
+            builder: (context, snapshot) {
+              final count = snapshot.data?.length ?? 0;
+              return _buildFooterStat('PAYOUTS', '$count', 'PENDING');
+            },
+          ),
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: _pendingReportsStream,
+            builder: (context, snapshot) {
+              final count = snapshot.data?.length ?? 0;
+              return _buildFooterStat('TRIBUNAL', '$count', 'OPEN');
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooterStat(String prefix, String count, String suffix) {
+    return RichText(
+      text: TextSpan(
+        style: Volt.body(
+          size: 9.5,
+          color: Volt.muted,
+          weight: FontWeight.w800,
+          letterSpacing: 1.5,
+        ),
+        children: [
+          TextSpan(text: '$prefix · '),
+          TextSpan(
+            text: count,
+            style: Volt.body(
+              size: 9.5,
+              color: Volt.ink,
+              weight: FontWeight.w800,
+              letterSpacing: 1.5,
+            ),
+          ),
+          TextSpan(text: ' $suffix'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(int index, String label) {
+    return VoltChip(
+      label,
+      selected: _activeTab == index,
+      height: 38,
+      onTap: () => setState(() => _activeTab = index),
     );
   }
 
@@ -229,106 +510,189 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // ==========================================
   Widget _buildArenaQueue() {
     return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: FieldRepository.watchPendingFields(),
+      stream: _pendingFieldsStream,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return const Center(child: Text("DATABASE CONNECTION FAILED.", style: TextStyle(fontWeight: FontWeight.w900)));
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
-
-        var requests = snapshot.data ?? [];
-        if (requests.isEmpty) {
+        if (snapshot.hasError) {
           return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.security, size: 80, color: Colors.black12),
-                const SizedBox(height: 16),
-                const Text("PERIMETER SECURE.", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Colors.black26, letterSpacing: -1)),
-                const Text("No pending arena applications.", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black26)),
-              ],
+            child: Text(
+              "DATABASE CONNECTION FAILED.",
+              style: Volt.body(size: 13, color: Volt.red, weight: FontWeight.w800),
             ),
           );
         }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(color: Volt.volt, strokeWidth: 3),
+          );
+        }
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(24),
-          itemCount: requests.length,
-          itemBuilder: (context, index) {
-            var data = requests[index];
-            return _buildApplicationCard(data, data['id'].toString());
-          },
+        final requests = snapshot.data ?? [];
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 20),
+          children: [
+            VoltSectionHeader(
+              'FIELD APPROVALS',
+              trailing: '${requests.length} WAITING',
+            ),
+            const VoltGap(h: 12),
+            if (requests.isEmpty)
+              VoltPanel(
+                padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.security, size: 52, color: Volt.hairlineStrong),
+                    const VoltGap(h: 14),
+                    const VoltTitle(
+                      "PERIMETER SECURE.",
+                      size: 22,
+                      color: Volt.muted,
+                      align: TextAlign.center,
+                    ),
+                    const VoltGap(h: 6),
+                    Text(
+                      "No pending arena applications.",
+                      style: Volt.body(size: 13, color: Volt.muted),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...requests.map(
+                (data) => _buildApplicationCard(data, data['id'].toString()),
+              ),
+          ],
         );
       },
     );
   }
 
   Widget _buildApplicationCard(Map<String, dynamic> data, String fieldDocId) {
-    String ownerEmail = data['ownerEmail'] ?? 'NO EMAIL';
-    String arenaName = data['fieldName'] ?? 'UNNAMED ARENA';
-    String location = data['location'] ?? 'NO LOCATION SPECIFIED';
-    String mapLink = data['mapLink'] ?? ''; 
-    List facilities = data['facilities'] ?? [];
+    final String ownerEmail = data['ownerEmail'] ?? 'NO EMAIL';
+    final String arenaName = data['fieldName'] ?? 'UNNAMED ARENA';
+    final String location = data['location'] ?? 'NO LOCATION SPECIFIED';
+    final String mapLink = data['mapLink'] ?? '';
+    final List facilities = data['facilities'] ?? [];
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))]),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: VoltCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)), child: const Text("NEW INTEL", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54))),
-                    Expanded(child: Text(ownerEmail.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Color(0xFF4169E1)), textAlign: TextAlign.right, overflow: TextOverflow.ellipsis)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(arenaName.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 28, letterSpacing: -1, height: 1.0)),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.location_on, size: 16, color: Colors.black54),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(location.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54))),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                GestureDetector(
-                  onTap: () => _launchGPS(context, mapLink),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.black, width: 2), boxShadow: const [BoxShadow(color: Color(0xFF4169E1), offset: Offset(2, 2))]),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.radar, color: Colors.black, size: 14),
-                      SizedBox(width: 6),
-                      Text("VERIFY GPS LINK", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 0.5)),
-                    ]),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      VoltTitle(arenaName, size: 21),
+                      const VoltGap(h: 5),
+                      Text(
+                        'OWNER · ${ownerEmail.toUpperCase()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Volt.body(
+                          size: 10.5,
+                          color: Volt.muted,
+                          weight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (facilities.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  const Divider(color: Colors.black12, thickness: 2),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8, runSpacing: 8,
-                    children: facilities.map((f) => Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFF4F4F0), border: Border.all(color: Colors.black, width: 2), borderRadius: BorderRadius.circular(4)), child: Text(f.toString().toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black)))).toList(),
-                  ),
-                ]
+                const VoltGap(w: 10),
+                const VoltTag('PENDING', tone: VoltTagTone.orange),
               ],
             ),
-          ),
-          Row(
-            children: [
-              Expanded(child: GestureDetector(onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, false), child: Container(padding: const EdgeInsets.symmetric(vertical: 20), decoration: const BoxDecoration(color: Colors.redAccent, border: Border(top: BorderSide(color: Colors.black, width: 4), right: BorderSide(color: Colors.black, width: 2)), borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12))), alignment: Alignment.center, child: const Text("REJECT", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.black))))),
-              Expanded(child: GestureDetector(onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, true), child: Container(padding: const EdgeInsets.symmetric(vertical: 20), decoration: const BoxDecoration(color: Color(0xFF39B54A), border: Border(top: BorderSide(color: Colors.black, width: 4), left: BorderSide(color: Colors.black, width: 2)), borderRadius: BorderRadius.only(bottomRight: Radius.circular(12))), alignment: Alignment.center, child: const Text("APPROVE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.black))))),
+            const VoltGap(h: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.location_on_outlined, size: 15, color: Volt.muted),
+                const VoltGap(w: 6),
+                Expanded(
+                  child: Text(
+                    location.toUpperCase(),
+                    style: Volt.body(
+                      size: 10.5,
+                      color: Volt.muted,
+                      weight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const VoltGap(h: 12),
+            Material(
+              color: Volt.squadBlueDim,
+              shape: const StadiumBorder(
+                side: BorderSide(color: Volt.squadBlue),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _launchGPS(context, mapLink),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.radar, color: Volt.squadBlueTint, size: 14),
+                      const VoltGap(w: 6),
+                      Text(
+                        "VERIFY GPS LINK",
+                        style: Volt.body(
+                          color: Volt.squadBlueTint,
+                          weight: FontWeight.w800,
+                          size: 10,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (facilities.isNotEmpty) ...[
+              const VoltGap(h: 12),
+              const Divider(color: Volt.hairline, height: 1),
+              const VoltGap(h: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: facilities
+                    .map((f) => VoltTag(f.toString(), tone: VoltTagTone.neutral))
+                    .toList(),
+              ),
             ],
-          )
-        ],
+            const VoltGap(h: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: VoltButton(
+                    "APPROVE",
+                    height: 44,
+                    onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, true),
+                  ),
+                ),
+                const VoltGap(w: 8),
+                Expanded(
+                  child: VoltButton(
+                    "REJECT",
+                    variant: VoltButtonVariant.ghost,
+                    height: 44,
+                    onTap: () => _processApplication(fieldDocId, ownerEmail, arenaName, false),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -337,44 +701,64 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   // TAB 2: THE MEGAPHONE UI
   // ==========================================
   Widget _buildMegaphone() {
+    final audienceLabel = _broadcastTarget == 'ALL' ? 'ALL USERS' : _broadcastTarget;
+    final buttonLabel =
+        _broadcastTarget == 'ALL' ? 'SEND TO ALL' : 'SEND TO $_broadcastTarget';
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("SYSTEM NOTIFICATION", style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -2, height: 1.0)),
-          const SizedBox(height: 8),
-          const Text("Push a direct notification to user devices.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.black54)),
-          const SizedBox(height: 32),
-          
-          const Text("TARGET AUDIENCE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black38)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: _buildTargetChip("ALL")), const SizedBox(width: 8),
-              Expanded(child: _buildTargetChip("PLAYERS")), const SizedBox(width: 8),
-              Expanded(child: _buildTargetChip("OWNERS")),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          _buildInputField("TRANSMISSION TITLE", "e.g., SERVER MAINTENANCE", _broadcastTitleController, maxLines: 1),
-          const SizedBox(height: 16),
-          _buildInputField("MESSAGE PAYLOAD", "Type your announcement here...", _broadcastMsgController, maxLines: 4),
-          const SizedBox(height: 32),
-
-          GestureDetector(
-            onTap: _fireBroadcast,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(color: const Color(0xFFFFD700), border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))]),
-              alignment: Alignment.center,
-              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.campaign, color: Colors.black),
-                SizedBox(width: 8),
-                Text("INITIATE BROADCAST", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.black)),
-              ]),
+          VoltSectionHeader('BROADCAST', trailing: audienceLabel),
+          const VoltGap(h: 12),
+          VoltCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const VoltTitle("SYSTEM NOTIFICATION", size: 22),
+                const VoltGap(h: 6),
+                Text(
+                  "Push a direct notification to user devices.",
+                  style: Volt.body(size: 12.5, color: Volt.muted),
+                ),
+                const VoltGap(h: 18),
+                const VoltEyebrow("TARGET AUDIENCE", color: Volt.muted),
+                const VoltGap(h: 8),
+                Row(
+                  children: [
+                    Expanded(child: _buildTargetChip("ALL")),
+                    const VoltGap(w: 8),
+                    Expanded(child: _buildTargetChip("PLAYERS")),
+                    const VoltGap(w: 8),
+                    Expanded(child: _buildTargetChip("OWNERS")),
+                  ],
+                ),
+                const VoltGap(h: 18),
+                const VoltEyebrow("TRANSMISSION TITLE", color: Volt.muted),
+                const VoltGap(h: 8),
+                VoltField(
+                  controller: _broadcastTitleController,
+                  hint: "e.g., SERVER MAINTENANCE",
+                  icon: Icons.campaign_outlined,
+                  textCapitalization: TextCapitalization.characters,
+                ),
+                const VoltGap(h: 14),
+                const VoltEyebrow("MESSAGE PAYLOAD", color: Volt.muted),
+                const VoltGap(h: 8),
+                VoltField(
+                  controller: _broadcastMsgController,
+                  hint: "Type your announcement here...",
+                  maxLines: 4,
+                ),
+                const VoltGap(h: 18),
+                VoltButton(
+                  buttonLabel,
+                  height: 46,
+                  arrow: true,
+                  onTap: _fireBroadcast,
+                ),
+              ],
             ),
           ),
         ],
@@ -383,137 +767,125 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
   }
 
   Widget _buildTargetChip(String label) {
-    bool isActive = _broadcastTarget == label;
-    return GestureDetector(
+    return VoltChip(
+      label,
+      selected: _broadcastTarget == label,
+      height: 36,
       onTap: () => setState(() => _broadcastTarget = label),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        decoration: BoxDecoration(color: isActive ? Colors.black : Colors.white, border: Border.all(color: Colors.black, width: 2), borderRadius: BorderRadius.circular(8)),
-        alignment: Alignment.center,
-        child: Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: isActive ? Colors.white : Colors.black)),
-      ),
-    );
-  }
-
-  Widget _buildInputField(String label, String hint, TextEditingController controller, {int maxLines = 1}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black38)),
-        const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 3), borderRadius: BorderRadius.circular(8)),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-            decoration: InputDecoration(hintText: hint, hintStyle: const TextStyle(color: Colors.black26), border: InputBorder.none, contentPadding: const EdgeInsets.all(16)),
-          ),
-        ),
-      ],
     );
   }
 
   // ==========================================
-  // TAB 3: THE TRIBUNAL UI (UPGRADED!)
+  // TAB 3: THE TRIBUNAL UI
   // ==========================================
   Widget _buildTribunal() {
     return Column(
       children: [
-        // 🔥 1. THE NEW SEARCH BAR
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: Colors.black, width: 3),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]
-            ),
-            child: TextField(
-              onChanged: (val) => setState(() => _userSearchQuery = val.toLowerCase()),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-              decoration: const InputDecoration(
-                hintText: "SEARCH USERS BY EMAIL...",
-                hintStyle: TextStyle(color: Colors.black38),
-                prefixIcon: Icon(Icons.search, color: Colors.black),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 16),
-              ),
-            ),
+          padding: const EdgeInsets.fromLTRB(Volt.pagePad, 8, Volt.pagePad, 12),
+          child: VoltField(
+            hint: "SEARCH USERS BY EMAIL...",
+            icon: Icons.search,
+            onChanged: (val) => setState(() => _userSearchQuery = val.toLowerCase()),
           ),
         ),
-
-        // 🔥 2. THE FILTERED USER LIST
         Expanded(
           child: StreamBuilder<List<Map<String, dynamic>>>(
-            stream: ProfileRepository.watchAllUsers(),
+            stream: _allUsersStream,
             builder: (context, snapshot) {
-              if (snapshot.hasError) return const Center(child: Text("SYSTEM OFFLINE."));
-              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    "SYSTEM OFFLINE.",
+                    style: Volt.body(size: 13, color: Volt.red, weight: FontWeight.w800),
+                  ),
+                );
+              }
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Volt.volt, strokeWidth: 3),
+                );
+              }
 
-              var allUsers = snapshot.data ?? [];
-              
-              // Apply Local Search Filter
-              var filteredUsers = allUsers.where((data) {
-                String email = (data['email'] ?? '').toLowerCase();
+              final allUsers = snapshot.data ?? [];
+              final filteredUsers = allUsers.where((data) {
+                final email = (data['email'] ?? '').toString().toLowerCase();
                 return email.contains(_userSearchQuery);
               }).toList();
 
               if (filteredUsers.isEmpty) {
-                return const Center(child: Text("NO PERSONNEL FOUND.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.black26, fontSize: 18)));
+                return Center(
+                  child: Text(
+                    "NO PERSONNEL FOUND.",
+                    style: Volt.display(size: 20, color: Volt.muted),
+                  ),
+                );
               }
 
-              return ListView.builder(
-                padding: const EdgeInsets.all(24),
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(Volt.pagePad, 0, Volt.pagePad, 20),
                 itemCount: filteredUsers.length,
+                separatorBuilder: (_, _) => const VoltGap(h: 10),
                 itemBuilder: (context, index) {
-                  var data = filteredUsers[index];
-                  bool isBanned = data['isBanned'] ?? false;
-                  String rawRole = (data['role'] ?? 'player').toString().toUpperCase();
-                  
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isBanned ? Colors.black12 : Colors.white, 
-                      border: Border.all(color: Colors.black, width: 3), 
-                      borderRadius: BorderRadius.circular(12)
-                    ),
+                  final data = filteredUsers[index];
+                  final bool isBanned = data['isBanned'] ?? false;
+                  final String rawRole =
+                      (data['role'] ?? 'player').toString().toUpperCase();
+                  final String email = (data['email'] ?? 'Unknown').toString();
+                  final String initial = email.isNotEmpty ? email[0].toUpperCase() : '?';
+
+                  final Color avatarColor = isBanned
+                      ? Volt.muted
+                      : (rawRole == 'ADMIN' || rawRole == 'STAFF')
+                          ? Volt.volt
+                          : rawRole == 'FIELD_OWNER'
+                              ? Volt.heatTint
+                              : Volt.squadBlueTint;
+
+                  return VoltPanel(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        VoltAvatar(initial, color: avatarColor, size: 38),
+                        const VoltGap(w: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                data['email'] ?? 'Unknown', 
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900, 
-                                  fontSize: 16, 
-                                  color: isBanned ? Colors.black54 : Colors.black, 
-                                  decoration: isBanned ? TextDecoration.lineThrough : null
-                                )
+                                email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Volt.body(
+                                  size: 13.5,
+                                  color: isBanned ? Volt.muted : Volt.ink,
+                                  weight: FontWeight.w700,
+                                ).copyWith(
+                                  decoration:
+                                      isBanned ? TextDecoration.lineThrough : null,
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              
-                              // 🔥 3. THE MULTI-BADGE ROW
+                              const VoltGap(h: 6),
                               Wrap(
                                 spacing: 6,
                                 runSpacing: 6,
-                                children: _buildUserBadges(rawRole),
-                              )
+                                children: _buildUserBadges(rawRole, isBanned: isBanned),
+                              ),
                             ],
                           ),
                         ),
+                        const VoltGap(w: 8),
                         Switch(
                           value: isBanned,
-                          activeColor: Colors.redAccent,
-                          inactiveThumbColor: Colors.black,
-                          inactiveTrackColor: Colors.black12,
-                          onChanged: (val) => _toggleUserBan(filteredUsers[index]['id'].toString(), !val),
-                        )
+                          activeThumbColor: Volt.onVolt,
+                          activeTrackColor: Volt.volt,
+                          inactiveThumbColor: Volt.muted,
+                          inactiveTrackColor: Volt.surface2,
+                          trackOutlineColor:
+                              WidgetStateProperty.all(Volt.hairlineStrong),
+                          onChanged: (val) =>
+                              _toggleUserBan(data['id'].toString(), !val),
+                        ),
                       ],
                     ),
                   );
@@ -526,32 +898,21 @@ class _HQDashboardScreenState extends State<HQDashboardScreen> {
     );
   }
 
-  // Helper function to build the dynamic roles
-  List<Widget> _buildUserBadges(String role) {
-    List<Widget> badges = [];
+  List<Widget> _buildUserBadges(String role, {required bool isBanned}) {
+    final List<Widget> badges = [
+      const VoltTag("PLAYER", tone: VoltTagTone.blue),
+    ];
 
-    // EVERYONE is fundamentally a player in the app
-    badges.add(_buildRoleBadge("PLAYER", const Color(0xFF4169E1)));
-
-    // Stack their specific authority role next to it
     if (role == 'FIELD_OWNER') {
-      badges.add(_buildRoleBadge("FIELD OWNER", const Color(0xFFFF6B00)));
+      badges.add(const VoltTag("FIELD OWNER", tone: VoltTagTone.orange));
     } else if (role == 'STAFF' || role == 'ADMIN') {
-      badges.add(_buildRoleBadge(role, const Color(0xFF39B54A)));
+      badges.add(VoltTag(role, tone: VoltTagTone.volt));
+    }
+
+    if (isBanned) {
+      badges.add(const VoltTag("SUSPENDED", tone: VoltTagTone.red));
     }
 
     return badges;
-  }
-
-  Widget _buildRoleBadge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color, 
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Colors.black, width: 1.5) // Adds that brutalist crunch
-      ),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 9, color: Colors.white, letterSpacing: 0.5)),
-    );
   }
 }
