@@ -34,14 +34,40 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
     );
+    const admin = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
 
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData?.user) return json({ error: "Not authenticated" }, 401);
 
     const body = await req.json();
-    const { matchId, team, position, price, playerName, playerEmail } = body ?? {};
-    if (!matchId || !team || !position || typeof price !== "number") {
-      return json({ error: "matchId, team, position and price are required" }, 400);
+    const { matchId, team, position, playerName, playerEmail } = body ?? {};
+    if (!matchId || !team || !position) {
+      return json({ error: "matchId, team, and position are required" }, 400);
+    }
+
+    // Read authoritative price and match state server-side (never trust client price).
+    const { data: match, error: matchError } = await admin
+      .from("matches")
+      .select("price_per_player, is_ended")
+      .eq("id", matchId)
+      .maybeSingle();
+    if (matchError) {
+      if (matchError.code === "22P02") return json({ error: "MATCH NOT FOUND" }, 404);
+      return json({ error: "FAILED TO LOAD MATCH", detail: matchError.message }, 500);
+    }
+    if (!match) {
+      return json({ error: "MATCH NOT FOUND" }, 404);
+    }
+    if (match.is_ended) {
+      return json({ error: "MATCH ALREADY ENDED" }, 409);
+    }
+
+    const price = Number(match.price_per_player);
+    if (!Number.isFinite(price) || price < 0) {
+      return json({ error: "INVALID MATCH PRICE" }, 500);
     }
 
     // Same fee math as the checkout screen:
@@ -51,15 +77,7 @@ Deno.serve(async (req) => {
     const totalAmount = price + toyyibPayFee + jombolaPlayerFee;
     const amountInCents = Math.round(totalAmount * 100);
 
-    // Look the secret up leniently (exact name first, then any case variation)
-    // and record what we saw so a missing secret is easy to diagnose.
-    const toyyEnv = (() => {
-      try {
-        return Object.keys(Deno.env.toObject()).filter((k) => k.toUpperCase().includes("TOYY"));
-      } catch (_) {
-        return [] as string[];
-      }
-    })();
+    // Look the secret up leniently (exact name first, then any case variation).
     const envVar = (name: string): string => {
       const direct = Deno.env.get(name);
       if (direct && direct.trim()) return direct.trim();
@@ -88,11 +106,12 @@ Deno.serve(async (req) => {
       billCallbackUrl: `${supabaseUrl}/functions/v1/toyyibpay-callback`,
       billExternalReferenceNo: String(matchId),
       billTo: playerName || "JomBola Player",
-      billEmail: playerEmail || userData.user.email,
+      billEmail: playerEmail || userData.user.email || "",
       billPhone: "0123456789",
     });
 
-    const baseUrl = Deno.env.get("TOYYIBPAY_BASE_URL") ?? "https://dev.toyyibpay.com";
+    const baseUrl = (envVar("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com")
+      .replace(/\/+$/, "");
     const res = await fetch(`${baseUrl}/index.php/api/createBill`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -106,23 +125,24 @@ Deno.serve(async (req) => {
       return json({
         error: "ToyyibPay refused to create the bill",
         detail: data,
-        diag: {
-          secretKeyPresent: secretKey.length > 0,
-          categoryCodePresent: categoryCode.length > 0,
-          toyyibpayEnvNamesFound: toyyEnv,
-        },
       }, 502);
     }
 
-    await supabase.from("payments").insert({
+    const { error: insertError } = await admin.from("payments").insert({
       bill_code: billCode,
       match_id: matchId,
       user_id: userData.user.id,
       team,
       position,
-      amount: totalAmount,
+      amount: amountInCents / 100,
       status: "pending",
     });
+    if (insertError) {
+      return json({
+        error: "PAYMENT LEDGER INSERT FAILED",
+        detail: insertError.message,
+      }, 500);
+    }
 
     return json({ billCode, billUrl: `${baseUrl}/${billCode}` });
   } catch (err) {
