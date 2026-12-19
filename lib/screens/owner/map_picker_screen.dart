@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:latlong2/latlong.dart';
+
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class MapPickerScreen extends StatefulWidget {
   final LatLng initialCenter;
@@ -10,7 +14,7 @@ class MapPickerScreen extends StatefulWidget {
   const MapPickerScreen({super.key, required this.initialCenter});
 
   @override
-  _MapPickerScreenState createState() => _MapPickerScreenState();
+  State<MapPickerScreen> createState() => _MapPickerScreenState();
 }
 
 class _MapPickerScreenState extends State<MapPickerScreen> {
@@ -53,9 +57,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     } catch (e) {
       setState(() => _isSearching = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
             content: Text("RADAR INTERFERENCE. TRY AGAIN."),
-            backgroundColor: Colors.redAccent));
+            backgroundColor: Volt.red,
+          ),
+        );
       }
     }
   }
@@ -74,19 +81,26 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
+      backgroundColor: Volt.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("DROP ARENA PIN",
-            style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                letterSpacing: -1)),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Volt.canvas,
+        elevation: 0,
+        foregroundColor: Volt.ink,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: VoltIconButton(
+              Icons.arrow_back,
+              size: 38,
+              onTap: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: const VoltTitle('DROP ARENA PIN', size: 22),
       ),
       body: Stack(
         children: [
-          // 1. THE MAP — now using Google Maps tiles ✅
+          // 1. THE MAP — kept intact
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
@@ -100,7 +114,6 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             ),
             children: [
               TileLayer(
-                // ✅ Google Maps tiles — full detail, no API key needed
                 urlTemplate:
                     'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
                 subdomains: const ['0', '1', '2', '3'],
@@ -112,7 +125,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           const Center(
             child: Padding(
               padding: EdgeInsets.only(bottom: 40.0),
-              child: Icon(Icons.location_on, size: 50, color: Colors.redAccent),
+              child: Icon(Icons.location_on, size: 50, color: Volt.heat),
             ),
           ),
 
@@ -123,85 +136,102 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             right: 16,
             child: Column(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.black, width: 3),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black, offset: Offset(4, 4))
-                      ]),
+                VoltPanel(
+                  padding: EdgeInsets.zero,
                   child: TextField(
                     controller: _searchController,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 14),
+                    cursorColor: Volt.volt,
+                    style: Volt.body(
+                      size: 13.5,
+                      color: Volt.ink,
+                      weight: FontWeight.w600,
+                    ),
                     textInputAction: TextInputAction.search,
                     onSubmitted: _searchLocation,
                     decoration: InputDecoration(
+                      filled: false,
                       hintText: "Search city, arena, or street...",
-                      hintStyle: const TextStyle(color: Colors.black38),
-                      prefixIcon:
-                          const Icon(Icons.search, color: Colors.black),
+                      hintStyle: Volt.body(
+                        size: 13,
+                        color: Volt.muted,
+                        weight: FontWeight.w600,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: Volt.muted,
+                      ),
                       suffixIcon: _isSearching
                           ? const Padding(
-                              padding: EdgeInsets.all(12.0),
+                              padding: EdgeInsets.all(14.0),
                               child: SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                      color: Colors.black, strokeWidth: 2)))
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  color: Volt.volt,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
                           : IconButton(
-                              icon: const Icon(Icons.close, color: Colors.black),
+                              icon: const Icon(Icons.close, color: Volt.muted),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchResults.clear());
-                              }),
+                              },
+                            ),
                       border: InputBorder.none,
-                      contentPadding:
-                          const EdgeInsets.symmetric(vertical: 16),
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                   ),
                 ),
 
                 // SEARCH RESULTS DROPDOWN
                 if (_searchResults.isNotEmpty)
-                  Container(
-                    margin: const EdgeInsets.only(top: 8.0),
-                    constraints: const BoxConstraints(maxHeight: 250),
-                    decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.black, width: 3),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: const [
-                          BoxShadow(color: Colors.black, offset: Offset(4, 4))
-                        ]),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: _searchResults.length,
-                      separatorBuilder: (context, index) => const Divider(
-                          color: Colors.black, height: 0, thickness: 2),
-                      itemBuilder: (context, index) {
-                        var result = _searchResults[index];
-                        return ListTile(
-                          title: Text(
-                              result['display_name'] ?? 'Unknown Location',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 12),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis),
-                          leading: const Icon(Icons.location_city,
-                              color: Colors.black),
-                          onTap: () {
-                            double lat =
-                                double.parse(result['lat'].toString());
-                            double lon =
-                                double.parse(result['lon'].toString());
-                            _flyToLocation(lat, lon);
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: VoltPanel(
+                      padding: EdgeInsets.zero,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 250),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: _searchResults.length,
+                          separatorBuilder: (context, index) => const Divider(
+                            color: Volt.hairline,
+                            height: 1,
+                          ),
+                          itemBuilder: (context, index) {
+                            var result = _searchResults[index];
+                            return ListTile(
+                              title: Text(
+                                result['display_name'] ?? 'Unknown Location',
+                                style: Volt.body(
+                                  size: 12,
+                                  color: Volt.ink,
+                                  weight: FontWeight.w600,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              leading: const Icon(
+                                Icons.location_city_outlined,
+                                color: Volt.volt,
+                              ),
+                              onTap: () {
+                                double lat =
+                                    double.parse(result['lat'].toString());
+                                double lon =
+                                    double.parse(result['lon'].toString());
+                                _flyToLocation(lat, lon);
+                              },
+                            );
                           },
-                        );
-                      },
+                        ),
+                      ),
                     ),
-                  )
+                  ),
               ],
             ),
           ),
@@ -209,29 +239,15 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           // 4. CONFIRM BUTTON
           Positioned(
             bottom: 24,
-            left: 24,
-            right: 24,
-            child: GestureDetector(
+            left: Volt.pagePad,
+            right: Volt.pagePad,
+            child: VoltButton(
+              'CONFIRM FIELD LOCATION',
+              arrow: true,
+              height: 56,
               onTap: () => Navigator.pop(context, _currentCenter),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                decoration: BoxDecoration(
-                    color: const Color(0xFF39B54A),
-                    border: Border.all(color: Colors.black, width: 4),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black, offset: Offset(6, 6))
-                    ]),
-                alignment: Alignment.center,
-                child: const Text("CONFIRM FIELD LOCATION",
-                    style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        color: Colors.black,
-                        letterSpacing: 1)),
-              ),
             ),
-          )
+          ),
         ],
       ),
     );

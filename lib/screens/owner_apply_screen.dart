@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../data/profile_repository.dart';
 import '../data/supabase_client.dart';
 import '../services/authentication_service.dart';
+import '../theme/volt.dart';
+import '../widgets/volt.dart';
 
 class OwnerApplyScreen extends StatefulWidget {
+  const OwnerApplyScreen({super.key});
+
   @override
-  _OwnerApplyScreenState createState() => _OwnerApplyScreenState();
+  State<OwnerApplyScreen> createState() => _OwnerApplyScreenState();
 }
 
 class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
@@ -14,7 +19,12 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
 
   Future<void> _submitApplication() async {
     if (_businessNameController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("WE NEED A BUSINESS NAME!"), backgroundColor: Colors.redAccent));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("WE NEED A BUSINESS NAME!"),
+          backgroundColor: Volt.red,
+        ),
+      );
       return;
     }
 
@@ -24,23 +34,33 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
     setState(() => _isSubmitting = true);
 
     try {
-      // 🔥 Upgrade their account!
+      // Upgrade their account!
       await ProfileRepository.updateUser(user.uid, {
         'role': 'field_owner',
         'businessName': _businessNameController.text.trim().toUpperCase(),
-        'isApproved': false, // 🔒 LOCK IT DOWN: Admin must approve them!
+        'isApproved': false, // Admin must approve them
       });
 
       if (mounted) {
-        // Go back to the Player Screen. The Drawer will now say "HQ PENDING APPROVAL"
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("APPLICATION SENT TO HQ!"), backgroundColor: Color(0xFFFF6B00)) // Orange
+          const SnackBar(
+            content: Text(
+              "APPLICATION SENT TO HQ!",
+              style: TextStyle(color: Volt.onVolt),
+            ),
+            backgroundColor: Volt.volt,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}"), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: ${errorMessage(e)}"),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isSubmitting = false);
       }
     }
@@ -49,51 +69,105 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFF6B00), // Orange for Business
-        title: const Text("PARTNER WITH US", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1, color: Colors.black)),
-        centerTitle: false,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: Colors.black, height: 4.0)),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.handshake, size: 80, color: Colors.black),
-            const SizedBox(height: 20),
-            const Text("BECOME AN\nARENA BOSS.", style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: -1.5, height: 1.0)),
-            const SizedBox(height: 16),
-            const Text("Upgrade your account to host matches, manage fields, and collect revenue directly through JomBola.", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black54)),
-            const SizedBox(height: 40),
-            
-            Container(
-              decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 3), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-              child: TextField(
-                controller: _businessNameController,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-                decoration: const InputDecoration(hintText: "Registered Business Name", prefixIcon: Icon(Icons.business, color: Colors.black), border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 20)),
-              ),
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Volt.pagePad,
+              vertical: 16,
             ),
-            
-            const SizedBox(height: 40),
-
-            _isSubmitting
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFFFF6B00), strokeWidth: 5))
-                : GestureDetector(
-                    onTap: _submitApplication,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      decoration: BoxDecoration(color: const Color(0xFFFF6B00), border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))]),
-                      alignment: Alignment.center,
-                      child: const Text("SUBMIT APPLICATION", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: Colors.black, letterSpacing: 1.0)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
                     ),
+                    const VoltGap(w: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VoltEyebrow('PARTNER WITH US'),
+                          VoltGap(h: 4),
+                          VoltTitle('OWNER APPLY', size: 27),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const VoltGap(h: 24),
+
+                // Hero card
+                VoltCard(
+                  watermark: 'HQ',
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: Volt.voltDim,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Volt.hairlineStrong),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.handshake_outlined,
+                          size: 26,
+                          color: Volt.volt,
+                        ),
+                      ),
+                      const VoltGap(h: 20),
+                      const VoltTitle('BECOME AN', size: 42),
+                      const VoltTitle(
+                        'ARENA BOSS.',
+                        size: 42,
+                        color: Volt.volt,
+                      ),
+                      const VoltGap(h: 14),
+                      Text(
+                        'Upgrade your account to host matches, manage fields, and collect revenue directly through JomBola.',
+                        style: Volt.body(
+                          size: 13,
+                          color: Volt.muted,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
                   ),
-          ],
+                ),
+
+                const VoltGap(h: 28),
+                const VoltSectionHeader('BUSINESS DETAILS'),
+                const VoltGap(h: 12),
+
+                VoltField(
+                  controller: _businessNameController,
+                  hint: 'Registered Business Name',
+                  icon: Icons.business_outlined,
+                  textCapitalization: TextCapitalization.characters,
+                ),
+
+                const VoltGap(h: 24),
+
+                VoltButton(
+                  'SUBMIT APPLICATION',
+                  onTap: _submitApplication,
+                  arrow: true,
+                  height: 58,
+                  busy: _isSubmitting,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

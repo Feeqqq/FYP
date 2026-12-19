@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 
 class OwnerStatsScreen extends StatelessWidget {
   final JomBolaUser user;
@@ -10,172 +13,314 @@ class OwnerStatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: const Text("ARENA ANALYTICS.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -1)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(4.0), child: Container(color: const Color(0xFF39B54A), height: 4.0)),
-      ),
-      body: StreamBuilder<List<Map<String, dynamic>>>(
-        // 🔥 THE DATA ENGINE: Fetch only matches owned by this specific user
-        stream: MatchRepository.watchByOwner(user.uid),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) return const Center(child: Text("RADAR INTERFERENCE.", style: TextStyle(fontWeight: FontWeight.w900)));
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
-
-          var matches = snapshot.data ?? [];
-
-          // --- THE MATHEMATICS ENGINE ---
-          double totalRevenue = 0.0;
-          int totalPlayersHosted = 0;
-          int totalCapacityOffered = 0;
-          int matchesHosted = matches.length;
-
-          for (var data in matches) {
-            // Extract raw data safely
-            final financials = data['financials'];
-            final double earned = financials is Map
-                ? ((financials['total_payable_to_owner'] ?? 0) as num).toDouble()
-                : 0.0;
-            List joinedPlayers = data['joinedPlayers'] ?? [];
-            int slots = data['totalSlots'] ?? 0;
-
-            // Calculate metrics
-            totalRevenue += earned;
-            totalPlayersHosted += joinedPlayers.length;
-            totalCapacityOffered += slots;
-          }
-
-          // Calculate Fill Rate (Occupancy Percentage)
-          double fillRate = totalCapacityOffered > 0 ? (totalPlayersHosted / totalCapacityOffered) * 100 : 0.0;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("FINANCIAL\nOVERVIEW.", style: TextStyle(fontSize: 45, fontWeight: FontWeight.w900, letterSpacing: -2, height: 1.0, color: Colors.black)),
-                const SizedBox(height: 8),
-                const Text("LIVE TELEMETRY FROM YOUR ARENAS.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.black54, letterSpacing: 1)),
-                const SizedBox(height: 32),
-
-                // 🔥 1. THE DOPAMINE CARD (GROSS REVENUE)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF39B54A), // Money Green
-                    border: Border.all(color: Colors.black, width: 4),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(8, 8))],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Volt.pagePad,
+                  14,
+                  Volt.pagePad,
+                  8,
+                ),
+                child: Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const VoltGap(w: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text("GROSS VOLUME (RM)", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black, letterSpacing: 1)),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(4)),
-                            child: const Text("ALL TIME", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.white)),
-                          )
+                          VoltEyebrow('ARENA ANALYTICS'),
+                          VoltGap(h: 4),
+                          VoltTitle('FINANCIAL OVERVIEW.', size: 27),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        totalRevenue.toStringAsFixed(2), 
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 56, letterSpacing: -2, height: 1.0, color: Colors.black)
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // 🔥 2. THE TACTICAL GRID
-                const Text("PERFORMANCE METRICS", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.black38, letterSpacing: 1)),
-                const SizedBox(height: 16),
-                
-                Row(
-                  children: [
-                    Expanded(child: _buildMetricCard("TOTAL MATCHES", matchesHosted.toString(), Icons.sports_soccer, Colors.white)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildMetricCard("PLAYERS DEPLOYED", totalPlayersHosted.toString(), Icons.group, const Color(0xFFFFD700))),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                
-                // 🔥 3. THE OPTIMIZATION METRIC
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.black, width: 4),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(color: const Color(0xFF4169E1), border: Border.all(color: Colors.black, width: 3), shape: BoxShape.circle),
-                        child: const Icon(Icons.pie_chart, color: Colors.white, size: 28),
+              ),
+
+              Expanded(
+                child: StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: MatchRepository.watchByOwner(user.uid),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Volt.pagePad),
+                          child: const VoltTitle(
+                            'RADAR INTERFERENCE.',
+                            size: 22,
+                            color: Volt.red,
+                          ),
+                        ),
+                      );
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Volt.volt),
+                      );
+                    }
+
+                    var matches = snapshot.data ?? [];
+
+                    double totalRevenue = 0.0;
+                    int totalPlayersHosted = 0;
+                    int totalCapacityOffered = 0;
+                    int matchesHosted = matches.length;
+
+                    for (var data in matches) {
+                      final financials = data['financials'];
+                      final double earned = financials is Map
+                          ? ((financials['total_payable_to_owner'] ?? 0) as num)
+                              .toDouble()
+                          : 0.0;
+                      List joinedPlayers = data['joinedPlayers'] ?? [];
+                      int slots = data['totalSlots'] ?? 0;
+
+                      totalRevenue += earned;
+                      totalPlayersHosted += joinedPlayers.length;
+                      totalCapacityOffered += slots;
+                    }
+
+                    double fillRate = totalCapacityOffered > 0
+                        ? (totalPlayersHosted / totalCapacityOffered) * 100
+                        : 0.0;
+
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Volt.pagePad,
+                        vertical: 12,
                       ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text("AVERAGE FILL RATE", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Colors.black54, letterSpacing: 1)),
-                            const SizedBox(height: 4),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            "LIVE TELEMETRY FROM YOUR ARENAS.",
+                            style: Volt.eyebrow(color: Volt.muted),
+                          ),
+                          const VoltGap(h: 18),
+
+                          // Volt hero revenue card
+                          Container(
+                            padding: const EdgeInsets.all(22),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(Volt.rCard),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Volt.volt, Volt.voltDark],
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("${fillRate.toStringAsFixed(1)}%", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 32, letterSpacing: -1, height: 1.0)),
-                                const SizedBox(width: 8),
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 4.0),
-                                  child: Text("($totalPlayersHosted / $totalCapacityOffered slots)", style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black38)),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const VoltEyebrow(
+                                      'GROSS VOLUME (RM)',
+                                      color: Volt.onVolt,
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Volt.onVolt,
+                                        borderRadius:
+                                            BorderRadius.circular(Volt.rPill),
+                                      ),
+                                      child: Text(
+                                        'ALL TIME',
+                                        style: Volt.body(
+                                          size: 9,
+                                          color: Volt.volt,
+                                          weight: FontWeight.w800,
+                                          letterSpacing: 1.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const VoltGap(h: 14),
+                                VoltNumber(
+                                  totalRevenue.toStringAsFixed(2),
+                                  size: 56,
+                                  color: Volt.onVolt,
+                                ),
+                                const VoltGap(h: 8),
+                                Text(
+                                  'FROM LEDGER · $matchesHosted MATCHES',
+                                  style: Volt.body(
+                                    size: 10,
+                                    color: Volt.onVolt.withValues(alpha: 0.6),
+                                    weight: FontWeight.w700,
+                                    letterSpacing: 1.1,
+                                  ),
                                 ),
                               ],
                             ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
+                          ),
+
+                          const VoltGap(h: 24),
+                          const VoltSectionHeader('PERFORMANCE METRICS'),
+                          const VoltGap(h: 12),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildMetricCard(
+                                  "TOTAL MATCHES",
+                                  matchesHosted.toString(),
+                                  Icons.sports_soccer_outlined,
+                                  Volt.ink,
+                                ),
+                              ),
+                              const VoltGap(w: 12),
+                              Expanded(
+                                child: _buildMetricCard(
+                                  "PLAYERS DEPLOYED",
+                                  totalPlayersHosted.toString(),
+                                  Icons.group_outlined,
+                                  Volt.volt,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const VoltGap(h: 14),
+
+                          // Fill rate card
+                          VoltCard(
+                            watermark: '${fillRate.round()}%',
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: Volt.squadBlueDim,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Volt.squadBlue,
+                                        ),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.pie_chart_outline,
+                                        color: Volt.squadBlueTint,
+                                        size: 24,
+                                      ),
+                                    ),
+                                    const VoltGap(w: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const VoltEyebrow(
+                                            'AVERAGE FILL RATE',
+                                            color: Volt.muted,
+                                          ),
+                                          const VoltGap(h: 6),
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.baseline,
+                                            textBaseline:
+                                                TextBaseline.alphabetic,
+                                            children: [
+                                              VoltNumber(
+                                                '${fillRate.toStringAsFixed(1)}%',
+                                                size: 36,
+                                              ),
+                                              const VoltGap(w: 8),
+                                              Flexible(
+                                                child: Text(
+                                                  '($totalPlayersHosted / $totalCapacityOffered slots)',
+                                                  style: Volt.body(
+                                                    size: 11,
+                                                    color: Volt.muted,
+                                                    weight: FontWeight.w700,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const VoltGap(h: 16),
+                                VoltProgress(fillRate / 100),
+                              ],
+                            ),
+                          ),
+
+                          const VoltGap(h: 28),
+                        ],
+                      ),
+                    );
+                  },
                 ),
-                
-                const SizedBox(height: 48), // Bottom padding
-              ],
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildMetricCard(String title, String value, IconData icon, Color bgColor) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border.all(color: Colors.black, width: 4),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))],
-      ),
+  Widget _buildMetricCard(
+    String title,
+    String value,
+    IconData icon,
+    Color valueColor,
+  ) {
+    return VoltPanel(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.black, size: 28),
-          const SizedBox(height: 16),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 36, letterSpacing: -1, height: 1.0, color: Colors.black)),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, color: Colors.black54, letterSpacing: 1)),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Volt.surface2,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Volt.hairline),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: Volt.ink, size: 18),
+          ),
+          const VoltGap(h: 16),
+          VoltNumber(value, size: 38, color: valueColor),
+          const VoltGap(h: 6),
+          Text(
+            title.toUpperCase(),
+            style: Volt.body(
+              size: 9.5,
+              color: Volt.muted,
+              weight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
+          ),
         ],
       ),
     );

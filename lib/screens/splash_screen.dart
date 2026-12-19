@@ -1,20 +1,25 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
 import 'dart:async';
 
-// --- YOUR APP IMPORTS ---
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+
+// --- APP IMPORTS ---
 import '../models/user_model.dart';
 import '../services/authentication_service.dart';
+import '../theme/volt.dart';
+import '../widgets/volt.dart';
 import 'login_screen.dart';
-import 'player/player_home_screen.dart'; // The Green Feed
+import 'player/player_home_screen.dart';
 import 'owner/owner_dashboard.dart';
 import 'staff/staff_dashboard.dart';
 import 'admin/hq_dashboard_screen.dart';
 import 'admin/admin_web_dashboard.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
-  _SplashScreenState createState() => _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen> {
@@ -30,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
     });
   }
 
-  // 🔥 THE MASTER ROUTER (Symmetrical to Login Screen)
+  // MASTER ROUTER (Symmetrical to Login Screen)
   Future<void> _routeUser() async {
     try {
       JomBolaUser? user = await AuthService.getCurrentUser();
@@ -46,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       if (mounted) {
-        // 🚨 THE ROUTING INTERCEPTOR (mirrors LoginScreen)
+        // ROUTING INTERCEPTOR (mirrors LoginScreen)
         if (user.role == 'admin') {
           if (kIsWeb) {
             Navigator.pushReplacement(
@@ -93,22 +98,30 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF50D37F),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(5, (index) {
-            return const Text(
-              "'JOMBOLA'",
-              style: TextStyle(
-                fontSize: 60,
-                fontWeight: FontWeight.w900,
-                color: Colors.black,
-                letterSpacing: -2.5,
-                height: 1.0,
-              ),
-            );
-          }),
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const VoltLogoMark(size: 64),
+                const VoltGap(h: 20),
+                const VoltTitle('JOMBOLA', size: 40),
+                const VoltGap(h: 8),
+                const VoltEyebrow('OWN THE PITCH', color: Volt.muted),
+                const VoltGap(h: 36),
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Volt.volt,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

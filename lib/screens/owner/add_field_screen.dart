@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+
 import '../../data/field_repository.dart';
 import '../../data/supabase_client.dart';
 import '../../models/user_model.dart';
-
-import 'package:latlong2/latlong.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
 import 'map_picker_screen.dart';
 
 class AddFieldScreen extends StatefulWidget {
@@ -12,7 +14,7 @@ class AddFieldScreen extends StatefulWidget {
   const AddFieldScreen({super.key, required this.user});
 
   @override
-  _AddFieldScreenState createState() => _AddFieldScreenState();
+  State<AddFieldScreen> createState() => _AddFieldScreenState();
 }
 
 class _AddFieldScreenState extends State<AddFieldScreen> {
@@ -50,7 +52,8 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
     final LatLng? selectedLocation = await Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => MapPickerScreen(initialCenter: startingPoint)),
+        builder: (_) => MapPickerScreen(initialCenter: startingPoint),
+      ),
     );
 
     if (selectedLocation != null) {
@@ -61,10 +64,11 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("SATELLITE COORDINATES LOCKED.",
-                style: TextStyle(
-                    fontWeight: FontWeight.w900, color: Colors.black)),
-            backgroundColor: Color(0xFF39B54A),
+            content: Text(
+              "SATELLITE COORDINATES LOCKED.",
+              style: TextStyle(color: Volt.onVolt),
+            ),
+            backgroundColor: Volt.volt,
           ),
         );
       }
@@ -75,8 +79,9 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
     if (_nameController.text.isEmpty || _locationController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text("FILL ALL INFORMATION.",
-                style: TextStyle(fontWeight: FontWeight.w900))),
+          content: Text("FILL ALL INFORMATION."),
+          backgroundColor: Volt.red,
+        ),
       );
       return;
     }
@@ -84,10 +89,8 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
     if (_latitude == null || _longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("YOU MUST DROP A PIN ON THE MAP.",
-              style: TextStyle(
-                  fontWeight: FontWeight.w900, color: Colors.white)),
-          backgroundColor: Colors.redAccent,
+          content: Text("YOU MUST DROP A PIN ON THE MAP."),
+          backgroundColor: Volt.red,
         ),
       );
       return;
@@ -95,7 +98,6 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
 
     setState(() => _isLoading = true);
 
-    // ✅ Auto-generate Google Maps link from pin coordinates
     final String autoMapLink =
         'https://www.google.com/maps?q=$_latitude,$_longitude';
 
@@ -115,17 +117,23 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("SENT TO HQ FOR APPROVAL.",
-                style: TextStyle(fontWeight: FontWeight.w900)),
-            backgroundColor: Color(0xFF39B54A),
+            content: Text(
+              "SENT TO HQ FOR APPROVAL.",
+              style: TextStyle(color: Volt.onVolt),
+            ),
+            backgroundColor: Volt.volt,
           ),
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Error: ${errorMessage(e)}")));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: ${errorMessage(e)}"),
+            backgroundColor: Volt.red,
+          ),
+        );
         setState(() => _isLoading = false);
       }
     }
@@ -133,232 +141,150 @@ class _AddFieldScreenState extends State<AddFieldScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final hasCoords = _latitude != null && _longitude != null;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFF6B00),
-        title: const Text("NEW ARENA",
-            style:
-                TextStyle(fontWeight: FontWeight.w900, color: Colors.black)),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(4.0),
-            child: Container(color: Colors.black, height: 4.0)),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("BUILD YOUR\nEMPIRE.",
-                style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -2,
-                    height: 1.0)),
-            const SizedBox(height: 32),
-
-            _buildNeoInput(
-                controller: _nameController,
-                hint: "Arena Name (e.g. KV Rhino)",
-                icon: Icons.sports_soccer),
-            const SizedBox(height: 16),
-
-            _buildNeoInput(
-                controller: _locationController,
-                hint: "City / Area (e.g. Petaling Jaya)",
-                icon: Icons.location_city),
-            const SizedBox(height: 24),
-
-            // 🔥 RADAR PIN DROP — now the single source of truth
-            const Text("RADAR PIN DROP",
-                style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                    letterSpacing: -1)),
-            const SizedBox(height: 4),
-            const Text(
-              "Drop a pin to set your arena's location.\nThis is used for player radar AND auto-generates your Google Maps link.",
-              style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w600),
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Volt.pagePad,
+              vertical: 14,
             ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color:
-                    _latitude != null ? const Color(0xFF39B54A) : Colors.white,
-                border: Border.all(color: Colors.black, width: 3),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black, offset: Offset(4, 4))
-                ],
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    _latitude != null
-                        ? Icons.satellite_alt
-                        : Icons.map_outlined,
-                    size: 40,
-                    color:
-                        _latitude != null ? Colors.white : Colors.redAccent,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _latitude != null
-                        ? "COORDINATES LOCKED"
-                        : "GPS NOT SET",
-                    style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 18,
-                        color: _latitude != null ? Colors.white : Colors.black),
-                  ),
-                  if (_latitude != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      "LAT: ${_latitude!.toStringAsFixed(4)} | LNG: ${_longitude!.toStringAsFixed(4)}",
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 10,
-                          color: Colors.black54),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    VoltIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "📍 maps link auto-generated",
-                      style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 10,
-                          color: Colors.white.withOpacity(0.8)),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  GestureDetector(
-                    onTap: _openMapPicker,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 24),
-                      decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(8)),
-                      child: Text(
-                        _latitude != null
-                            ? "ADJUST ON MAP"
-                            : "OPEN INTERACTIVE MAP",
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            fontSize: 12,
-                            letterSpacing: 1),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 32),
-            const Text("FACILITIES",
-                style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                    letterSpacing: -1)),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: _availableFacilities
-                  .map((f) => _buildTactilePill(f))
-                  .toList(),
-            ),
-            const SizedBox(height: 60),
-
-            _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: Colors.black))
-                : GestureDetector(
-                    onTap: _submitArena,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [
-                            BoxShadow(
-                                color: Color(0xFFFF6B00),
-                                offset: Offset(6, 6))
-                          ]),
-                      alignment: Alignment.center,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    const VoltGap(w: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.send, color: Colors.white, size: 20),
-                          SizedBox(width: 8),
-                          Text("SUBMIT TO HQ",
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 18)),
+                          VoltEyebrow('NEW ARENA'),
+                          VoltGap(h: 4),
+                          VoltTitle('BUILD YOUR EMPIRE.', size: 27),
                         ],
                       ),
                     ),
+                  ],
+                ),
+
+                const VoltGap(h: 26),
+
+                VoltField(
+                  controller: _nameController,
+                  hint: 'Arena Name (e.g. KV Rhino)',
+                  icon: Icons.sports_soccer_outlined,
+                ),
+                const VoltGap(h: 12),
+                VoltField(
+                  controller: _locationController,
+                  hint: 'City / Area (e.g. Petaling Jaya)',
+                  icon: Icons.location_city_outlined,
+                ),
+
+                const VoltGap(h: 28),
+
+                const VoltSectionHeader('RADAR PIN DROP'),
+                const VoltGap(h: 6),
+                Text(
+                  "Drop a pin to set your arena's location.\nThis is used for player radar AND auto-generates your Google Maps link.",
+                  style: Volt.body(size: 12, color: Volt.muted, height: 1.5),
+                ),
+                const VoltGap(h: 12),
+
+                VoltCard(
+                  watermark: hasCoords ? 'GPS' : null,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: hasCoords ? Volt.voltDim : Volt.heatDim,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: hasCoords ? Volt.volt : Volt.heat,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          hasCoords
+                              ? Icons.satellite_alt
+                              : Icons.map_outlined,
+                          size: 26,
+                          color: hasCoords ? Volt.volt : Volt.heatTint,
+                        ),
+                      ),
+                      const VoltGap(h: 14),
+                      VoltTitle(
+                        hasCoords ? 'COORDINATES LOCKED' : 'GPS NOT SET',
+                        size: 22,
+                        color: hasCoords ? Volt.volt : Volt.ink,
+                      ),
+                      if (hasCoords) ...[
+                        const VoltGap(h: 6),
+                        Text(
+                          "LAT: ${_latitude!.toStringAsFixed(4)} | LNG: ${_longitude!.toStringAsFixed(4)}",
+                          style: Volt.eyebrow(color: Volt.muted),
+                        ),
+                        const VoltGap(h: 6),
+                        VoltTag('MAPS LINK AUTO-GENERATED',
+                            tone: VoltTagTone.volt),
+                      ],
+                      const VoltGap(h: 18),
+                      VoltButton(
+                        hasCoords ? 'ADJUST ON MAP' : 'OPEN INTERACTIVE MAP',
+                        variant: hasCoords
+                            ? VoltButtonVariant.dark
+                            : VoltButtonVariant.primary,
+                        height: 46,
+                        arrow: !hasCoords,
+                        onTap: _openMapPicker,
+                      ),
+                    ],
                   ),
-          ],
-        ),
-      ),
-    );
-  }
+                ),
 
-  Widget _buildNeoInput(
-      {required TextEditingController controller,
-      required String hint,
-      required IconData icon}) {
-    return Container(
-      decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: Colors.black, width: 3),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(color: Colors.black, offset: Offset(4, 4))
-          ]),
-      child: TextField(
-        controller: controller,
-        style:
-            const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-        decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: Icon(icon, color: Colors.black),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 18)),
-      ),
-    );
-  }
+                const VoltGap(h: 28),
+                const VoltSectionHeader('FACILITIES'),
+                const VoltGap(h: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _availableFacilities
+                      .map(
+                        (f) => VoltChip(
+                          f,
+                          selected: _selectedFacilities.contains(f),
+                          onTap: () => _toggleFacility(f),
+                        ),
+                      )
+                      .toList(),
+                ),
 
-  Widget _buildTactilePill(String facility) {
-    bool isSelected = _selectedFacilities.contains(facility);
-    return GestureDetector(
-      onTap: () => _toggleFacility(facility),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white,
-          border: Border.all(color: Colors.black, width: 3),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: isSelected
-              ? []
-              : const [
-                  BoxShadow(color: Colors.black, offset: Offset(3, 3))
-                ],
+                const VoltGap(h: 36),
+
+                VoltButton(
+                  'SUBMIT TO HQ',
+                  arrow: true,
+                  height: 58,
+                  busy: _isLoading,
+                  onTap: _submitArena,
+                ),
+                const VoltGap(h: 16),
+              ],
+            ),
+          ),
         ),
-        child: Text(facility,
-            style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 14,
-                color: isSelected ? Colors.white : Colors.black)),
       ),
     );
   }

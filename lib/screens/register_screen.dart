@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../data/supabase_client.dart';
 import '../services/authentication_service.dart';
-import 'player/player_home_screen.dart'; // The Green Feed
+import '../theme/volt.dart';
+import '../widgets/volt.dart';
+import 'player/player_home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
+
   @override
-  _RegisterScreenState createState() => _RegisterScreenState();
+  State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
@@ -15,7 +20,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("FILL OUT EVERYTHING!"), backgroundColor: Colors.redAccent));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("FILL OUT EVERYTHING!"),
+          backgroundColor: Volt.red,
+        ),
+      );
       return;
     }
 
@@ -35,14 +45,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) {
         // Drop them straight into the Battle Feed!
         Navigator.pushAndRemoveUntil(
-          context, 
-          MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: newUser)), 
-          (route) => false
+          context,
+          MaterialPageRoute(builder: (_) => PlayerHomeScreen(user: newUser)),
+          (route) => false,
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e)), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage(e)),
+            backgroundColor: Volt.red,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -52,43 +67,116 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F0),
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, iconTheme: const IconThemeData(color: Colors.black)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("JOIN THE\nSQUAD.", style: TextStyle(fontSize: 60, fontWeight: FontWeight.w900, letterSpacing: -3, height: 0.9, color: Colors.black)),
-            const SizedBox(height: 40),
-            
-            _buildNeoInput(controller: _emailController, hint: "Email Address", icon: Icons.alternate_email),
-            const SizedBox(height: 20),
-            _buildNeoInput(controller: _passwordController, hint: "Password", icon: Icons.lock_outline, isPassword: true),
-            
-            const SizedBox(height: 40),
-            _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 5))
-                : GestureDetector(
-                    onTap: _register,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      decoration: BoxDecoration(color: const Color(0xFF3A86FF), border: Border.all(color: Colors.black, width: 4), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(6, 6))]),
-                      alignment: Alignment.center,
-                      child: const Text("CREATE ACCOUNT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: 1)),
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Volt.pagePad,
+                  vertical: 16,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 32,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Header row
+                        Row(
+                          children: [
+                            VoltIconButton(
+                              Icons.arrow_back,
+                              onTap: () => Navigator.pop(context),
+                            ),
+                            const VoltGap(w: 12),
+                            const VoltLogoMark(size: 36),
+                            const VoltGap(w: 10),
+                            const VoltTitle('JOMBOLA', size: 22),
+                          ],
+                        ),
+
+                        const VoltGap(h: 48),
+
+                        const VoltEyebrow('NEW PLAYER'),
+                        const VoltGap(h: 10),
+                        const VoltTitle('JOIN THE', size: 56),
+                        const VoltTitle('SQUAD.', size: 56, color: Volt.volt),
+                        const VoltGap(h: 14),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: Text(
+                            'Create your player account to jump into open pitches and track your stats.',
+                            style: Volt.body(
+                              size: 12.5,
+                              color: Volt.muted,
+                              height: 1.55,
+                            ),
+                          ),
+                        ),
+
+                        const Spacer(),
+                        const VoltGap(h: 36),
+
+                        VoltField(
+                          controller: _emailController,
+                          hint: 'Email Address',
+                          icon: Icons.mail_outline,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const VoltGap(h: 12),
+                        VoltField(
+                          controller: _passwordController,
+                          hint: 'Password',
+                          icon: Icons.lock_outline,
+                          obscure: true,
+                        ),
+                        const VoltGap(h: 16),
+
+                        VoltButton(
+                          'CREATE ACCOUNT',
+                          onTap: _register,
+                          arrow: true,
+                          height: 58,
+                          busy: _isLoading,
+                        ),
+                        const VoltGap(h: 20),
+
+                        Text.rich(
+                          TextSpan(
+                            style: Volt.eyebrow(color: Volt.muted).copyWith(
+                              fontSize: 9.5,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            children: const [
+                              TextSpan(text: 'SECURED BY '),
+                              TextSpan(
+                                text: 'SUPABASE',
+                                style: TextStyle(color: Volt.ink),
+                              ),
+                              TextSpan(text: ' · PAYMENTS BY '),
+                              TextSpan(
+                                text: 'TOYYIBPAY',
+                                style: TextStyle(color: Volt.ink),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const VoltGap(h: 4),
+                      ],
                     ),
                   ),
-          ],
+                ),
+              );
+            },
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildNeoInput({required TextEditingController controller, required String hint, required IconData icon, bool isPassword = false}) {
-    return Container(
-      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black, width: 3), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(color: Colors.black, offset: Offset(4, 4))]),
-      child: TextField(controller: controller, obscureText: isPassword, style: const TextStyle(fontWeight: FontWeight.bold), decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon, color: Colors.black), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 20))),
     );
   }
 }
