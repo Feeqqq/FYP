@@ -24,6 +24,7 @@ class ReviewPlayersScreen extends StatefulWidget {
 
 class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
   JomBolaUser? _currentUser;
+  int _streamKey = 0;
 
   @override
   void initState() {
@@ -31,6 +32,41 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
     AuthService.getCurrentUser().then((u) {
       if (mounted) setState(() => _currentUser = u);
     });
+  }
+
+  Widget _buildSkeletonList() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Ui.hairline)),
+      ),
+      child: Column(
+        children: List.generate(3, (index) {
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Ui.hairline)),
+            ),
+            child: const Row(
+              children: [
+                UiSkeleton(width: 32, height: 32, radius: 16),
+                UiGap(w: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UiSkeleton(width: 130, height: 12, radius: 4),
+                      UiGap(h: 6),
+                      UiSkeleton(width: 80, height: 10, radius: 4),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
   }
 
   @override
@@ -44,172 +80,203 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
             children: [
               // ---- Header ----
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 14, Ui.pagePad, 12),
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 12),
                 child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('POST-MATCH'),
-                        UiGap(h: 4),
-                        UiTitle('SQUAD REVIEW', size: 34),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Squad review', size: 24),
                     ),
                   ],
                 ),
               ),
 
               Expanded(
-                child: StreamBuilder<Map<String, dynamic>?>(
-                  stream: MatchRepository.watchMatch(widget.gameId),
-                  builder: (context, matchSnap) {
-                    final currentUser = _currentUser;
-                    if (!matchSnap.hasData || currentUser == null) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
-                      );
-                    }
+                child: KeyedSubtree(
+                  key: ValueKey(_streamKey),
+                  child: StreamBuilder<Map<String, dynamic>?>(
+                    stream: MatchRepository.watchMatch(widget.gameId),
+                    builder: (context, matchSnap) {
+                      if (matchSnap.hasError) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: Ui.pagePad),
+                          child: Column(
+                            children: [
+                              UiErrorBanner(
+                                message: "Couldn't load players",
+                                detail: 'Check your connection and try again.',
+                                onRetry: () => setState(() => _streamKey++),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
 
-                    var matchData = matchSnap.data ?? {};
-                    List checkedInEmails = matchData['checkedInEmails'] ?? [];
-                    List teammates = checkedInEmails
-                        .where((email) => email != currentUser.email)
-                        .toList();
+                      final currentUser = _currentUser;
+                      if (!matchSnap.hasData || currentUser == null) {
+                        return _buildSkeletonList();
+                      }
 
-                    if (teammates.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Ui.pagePad),
-                          child: UiPanel(
-                            padding: const EdgeInsets.all(28),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.person_off_outlined,
-                                  size: 48,
-                                  color: Ui.muted,
-                                ),
-                                const UiGap(h: 14),
-                                const UiTitle(
-                                  "NO TEAMMATES TO REVIEW.",
-                                  size: 22,
-                                  align: TextAlign.center,
-                                ),
-                              ],
+                      var matchData = matchSnap.data ?? {};
+                      List checkedInEmails = matchData['checkedInEmails'] ?? [];
+                      List teammates = checkedInEmails
+                          .where((email) => email != currentUser.email)
+                          .toList();
+
+                      if (teammates.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Ui.pagePad, vertical: 8),
+                          child: UiEmptyState(
+                            title: "No teammates to review",
+                            message:
+                                "Other checked-in players from this match will appear here.",
+                          ),
+                        );
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                                Ui.pagePad, 2, Ui.pagePad, 14),
+                            child: Text(
+                              "Rate your squad at ${widget.fieldName}",
+                              style: Ui.body(size: 13, color: Ui.muted),
                             ),
                           ),
-                        ),
-                      );
-                    }
+                          Expanded(
+                            child: ListView.builder(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: Ui.pagePad),
+                              itemCount: teammates.length,
+                              itemBuilder: (context, index) {
+                                String targetEmail = teammates[index];
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                              Ui.pagePad, 8, Ui.pagePad, 16),
-                          child: UiTitle(
-                            "RATE YOUR SQUAD\nAT ${widget.fieldName.toUpperCase()}",
-                            size: 26,
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(
-                                Ui.pagePad, 0, Ui.pagePad, 24),
-                            itemCount: teammates.length,
-                            itemBuilder: (context, index) {
-                              String targetEmail = teammates[index];
-
-                              return FutureBuilder<JomBolaUser?>(
-                                future:
-                                    ProfileRepository.findByEmail(targetEmail),
-                                builder: (context, userSnap) {
-                                  if (!userSnap.hasData ||
-                                      userSnap.data == null) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  var userData = userSnap.data!;
-                                  String targetPlayerId = userData.uid;
-                                  String displayName = (userData.displayName ??
-                                          userData.email)
-                                      .toString()
-                                      .split('@')[0]
-                                      .toUpperCase();
-                                  String initial = displayName.isNotEmpty
-                                      ? displayName[0]
-                                      : 'P';
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: Material(
-                                      color: Ui.surface,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(Ui.rInner),
-                                        side: const BorderSide(
-                                            color: Ui.hairline),
-                                      ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: InkWell(
-                                        onTap: () => _showCommentDialog(
-                                          context,
-                                          targetPlayerId,
-                                          displayName,
-                                          targetEmail,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(14),
-                                          child: Row(
-                                            children: [
-                                              UiAvatar(
-                                                initial,
-                                                size: 40,
-                                                color: Ui.squadBlueTint,
-                                              ),
-                                              const UiGap(w: 14),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    UiTitle(displayName,
-                                                        size: 19),
-                                                    const UiGap(h: 2),
-                                                    const UiEyebrow(
-                                                      "TAP TO RATE",
-                                                      color: Ui.muted,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const Icon(
-                                                Icons.rate_review_outlined,
-                                                color: Ui.volt,
-                                                size: 20,
-                                              ),
-                                            ],
+                                return FutureBuilder<JomBolaUser?>(
+                                  future: ProfileRepository.findByEmail(
+                                      targetEmail),
+                                  builder: (context, userSnap) {
+                                    if (userSnap.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            top: index == 0
+                                                ? const BorderSide(
+                                                    color: Ui.hairline)
+                                                : BorderSide.none,
+                                            bottom: const BorderSide(
+                                                color: Ui.hairline),
                                           ),
                                         ),
+                                        child: const Row(
+                                          children: [
+                                            UiSkeleton(
+                                                width: 32,
+                                                height: 32,
+                                                radius: 16),
+                                            UiGap(w: 12),
+                                            UiSkeleton(
+                                                width: 120,
+                                                height: 12,
+                                                radius: 4),
+                                          ],
+                                        ),
+                                      );
+                                    }
+
+                                    if (!userSnap.hasData ||
+                                        userSnap.data == null) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    var userData = userSnap.data!;
+                                    String targetPlayerId = userData.uid;
+                                    String displayName = (userData.displayName ??
+                                            userData.email)
+                                        .toString()
+                                        .split('@')[0];
+                                    String initial = displayName.isNotEmpty
+                                        ? displayName[0].toUpperCase()
+                                        : 'P';
+
+                                    return InkWell(
+                                      onTap: () => _showCommentDialog(
+                                        context,
+                                        targetPlayerId,
+                                        displayName,
+                                        targetEmail,
                                       ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            top: index == 0
+                                                ? const BorderSide(
+                                                    color: Ui.hairline)
+                                                : BorderSide.none,
+                                            bottom: const BorderSide(
+                                                color: Ui.hairline),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            UiAvatar(initial, size: 32),
+                                            const UiGap(w: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    displayName,
+                                                    style: Ui.body(
+                                                      size: 14,
+                                                      color: Ui.ink,
+                                                      weight: FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                  const UiGap(h: 2),
+                                                  Text(
+                                                    "Tap to rate",
+                                                    style: Ui.body(
+                                                      size: 11,
+                                                      color: Ui.muted,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.chevron_right,
+                                              color: Ui.dim,
+                                              size: 18,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -240,16 +307,20 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                 borderRadius: BorderRadius.circular(Ui.rCard),
                 side: const BorderSide(color: Ui.hairline),
               ),
-              title: UiTitle("RATE $playerName", size: 26),
+              title: UiTitle("Rate $playerName", size: 18),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const UiEyebrow(
-                    "SPORTSMANSHIP RATING (REQUIRED)",
-                    color: Ui.muted,
+                  Text(
+                    "Sportsmanship rating (required)",
+                    style: Ui.body(
+                      size: 12,
+                      color: Ui.muted,
+                      weight: FontWeight.w500,
+                    ),
                   ),
-                  const UiGap(h: 12),
+                  const UiGap(h: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(5, (index) {
@@ -257,40 +328,47 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                       return GestureDetector(
                         onTap: () => setState(() => selectedRating = index + 1),
                         child: Icon(
-                          active ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: active ? Ui.volt : Ui.muted,
-                          size: 38,
+                          active
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: active ? Ui.volt : Ui.hairlineStrong,
+                          size: 34,
                         ),
                       );
                     }),
                   ),
-                  const UiGap(h: 20),
+                  const UiGap(h: 16),
+                  Text(
+                    "Comment (optional)",
+                    style: Ui.body(
+                      size: 12,
+                      color: Ui.muted,
+                      weight: FontWeight.w500,
+                    ),
+                  ),
+                  const UiGap(h: 6),
                   UiField(
                     controller: commentController,
-                    hint: "LEAVE A COMMENT",
+                    hint: "Leave a comment",
                     maxLines: 3,
                   ),
                   if (selectedRating == 0 && isSubmitting)
                     Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        "SELECT A STAR RATING.",
-                        style: Ui.body(
-                          size: 11.5,
-                          color: Ui.red,
-                          weight: FontWeight.w800,
-                        ),
+                        "Select a star rating.",
+                        style: Ui.body(size: 12, color: Ui.red),
                       ),
                     ),
                 ],
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               actions: [
                 Row(
                   children: [
                     Expanded(
                       child: UiButton(
-                        "CANCEL",
+                        "Cancel",
                         variant: UiButtonVariant.ghost,
                         height: 44,
                         onTap: () => Navigator.pop(context),
@@ -299,7 +377,7 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                     const UiGap(w: 10),
                     Expanded(
                       child: UiButton(
-                        "SUBMIT",
+                        "Submit",
                         height: 44,
                         busy: isSubmitting && selectedRating > 0,
                         onTap: isSubmitting && selectedRating > 0
@@ -340,11 +418,11 @@ class _ReviewPlayersScreenState extends State<ReviewPlayersScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        "REVIEW SECURED.",
+                                        "Review submitted.",
                                         style: Ui.body(
-                                          size: 12.5,
+                                          size: 13,
                                           color: Ui.ink,
-                                          weight: FontWeight.w800,
+                                          weight: FontWeight.w500,
                                         ),
                                       ),
                                       backgroundColor: Ui.green,

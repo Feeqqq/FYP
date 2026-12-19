@@ -19,6 +19,19 @@ class MyBookingsScreen extends StatefulWidget {
 
 class _MyBookingsScreenState extends State<MyBookingsScreen> {
   String _activeTab = "UPCOMING";
+  int _streamKey = 0;
+
+  String _cap(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return s;
+    return s[0].toUpperCase() + s.substring(1).toLowerCase();
+  }
+
+  String _teamLabel(String team) {
+    if (team.toUpperCase().contains('ORANGE')) return 'Squad Orange';
+    if (team.toUpperCase().contains('BLUE')) return 'Squad Blue';
+    return _cap(team);
+  }
 
   bool _isPastMatch(String dateStr, String timeStr) {
     try {
@@ -59,9 +72,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "NO GPS LINK AVAILABLE FOR THIS ARENA.",
-            style: Ui.body(
-                size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+            "No GPS link available for this arena.",
+            style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
           ),
           backgroundColor: Ui.surface2,
         ),
@@ -75,15 +87,37 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "COULD NOT LAUNCH GPS APP.",
-              style: Ui.body(
-                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+              "Could not launch GPS app.",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
         );
       }
     }
+  }
+
+  Widget _buildSkeletonList() {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 24),
+      itemCount: 3,
+      separatorBuilder: (_, _) => const UiGap(h: 12),
+      itemBuilder: (_, _) => const UiPanel(
+        padding: EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UiSkeleton(width: 90, height: 10, radius: 4),
+            UiGap(h: 10),
+            UiSkeleton(width: 180, height: 18, radius: 6),
+            UiGap(h: 12),
+            UiSkeleton(height: 12, radius: 4),
+            UiGap(h: 14),
+            UiSkeleton(height: 40, radius: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -97,22 +131,18 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             children: [
               // ---- Header ----
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 14, Ui.pagePad, 0),
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 0),
                 child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('PLAYER · SCHEDULE'),
-                        UiGap(h: 4),
-                        UiTitle('MY BOOKINGS', size: 36),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('My bookings', size: 24),
                     ),
                   ],
                 ),
@@ -120,100 +150,94 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
               // ---- Tab Switcher ----
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 18, Ui.pagePad, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: UiChip(
-                        "UPCOMING",
-                        height: 40,
-                        selected: _activeTab == "UPCOMING",
-                        onTap: () => setState(() => _activeTab = "UPCOMING"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        "PAST GAMES",
-                        height: 40,
-                        selected: _activeTab == "PAST",
-                        onTap: () => setState(() => _activeTab = "PAST"),
-                      ),
-                    ),
-                  ],
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 14, Ui.pagePad, 16),
+                child: UiSegmented<String>(
+                  options: const ['UPCOMING', 'PAST'],
+                  value: _activeTab,
+                  labelOf: (v) => v == 'UPCOMING' ? 'Upcoming' : 'Past games',
+                  onChanged: (val) => setState(() => _activeTab = val),
                 ),
               ),
 
               // ---- Match List ----
               Expanded(
-                child: StreamBuilder<List<Map<String, dynamic>>>(
-                  stream: MatchRepository.watchAll(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          "COMMUNICATION ERROR.",
-                          style: Ui.eyebrow(color: Ui.red),
-                        ),
-                      );
-                    }
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
-                      );
-                    }
-
-                    var allMatches = snapshot.data ?? [];
-
-                    List<Map<String, dynamic>> myMatches =
-                        allMatches.where((data) {
-                      List joined = data['joinedPlayers'] ?? [];
-                      return joined.any((p) => p is Map
-                          ? p['email'] == widget.user.email
-                          : p == widget.user.email);
-                    }).toList();
-
-                    List<Map<String, dynamic>> upcoming =
-                        myMatches.where((data) {
-                      bool isEnded = data['isEnded'] ?? false;
-                      bool isPastTime =
-                          _isPastMatch(data['date'] ?? '', data['time'] ?? '');
-                      return !isEnded && !isPastTime;
-                    }).toList();
-
-                    List<Map<String, dynamic>> past = myMatches.where((data) {
-                      bool isEnded = data['isEnded'] ?? false;
-                      bool isPastTime =
-                          _isPastMatch(data['date'] ?? '', data['time'] ?? '');
-                      return isEnded || isPastTime;
-                    }).toList();
-
-                    List<Map<String, dynamic>> displayList =
-                        _activeTab == "UPCOMING" ? upcoming : past;
-
-                    if (displayList.isEmpty) {
-                      return _buildEmptyState(_activeTab);
-                    }
-
-                    return ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                          Ui.pagePad, 4, Ui.pagePad, 24),
-                      itemCount: displayList.length,
-                      itemBuilder: (context, index) {
-                        var matchData = displayList[index];
-                        String matchId = matchData['id'].toString();
+                child: KeyedSubtree(
+                  key: ValueKey(_streamKey),
+                  child: StreamBuilder<List<Map<String, dynamic>>>(
+                    stream: MatchRepository.watchAll(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _buildBookingCard(
-                            matchData,
-                            matchId,
-                            _activeTab == "PAST",
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: Ui.pagePad),
+                          child: Column(
+                            children: [
+                              UiErrorBanner(
+                                message: "Couldn't load bookings",
+                                detail: 'Check your connection and try again.',
+                                onRetry: () => setState(() => _streamKey++),
+                              ),
+                            ],
                           ),
                         );
-                      },
-                    );
-                  },
+                      }
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return _buildSkeletonList();
+                      }
+
+                      var allMatches = snapshot.data ?? [];
+
+                      List<Map<String, dynamic>> myMatches =
+                          allMatches.where((data) {
+                        List joined = data['joinedPlayers'] ?? [];
+                        return joined.any((p) => p is Map
+                            ? p['email'] == widget.user.email
+                            : p == widget.user.email);
+                      }).toList();
+
+                      List<Map<String, dynamic>> upcoming =
+                          myMatches.where((data) {
+                        bool isEnded = data['isEnded'] ?? false;
+                        bool isPastTime =
+                            _isPastMatch(data['date'] ?? '', data['time'] ?? '');
+                        return !isEnded && !isPastTime;
+                      }).toList();
+
+                      List<Map<String, dynamic>> past =
+                          myMatches.where((data) {
+                        bool isEnded = data['isEnded'] ?? false;
+                        bool isPastTime =
+                            _isPastMatch(data['date'] ?? '', data['time'] ?? '');
+                        return isEnded || isPastTime;
+                      }).toList();
+
+                      List<Map<String, dynamic>> displayList =
+                          _activeTab == "UPCOMING" ? upcoming : past;
+
+                      if (displayList.isEmpty) {
+                        return _buildEmptyState(_activeTab);
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                            Ui.pagePad, 0, Ui.pagePad, 20),
+                        itemCount: displayList.length,
+                        itemBuilder: (context, index) {
+                          var matchData = displayList[index];
+                          String matchId = matchData['id'].toString();
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _buildBookingCard(
+                              matchData,
+                              matchId,
+                              _activeTab == "PAST",
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -252,30 +276,26 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
     String btnText;
     UiButtonVariant btnVariant;
-    bool showArrow;
 
     if (!isPast) {
-      btnText = "VIEW MATCH QR";
+      btnText = "View ticket";
       btnVariant = UiButtonVariant.primary;
-      showArrow = true;
     } else if (hasRatedAlready) {
-      btnText = "SQUAD RATED";
+      btnText = "Squad rated";
       btnVariant = UiButtonVariant.dark;
-      showArrow = false;
     } else {
-      btnText = "RATE SQUAD";
-      btnVariant = UiButtonVariant.primary;
-      showArrow = true;
+      btnText = "Rate squad";
+      btnVariant = UiButtonVariant.ghost;
     }
 
-    final isBlue = myTeam.contains("BLUE");
+    final isBlue = myTeam.toUpperCase().contains("BLUE");
     final outcomeLabel = iWon
-        ? "VICTORY"
+        ? "Won"
         : isDraw
-            ? "DRAW"
+            ? "Draw"
             : iLost
-                ? "DEFEAT"
-                : "PENDING";
+                ? "Lost"
+                : "Pending";
     final outcomeTone = iWon
         ? UiTagTone.volt
         : isDraw
@@ -285,7 +305,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 : UiTagTone.orange;
 
     return UiCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -294,68 +314,65 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               UiEyebrow(
-                (matchData['date'] ?? "TBA").toString(),
-                color: isPast ? Ui.muted : Ui.volt,
+                '${matchData['date'] ?? "TBA"} · ${matchData['time'] ?? "TBA"}',
               ),
               if (isPast && isMatchEnded)
                 Row(
                   children: [
                     UiTag(outcomeLabel, tone: outcomeTone),
                     const UiGap(w: 8),
-                    UiNumber("$blueScore - $orangeScore", size: 26),
+                    UiNumber("$blueScore - $orangeScore", size: 16),
                   ],
                 )
               else
                 UiTag(
-                  (matchData['time'] ?? "TBA").toString(),
+                  isPast ? 'Ended' : 'Booked',
                   tone: isPast ? UiTagTone.neutral : UiTagTone.volt,
                 ),
             ],
           ),
-          const UiGap(h: 12),
-          UiTitle((matchData['fieldName'] ?? "ARENA").toString(), size: 26),
-          if (!isPast) ...[
-            const UiGap(h: 10),
-            GestureDetector(
-              onTap: () => _launchGPS(context, matchData['mapLink']),
-              child: const UiTag("GET DIRECTIONS", tone: UiTagTone.blue),
+          const UiGap(h: 8),
+          UiTitle((matchData['fieldName'] ?? "Arena").toString(), size: 18),
+          const UiGap(h: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Ui.hairline),
+                bottom: BorderSide(color: Ui.hairline),
+              ),
             ),
-          ],
-          const UiGap(h: 14),
-          UiPanel(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const UiEyebrow("YOUR ASSIGNMENT", color: Ui.muted),
-                    const UiGap(h: 4),
-                    UiTitle(
-                      myTeam,
-                      size: 18,
-                      color: isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint,
+                Text(
+                  '${_teamLabel(myTeam)} · ${_cap(myPosition)}',
+                  style: Ui.body(
+                    size: 12,
+                    color: isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+                if (!isPast)
+                  GestureDetector(
+                    onTap: () => _launchGPS(context, matchData['mapLink']),
+                    child: Text(
+                      'Directions',
+                      style: Ui.body(
+                        size: 12,
+                        color: Ui.squadBlueTint,
+                        weight: FontWeight.w600,
+                      ),
                     ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    const UiEyebrow("POSITION", color: Ui.muted),
-                    const UiGap(h: 4),
-                    UiTitle(myPosition, size: 18, color: Ui.ink),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),
-          const UiGap(h: 14),
+          const UiGap(h: 12),
           UiButton(
             btnText,
             variant: btnVariant,
-            arrow: showArrow,
-            height: 48,
+            height: 44,
             onTap: () {
               if (!isPast) {
                 Navigator.push(
@@ -372,11 +389,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      "YOU ALREADY RATED THIS SQUAD.",
+                      "You already rated this squad.",
                       style: Ui.body(
-                          size: 12.5,
-                          color: Ui.ink,
-                          weight: FontWeight.w800),
+                          size: 13, color: Ui.ink, weight: FontWeight.w500),
                     ),
                     backgroundColor: Ui.surface2,
                   ),
@@ -403,35 +418,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
   Widget _buildEmptyState(String tab) {
     bool isPast = tab == "PAST";
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Ui.pagePad),
-        child: UiPanel(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isPast ? Icons.history : Icons.calendar_today_outlined,
-                size: 48,
-                color: Ui.muted,
-              ),
-              const UiGap(h: 14),
-              UiTitle(
-                isPast ? "NO ARCHIVES." : "SCHEDULE CLEAR.",
-                size: 24,
-              ),
-              const UiGap(h: 6),
-              Text(
-                isPast
-                    ? "You haven't finished any games yet."
-                    : "Head to the feed to join a squad.",
-                textAlign: TextAlign.center,
-                style: Ui.body(size: 12.5, color: Ui.muted),
-              ),
-            ],
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad, vertical: 8),
+      child: UiEmptyState(
+        title: isPast ? "No past games yet" : "No upcoming bookings",
+        message: isPast
+            ? "Finished matches and squad ratings will appear here."
+            : "Browse the feed to join an open match.",
       ),
     );
   }

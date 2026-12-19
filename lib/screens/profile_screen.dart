@@ -16,6 +16,13 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  static const _positions = [
+    'ATTACKER',
+    'MIDFIELDER',
+    'DEFENDER',
+    'GOALKEEPER',
+  ];
+
   late TextEditingController _nameController;
   String _selectedPosition = "ANY";
   bool _isLoading = false;
@@ -33,17 +40,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  String _posShortLabel(String pos) {
+    switch (pos) {
+      case 'ATTACKER':
+        return 'ATT';
+      case 'MIDFIELDER':
+        return 'MID';
+      case 'DEFENDER':
+        return 'DEF';
+      case 'GOALKEEPER':
+        return 'GK';
+      default:
+        return pos;
+    }
+  }
+
   Future<void> _saveProfile() async {
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "ENTER A PITCH NAME.",
-            style: Ui.body(
-              size: 12.5,
-              color: Ui.ink,
-              weight: FontWeight.w800,
-            ),
+            "Enter a display name.",
+            style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
           ),
           backgroundColor: Ui.surface2,
         ),
@@ -63,12 +81,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "DOSSIER UPDATED.",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              "Profile updated.",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.green,
           ),
@@ -81,11 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SnackBar(
             content: Text(
               "Error: ${errorMessage(e)}",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
@@ -107,152 +117,146 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-                Ui.pagePad, 14, Ui.pagePad, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ---- Header ----
-                Row(
+          child: Column(
+            children: [
+              // ---- Header ----
+              Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 0),
+                child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('IDENTITY'),
-                        UiGap(h: 4),
-                        UiTitle('YOUR PROFILE', size: 36),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Profile', size: 24),
                     ),
                   ],
                 ),
-                const UiGap(h: 24),
+              ),
 
-                // --- 1. LOCKED ID CARD ---
-                UiCard(
-                  padding: const EdgeInsets.all(20),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                      Ui.pagePad, 16, Ui.pagePad, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          UiAvatar(
-                            initial,
-                            size: 50,
-                            color: isOwner ? Ui.heat : Ui.volt,
-                          ),
-                          UiTag(
-                            isOwner ? "FIELD OWNER" : "PLAYER",
-                            tone: isOwner
-                                ? UiTagTone.orange
-                                : UiTagTone.volt,
-                          ),
-                        ],
-                      ),
-                      const UiGap(h: 22),
-                      const UiEyebrow(
-                        "ACCOUNT EMAIL (LOCKED)",
-                        color: Ui.muted,
-                      ),
-                      const UiGap(h: 6),
-                      Text(
-                        widget.user.email,
-                        style: Ui.body(
-                          size: 14.5,
-                          color: Ui.ink.withValues(alpha: 0.8),
-                          weight: FontWeight.w600,
+                      // --- Account Card ---
+                      UiCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                UiAvatar(initial, size: 40),
+                                const UiGap(w: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        baseName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Ui.body(
+                                          size: 15,
+                                          color: Ui.ink,
+                                          weight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const UiGap(h: 2),
+                                      Text(
+                                        widget.user.email,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Ui.body(
+                                          size: 12,
+                                          color: Ui.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                UiTag(
+                                  isOwner ? "Field owner" : "Player",
+                                  tone: isOwner
+                                      ? UiTagTone.orange
+                                      : UiTagTone.volt,
+                                ),
+                              ],
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Divider(color: Ui.hairline, height: 1),
+                            ),
+                            Text(
+                              "Display name",
+                              style: Ui.body(
+                                size: 12,
+                                color: Ui.muted,
+                                weight: FontWeight.w500,
+                              ),
+                            ),
+                            const UiGap(h: 6),
+                            UiField(
+                              controller: _nameController,
+                              hint: "Enter name",
+                              icon: Icons.badge_outlined,
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                          ],
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 18),
-                        child: Divider(color: Ui.hairline, height: 1),
+
+                      const UiGap(h: 22),
+
+                      // --- Preferred Position ---
+                      const UiSectionHeader(
+                        "Preferred position",
+                        trailing: "Future alerts",
                       ),
-                      const UiEyebrow("KNOWN AS", color: Ui.muted),
                       const UiGap(h: 10),
-                      UiField(
-                        controller: _nameController,
-                        hint: "ENTER NAME",
-                        icon: Icons.badge_outlined,
-                        textCapitalization: TextCapitalization.characters,
+                      UiSegmented<String>(
+                        options: _positions,
+                        value: _selectedPosition,
+                        labelOf: _posShortLabel,
+                        onChanged: (val) =>
+                            setState(() => _selectedPosition = val),
                       ),
+                      if (_selectedPosition == 'ANY') ...[
+                        const UiGap(h: 6),
+                        Text(
+                          "Currently set to any position.",
+                          style: Ui.body(size: 11, color: Ui.dim),
+                        ),
+                      ],
                     ],
                   ),
                 ),
+              ),
 
-                const UiGap(h: 28),
-
-                // --- 2. PREFERRED POSITION ---
-                const UiSectionHeader(
-                  "PREFERRED POSITION",
-                  trailing: "FUTURE ALERTS",
+              // --- Sticky Save Bar ---
+              Container(
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 16),
+                decoration: const BoxDecoration(
+                  color: Ui.canvas,
+                  border: Border(top: BorderSide(color: Ui.hairline)),
                 ),
-                const UiGap(h: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: UiChip(
-                        "ATTACKER",
-                        height: 46,
-                        selected: _selectedPosition == "ATTACKER",
-                        onTap: () =>
-                            setState(() => _selectedPosition = "ATTACKER"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        "MIDFIELDER",
-                        height: 46,
-                        selected: _selectedPosition == "MIDFIELDER",
-                        onTap: () =>
-                            setState(() => _selectedPosition = "MIDFIELDER"),
-                      ),
-                    ),
-                  ],
-                ),
-                const UiGap(h: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: UiChip(
-                        "DEFENDER",
-                        height: 46,
-                        selected: _selectedPosition == "DEFENDER",
-                        onTap: () =>
-                            setState(() => _selectedPosition = "DEFENDER"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        "GOALKEEPER",
-                        height: 46,
-                        selected: _selectedPosition == "GOALKEEPER",
-                        onTap: () =>
-                            setState(() => _selectedPosition = "GOALKEEPER"),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const UiGap(h: 36),
-
-                // --- 3. SAVE BUTTON ---
-                UiButton(
-                  "SAVE",
-                  arrow: true,
-                  height: 58,
+                child: UiButton(
+                  "Save",
+                  height: 48,
                   busy: _isLoading,
                   onTap: _isLoading ? null : _saveProfile,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
