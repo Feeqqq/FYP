@@ -19,9 +19,43 @@ class MatchTrackerScreen extends StatefulWidget {
 class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   String _activeTab = "CHECK-IN";
   String _searchQuery = "";
+  final TextEditingController _searchController = TextEditingController();
 
-  Map<String, Map<String, int>> _liveStats = {};
+  final Map<String, Map<String, int>> _liveStats = {};
   bool _isSavingStats = false;
+  late Stream<Map<String, dynamic>?> _matchStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _matchStream = MatchRepository.watchMatch(widget.matchId);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _retryLoad() {
+    setState(() {
+      _matchStream = MatchRepository.watchMatch(widget.matchId);
+    });
+  }
+
+  String _formatPosition(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final upper = trimmed.toUpperCase();
+    const shortCodes = {'ATT', 'MID', 'DEF', 'GK', 'ST', 'CB', 'LW', 'RW', 'CM'};
+    if (shortCodes.contains(upper)) return upper;
+    return trimmed
+        .split(RegExp(r'\s+'))
+        .map((w) => w.isEmpty
+            ? ''
+            : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+        .join(' ');
+  }
 
   Future<void> _toggleCheckIn(String email, bool isCurrentlyCheckedIn) async {
     try {
@@ -36,9 +70,8 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'CHECK-IN FAILED: $e',
-              style: Ui.body(
-                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+              'Check-in failed: $e',
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
@@ -79,9 +112,9 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "MATCH FINALIZED. RESULTS DEPLOYED.",
-              style: Ui.body(
-                  size: 12.5, color: Ui.onVolt, weight: FontWeight.w800),
+              'Match finalized. Results deployed.',
+              style:
+                  Ui.body(size: 13, color: Ui.onVolt, weight: FontWeight.w600),
             ),
             backgroundColor: Ui.green,
           ),
@@ -92,9 +125,8 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "Error: $e",
-              style: Ui.body(
-                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+              'Error: $e',
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
@@ -117,6 +149,113 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     );
   }
 
+  Widget _buildSimpleHeader({Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 8),
+      child: Row(
+        children: [
+          UiIconButton(
+            Icons.arrow_back,
+            onTap: () => Navigator.pop(context),
+          ),
+          const UiGap(w: 10),
+          const Expanded(
+            child: UiTitle('Ground control', size: 15, maxLines: 1),
+          ),
+          if (trailing != null) ...[
+            const UiGap(w: 8),
+            trailing,
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSimpleHeader(),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const UiSkeleton(width: 210, height: 12),
+                const UiGap(h: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  decoration: const BoxDecoration(
+                    border: Border.symmetric(
+                      horizontal: BorderSide(color: Ui.hairline),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          UiSkeleton(width: 72, height: 10),
+                          UiGap(h: 8),
+                          UiSkeleton(width: 36, height: 40, radius: 8),
+                        ],
+                      ),
+                      UiSkeleton(width: 56, height: 28, radius: 6),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          UiSkeleton(width: 82, height: 10),
+                          UiGap(h: 8),
+                          UiSkeleton(width: 36, height: 40, radius: 8),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const UiGap(h: 14),
+                const Row(
+                  children: [
+                    Expanded(child: UiSkeleton(height: 40, radius: 10)),
+                    UiGap(w: 10),
+                    Expanded(child: UiSkeleton(height: 40, radius: 10)),
+                  ],
+                ),
+                const UiGap(h: 20),
+                const UiSkeleton(height: 48, radius: 10),
+                const UiGap(h: 16),
+                for (int i = 0; i < 3; i++) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      children: [
+                        UiSkeleton(width: 28, height: 28, radius: 99),
+                        UiGap(w: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              UiSkeleton(width: 120, height: 12),
+                              UiGap(h: 6),
+                              UiSkeleton(width: 150, height: 10),
+                            ],
+                          ),
+                        ),
+                        UiSkeleton(width: 26, height: 26, radius: 99),
+                      ],
+                    ),
+                  ),
+                  if (i < 2) Container(height: 1, color: Ui.hairline),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,37 +263,40 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       body: UiBackground(
         child: SafeArea(
           child: StreamBuilder<Map<String, dynamic>?>(
-            stream: MatchRepository.watchMatch(widget.matchId),
+            stream: _matchStream,
             builder: (context, snapshot) {
-              if (!snapshot.hasData) {
+              if (snapshot.hasError) {
                 return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    _buildSimpleHeader(),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          Ui.pagePad, 12, Ui.pagePad, 0),
-                      child: Row(
-                        children: [
-                          UiIconButton(
-                            Icons.arrow_back,
-                            onTap: () => Navigator.pop(context),
-                          ),
-                          const UiGap(w: 12),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                UiEyebrow('STAFF · MATCH DAY'),
-                                UiGap(h: 4),
-                                UiTitle('GROUND CONTROL', size: 30),
-                              ],
-                            ),
-                          ),
-                        ],
+                      padding: const EdgeInsets.all(Ui.pagePad),
+                      child: UiErrorBanner(
+                        message: "Couldn't load match",
+                        detail: 'Check your connection and try again.',
+                        onRetry: _retryLoad,
                       ),
                     ),
-                    const Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
+                  ],
+                );
+              }
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  !snapshot.hasData) {
+                return _buildLoadingSkeleton();
+              }
+              if (!snapshot.hasData || snapshot.data == null) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildSimpleHeader(),
+                    Padding(
+                      padding: const EdgeInsets.all(Ui.pagePad),
+                      child: UiEmptyState(
+                        title: 'Match not found',
+                        message: 'This match may have been removed.',
+                        actionLabel: 'Go back',
+                        onAction: () => Navigator.pop(context),
                       ),
                     ),
                   ],
@@ -186,6 +328,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
 
               List filteredPlayers = joined.where((p) {
                 String name = (p is Map ? (p['name'] ?? p['email']) : p.toString())
+                    .toString()
                     .toUpperCase();
                 return name.contains(_searchQuery.toUpperCase());
               }).toList();
@@ -215,62 +358,16 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                 widget.matchTitle,
                 if (date.isNotEmpty) date,
                 if (time.isNotEmpty) time,
-              ].join(' · ').toUpperCase();
+              ].join(' · ');
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // ---- Header ----
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        Ui.pagePad, 12, Ui.pagePad, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            UiIconButton(
-                              Icons.arrow_back,
-                              onTap: () => Navigator.pop(context),
-                            ),
-                            const UiGap(w: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  UiEyebrow('STAFF · MATCH DAY'),
-                                  UiGap(h: 4),
-                                  UiTitle(
-                                    'GROUND CONTROL',
-                                    size: 30,
-                                    maxLines: 1,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const UiGap(w: 8),
-                            UiTag(
-                              isEnded ? 'ENDED' : 'LIVE',
-                              tone: isEnded
-                                  ? UiTagTone.neutral
-                                  : UiTagTone.live,
-                            ),
-                          ],
-                        ),
-                        const UiGap(h: 10),
-                        Text(
-                          metaLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Ui.body(
-                            size: 10,
-                            color: Ui.muted,
-                            weight: FontWeight.w800,
-                            letterSpacing: 1.4,
-                          ),
-                        ),
-                      ],
+                  _buildSimpleHeader(
+                    trailing: UiTag(
+                      isEnded ? 'Ended' : 'Live',
+                      tone: isEnded ? UiTagTone.neutral : UiTagTone.live,
                     ),
                   ),
 
@@ -278,12 +375,21 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
-                          Ui.pagePad, 4, Ui.pagePad, 16),
+                          Ui.pagePad, 0, Ui.pagePad, 20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Scoreboard card
-                          _buildScoreboardCard(
+                          Text(
+                            metaLine,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Ui.body(size: 12, color: Ui.muted),
+                          ),
+
+                          const UiGap(h: 14),
+
+                          // Scoreboard band (flat top/bottom hairlines)
+                          _buildScoreboardBand(
                             currentBlueScore,
                             currentOrangeScore,
                             arrivedPlayers,
@@ -298,9 +404,9 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                             children: [
                               Expanded(
                                 child: UiButton(
-                                  'SCAN QR',
-                                  variant: UiButtonVariant.dark,
-                                  height: 46,
+                                  'Scan QR',
+                                  variant: UiButtonVariant.ghost,
+                                  height: 40,
                                   onTap: () => _openScanner(context),
                                 ),
                               ),
@@ -308,10 +414,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                               Expanded(
                                 child: UiButton(
                                   _activeTab == "CHECK-IN"
-                                      ? 'TRACKER'
-                                      : 'CHECK-IN',
+                                      ? 'Open tracker'
+                                      : 'Check-in',
                                   variant: UiButtonVariant.ghost,
-                                  height: 46,
+                                  height: 40,
                                   onTap: () => setState(() => _activeTab =
                                       _activeTab == "CHECK-IN"
                                           ? "STATS"
@@ -321,38 +427,14 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                             ],
                           ),
 
-                          const UiGap(h: 14),
-
-                          // Tab indicator chips
-                          Row(
-                            children: [
-                              Expanded(
-                                child: UiChip(
-                                  'PLAYERS LIST',
-                                  selected: _activeTab == "CHECK-IN",
-                                  onTap: () =>
-                                      setState(() => _activeTab = "CHECK-IN"),
-                                ),
-                              ),
-                              const UiGap(w: 8),
-                              Expanded(
-                                child: UiChip(
-                                  'MATCH STATS',
-                                  selected: _activeTab == "STATS",
-                                  onTap: () =>
-                                      setState(() => _activeTab = "STATS"),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const UiGap(h: 18),
+                          const UiGap(h: 20),
 
                           // Content
                           if (joined.isEmpty)
-                            _buildEmptyState(
-                              "ROSTER EMPTY.",
-                              "No players have booked this match yet.",
+                            const UiEmptyState(
+                              title: 'No players yet',
+                              message:
+                                  'No players have booked this match yet.',
                             )
                           else if (_activeTab == "CHECK-IN")
                             _buildCheckInView(
@@ -397,81 +479,93 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     );
   }
 
-  Widget _buildScoreboardCard(
+  Widget _buildScoreboardBand(
     int blueScore,
     int orangeScore,
     int arrivedPlayers,
     int totalPlayers,
     bool isEnded,
   ) {
-    return UiCard(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: const BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: Ui.hairline),
+        ),
+      ),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
-                    const UiGap(h: 6),
+                    Text(
+                      'Squad Blue',
+                      style: Ui.body(
+                        size: 11,
+                        color: Ui.squadBlueTint,
+                        weight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const UiGap(h: 4),
                     UiNumber(
                       blueScore.toString(),
-                      size: 54,
-                      color: Ui.volt,
+                      size: 44,
+                      color: Ui.ink,
                     ),
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  isEnded ? 'FINAL\nENDED' : 'LIVE\nJUMBOTRON',
-                  textAlign: TextAlign.center,
-                  style: Ui.body(
-                    size: 9,
-                    color: Ui.muted,
-                    weight: FontWeight.w800,
-                    letterSpacing: 1.4,
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Column(
+                  children: [
+                    Text(
+                      isEnded ? 'Final' : 'Live',
+                      style: Ui.body(
+                        size: 13,
+                        color: Ui.ink,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    const UiGap(h: 2),
+                    Text(
+                      '$arrivedPlayers of $totalPlayers in',
+                      style: Ui.body(size: 11, color: Ui.muted),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const UiEyebrow('SQUAD ORANGE',
-                        color: Ui.squadOrangeTint),
-                    const UiGap(h: 6),
+                    Text(
+                      'Squad Orange',
+                      style: Ui.body(
+                        size: 11,
+                        color: Ui.squadOrangeTint,
+                        weight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const UiGap(h: 4),
                     UiNumber(
                       orangeScore.toString(),
-                      size: 54,
-                      color: Ui.squadOrangeTint,
+                      size: 44,
+                      color: Ui.ink,
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const UiGap(h: 14),
+          const UiGap(h: 12),
           UiProgress(totalPlayers == 0 ? 0 : arrivedPlayers / totalPlayers),
-          const UiGap(h: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const UiEyebrow('SQUAD ARRIVED', color: Ui.muted),
-              Text(
-                "$arrivedPlayers / $totalPlayers IN",
-                style: Ui.body(
-                  size: 10,
-                  color: Ui.ink,
-                  weight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -491,55 +585,62 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         UiField(
-          hint: 'SEARCH PLAYER...',
+          controller: _searchController,
+          hint: 'Search player',
           icon: Icons.search,
           onChanged: (val) => setState(() => _searchQuery = val),
         ),
-        const UiGap(h: 18),
+        const UiGap(h: 16),
         UiSectionHeader(
-          'CHECK-IN',
-          trailing: '$arrivedPlayers / $totalPlayers IN',
+          'Check-in',
+          trailing: '$arrivedPlayers of $totalPlayers in',
         ),
-        const UiGap(h: 12),
+        const UiGap(h: 8),
         if (squadBlue.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
-          ),
-          UiPanel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (int i = 0; i < squadBlue.length; i++) ...[
-                  if (i > 0) Container(height: 1, color: Ui.hairline),
-                  _buildCheckInRow(squadBlue[i], checkedIn, isBlue: true),
-                ],
-              ],
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: Text(
+              'Squad Blue',
+              style: Ui.body(
+                size: 12,
+                color: Ui.squadBlueTint,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
+          for (int i = 0; i < squadBlue.length; i++) ...[
+            _buildCheckInRow(squadBlue[i], checkedIn, isBlue: true),
+            Container(height: 1, color: Ui.hairline),
+          ],
           const UiGap(h: 16),
         ],
         if (squadOrange.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
-            child: UiEyebrow('SQUAD ORANGE', color: Ui.squadOrangeTint),
-          ),
-          UiPanel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (int i = 0; i < squadOrange.length; i++) ...[
-                  if (i > 0) Container(height: 1, color: Ui.hairline),
-                  _buildCheckInRow(squadOrange[i], checkedIn, isBlue: false),
-                ],
-              ],
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: Text(
+              'Squad Orange',
+              style: Ui.body(
+                size: 12,
+                color: Ui.squadOrangeTint,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
+          for (int i = 0; i < squadOrange.length; i++) ...[
+            _buildCheckInRow(squadOrange[i], checkedIn, isBlue: false),
+            if (i < squadOrange.length - 1)
+              Container(height: 1, color: Ui.hairline),
+          ],
         ],
         if (squadBlue.isEmpty && squadOrange.isEmpty)
-          _buildEmptyState(
-            "NO MATCH.",
-            "No players match \"$_searchQuery\".",
+          UiEmptyState(
+            title: 'No matching players',
+            message: 'No players match "$_searchQuery".',
+            actionLabel: 'Clear search',
+            onAction: () {
+              _searchController.clear();
+              setState(() => _searchQuery = '');
+            },
           ),
       ],
     );
@@ -553,30 +654,25 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
             ? (playerData['name'] ?? email.split('@')[0])
             : email.split('@')[0])
         .toString()
-        .toUpperCase();
-    String position = (playerData is Map &&
+        .trim();
+    String teamLabel = isBlue ? 'Squad Blue' : 'Squad Orange';
+    String rawPosition = (playerData is Map &&
             playerData['position'] != null &&
             playerData['position'].toString().trim().isNotEmpty)
-        ? playerData['position'].toString().toUpperCase()
-        : (isBlue ? 'SQUAD BLUE' : 'SQUAD ORANGE');
-    String teamLabel = isBlue ? 'SQUAD BLUE' : 'SQUAD ORANGE';
+        ? playerData['position'].toString()
+        : '';
+    String position = _formatPosition(rawPosition);
     bool isCheckedIn = checkedIn.contains(email);
     String initial = displayName.isNotEmpty ? displayName[0] : '?';
 
     return InkWell(
       onTap: () => _toggleCheckIn(email, isCheckedIn),
-      borderRadius: BorderRadius.circular(Ui.rInner),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(
           children: [
-            UiAvatar(
-              initial,
-              color: isCheckedIn
-                  ? Ui.volt
-                  : (isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint),
-            ),
-            const UiGap(w: 12),
+            UiAvatar(initial, size: 28),
+            const UiGap(w: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,46 +682,41 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Ui.body(
-                      size: 13.5,
+                      size: 13,
                       color: Ui.ink,
-                      weight: FontWeight.w700,
+                      weight: FontWeight.w500,
                     ),
                   ),
-                  const UiGap(h: 2),
+                  const UiGap(h: 1),
                   Text(
-                    position == teamLabel
-                        ? teamLabel
-                        : '$position · $teamLabel',
+                    position.isEmpty ? teamLabel : '$position · $teamLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Ui.body(
-                      size: 9.5,
-                      color: Ui.muted,
-                      weight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
+                    style: Ui.body(size: 11, color: Ui.muted),
                   ),
                 ],
               ),
             ),
             const UiGap(w: 10),
             Container(
-              width: 32,
-              height: 32,
+              width: 26,
+              height: 26,
               decoration: BoxDecoration(
-                color: isCheckedIn ? Ui.volt : Colors.transparent,
+                color: isCheckedIn ? Ui.green : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isCheckedIn ? Ui.volt : Ui.hairlineStrong,
+                  color: isCheckedIn ? Ui.green : Ui.hairlineStrong,
                   width: 1.5,
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                isCheckedIn ? Icons.check : Icons.add,
-                size: 16,
-                color: isCheckedIn ? Ui.onVolt : Ui.muted,
-              ),
+              child: isCheckedIn
+                  ? const Icon(
+                      Icons.check,
+                      size: 15,
+                      color: Ui.onVolt,
+                    )
+                  : null,
             ),
           ],
         ),
@@ -655,58 +746,72 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         UiSectionHeader(
-          'MATCH STATS',
-          trailing: '${activeBlue.length + activeOrange.length} ON PITCH',
+          'Match stats',
+          trailing: '${activeBlue.length + activeOrange.length} on pitch',
         ),
         const UiGap(h: 12),
         if (activeBlue.isEmpty && activeOrange.isEmpty)
-          _buildEmptyState(
-            "PITCH IS EMPTY.",
-            "Check players in to spawn them onto the grid.",
+          const UiEmptyState(
+            title: 'No players checked in',
+            message: 'Check players in to record their match stats.',
           )
         else ...[
           if (activeBlue.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.only(left: 4, bottom: 8),
-              child: UiEyebrow('SQUAD BLUE', color: Ui.squadBlueTint),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Squad Blue',
+                style: Ui.body(
+                  size: 12,
+                  color: Ui.squadBlueTint,
+                  weight: FontWeight.w600,
+                ),
+              ),
             ),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.84,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.9,
               ),
               itemCount: activeBlue.length,
               itemBuilder: (context, index) => _buildGridCard(
                 activeBlue[index],
-                Ui.squadBlueTint,
-                isEnded,
+                isBlue: true,
+                isEnded: isEnded,
               ),
             ),
             const UiGap(h: 20),
           ],
           if (activeOrange.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.only(left: 4, bottom: 8),
-              child: UiEyebrow('SQUAD ORANGE', color: Ui.squadOrangeTint),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Squad Orange',
+                style: Ui.body(
+                  size: 12,
+                  color: Ui.squadOrangeTint,
+                  weight: FontWeight.w600,
+                ),
+              ),
             ),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.84,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 0.9,
               ),
               itemCount: activeOrange.length,
               itemBuilder: (context, index) => _buildGridCard(
                 activeOrange[index],
-                Ui.squadOrangeTint,
-                isEnded,
+                isBlue: false,
+                isEnded: isEnded,
               ),
             ),
           ],
@@ -715,15 +820,22 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
     );
   }
 
-  Widget _buildGridCard(dynamic playerData, Color teamColor, bool isEnded) {
+  Widget _buildGridCard(
+    dynamic playerData, {
+    required bool isBlue,
+    required bool isEnded,
+  }) {
     String email =
         playerData is Map ? (playerData['email'] ?? '') : playerData.toString();
     String fullName = (playerData is Map
             ? (playerData['name'] ?? email.split('@')[0])
             : email.split('@')[0])
         .toString()
-        .toUpperCase();
-    String initials = fullName.length >= 2 ? fullName.substring(0, 2) : fullName;
+        .trim();
+    String initials =
+        fullName.length >= 2 ? fullName.substring(0, 2) : fullName;
+    Color teamAccent = isBlue ? Ui.squadBlueTint : Ui.squadOrangeTint;
+    Color avatarBg = isBlue ? Ui.squadBlueDim : Ui.heatDim;
 
     int goals = _liveStats[email]?['goals'] ?? 0;
     int assists = _liveStats[email]?['assists'] ?? 0;
@@ -739,22 +851,20 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
             ? () => ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      "MATCH ENDED. STATS LOCKED.",
+                      'Match ended. Stats locked.',
                       style: Ui.body(
-                          size: 12.5,
-                          color: Ui.ink,
-                          weight: FontWeight.w800),
+                          size: 13, color: Ui.ink, weight: FontWeight.w500),
                     ),
                     backgroundColor: Ui.surface2,
                   ),
                 )
-            : () => _showActionPad(email, fullName, teamColor),
+            : () => _showActionPad(email, fullName, teamAccent),
         child: UiPanel(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              UiAvatar(initials, size: 42, color: teamColor),
+              UiAvatar(initials, size: 36, color: avatarBg),
               const UiGap(h: 8),
               Text(
                 fullName,
@@ -762,34 +872,25 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: Ui.body(
-                  size: 10.5,
+                  size: 12,
                   color: Ui.ink,
-                  weight: FontWeight.w800,
-                  letterSpacing: 0.4,
+                  weight: FontWeight.w500,
                 ),
               ),
-              const UiGap(h: 6),
+              const UiGap(h: 4),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 4,
                 runSpacing: 2,
                 children: [
-                  if (goals > 0)
-                    _buildMiniStat("⚽$goals", Ui.volt),
-                  if (assists > 0)
-                    _buildMiniStat("👟$assists", Ui.squadBlueTint),
-                  if (yellow > 0)
-                    _buildMiniStat("🟨$yellow", Ui.volt),
-                  if (red > 0)
-                    _buildMiniStat("🟥$red", Ui.red),
+                  if (goals > 0) _buildMiniStat('⚽$goals', Ui.ink),
+                  if (assists > 0) _buildMiniStat('👟$assists', Ui.squadBlueTint),
+                  if (yellow > 0) _buildMiniStat('🟨$yellow', Ui.heatTint),
+                  if (red > 0) _buildMiniStat('🟥$red', Ui.red),
                   if (goals == 0 && assists == 0 && yellow == 0 && red == 0)
                     Text(
-                      "—",
-                      style: Ui.body(
-                        size: 10,
-                        color: Ui.muted,
-                        weight: FontWeight.w700,
-                      ),
+                      '—',
+                      style: Ui.body(size: 11, color: Ui.dim),
                     ),
                 ],
               ),
@@ -803,7 +904,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   Widget _buildMiniStat(String text, Color color) {
     return Text(
       text,
-      style: Ui.body(size: 10, color: color, weight: FontWeight.w800),
+      style: Ui.body(size: 11, color: color, weight: FontWeight.w600),
     );
   }
 
@@ -813,37 +914,37 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       backgroundColor: Ui.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
+        side: BorderSide(color: Ui.hairline),
       ),
       builder: (BuildContext context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
+            padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const UiEyebrow('TAP TO ADD · HOLD TO UNDO',
-                    color: Ui.muted),
-                const UiGap(h: 8),
-                UiTitle(playerName, size: 28, color: teamColor),
-                const UiGap(h: 20),
+                const UiEyebrow('Tap to add · hold to undo'),
+                const UiGap(h: 6),
+                UiTitle(playerName, size: 19, color: teamColor),
+                const UiGap(h: 16),
                 Row(
                   children: [
                     Expanded(
                       child: _buildActionBtn(
-                        "GOAL",
-                        "⚽",
-                        bg: Ui.volt,
-                        fg: Ui.onVolt,
+                        'Goal',
+                        '⚽',
+                        bg: Ui.voltDim,
+                        fg: Ui.heatTint,
                         border: Ui.volt,
                         email: email,
                         statType: 'goals',
                       ),
                     ),
-                    const UiGap(w: 12),
+                    const UiGap(w: 10),
                     Expanded(
                       child: _buildActionBtn(
-                        "ASSIST",
-                        "👟",
+                        'Assist',
+                        '👟',
                         bg: Ui.squadBlueDim,
                         fg: Ui.squadBlueTint,
                         border: Ui.squadBlue,
@@ -853,26 +954,26 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                     ),
                   ],
                 ),
-                const UiGap(h: 12),
+                const UiGap(h: 10),
                 Row(
                   children: [
                     Expanded(
                       child: _buildActionBtn(
-                        "YELLOW",
-                        "🟨",
-                        bg: Ui.voltDim,
-                        fg: Ui.volt,
-                        border: Ui.volt,
+                        'Yellow',
+                        '🟨',
+                        bg: Ui.surface2,
+                        fg: Ui.ink,
+                        border: Ui.hairlineStrong,
                         email: email,
                         statType: 'yellow',
                       ),
                     ),
-                    const UiGap(w: 12),
+                    const UiGap(w: 10),
                     Expanded(
                       child: _buildActionBtn(
-                        "RED",
-                        "🟥",
-                        bg: Ui.heatDim,
+                        'Red',
+                        '🟥',
+                        bg: Ui.redDim,
                         fg: Ui.red,
                         border: Ui.red,
                         email: email,
@@ -881,16 +982,12 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
                     ),
                   ],
                 ),
-                const UiGap(h: 18),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
+                const UiGap(h: 14),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
                   child: Text(
-                    "Hold any button to Undo (-1)",
-                    style: Ui.body(
-                      size: 12,
-                      color: Ui.muted,
-                      weight: FontWeight.w600,
-                    ),
+                    'Hold any button to undo (-1)',
+                    style: Ui.body(size: 12, color: Ui.muted),
                   ),
                 ),
               ],
@@ -927,19 +1024,14 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           Navigator.pop(context);
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 26)),
+              Text(icon, style: const TextStyle(fontSize: 22)),
               const UiGap(h: 6),
               Text(
                 label,
-                style: Ui.body(
-                  size: 12,
-                  color: fg,
-                  weight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
+                style: Ui.body(size: 13, color: fg, weight: FontWeight.w600),
               ),
             ],
           ),
@@ -951,40 +1043,19 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
   Widget _buildSaveStatsButton(bool isEnded, int finalBlue, int finalOrange) {
     if (isEnded) {
       return const UiButton(
-        'MATCH FINALIZED',
+        'Match finalized',
         variant: UiButtonVariant.dark,
-        height: 58,
+        height: 48,
         onTap: null,
       );
     }
     return UiButton(
-      'FINALIZE MATCH',
-      arrow: true,
-      height: 58,
+      'Finalize match',
+      height: 48,
       busy: _isSavingStats,
       onTap: _isSavingStats
           ? null
           : () => _saveStatsToDatabase(finalBlue, finalOrange),
-    );
-  }
-
-  Widget _buildEmptyState(String title, String subtitle) {
-    return UiPanel(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.groups_outlined, size: 44, color: Ui.muted),
-          const UiGap(h: 12),
-          UiTitle(title, size: 22, align: TextAlign.center),
-          const UiGap(h: 6),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: Ui.body(size: 12.5, color: Ui.muted),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -1002,6 +1073,8 @@ class ScannerCameraScreen extends StatefulWidget {
 
 class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
   bool _isProcessing = false;
+  String? _lastResultMessage;
+  bool? _lastResultSuccess;
   MobileScannerController cameraController = MobileScannerController();
 
   Future<void> _processScan(String? rawData) async {
@@ -1012,7 +1085,7 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
       String scannedMatchId = payload['matchId'];
       String playerEmail = payload['email'];
       if (scannedMatchId != widget.matchId) {
-        _showResult(false, "INVALID TICKET.");
+        _showResult(false, 'Invalid ticket.');
         return;
       }
       await MatchRepository.setCheckIn(
@@ -1020,21 +1093,25 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
         email: playerEmail,
         checkedIn: true,
       );
-      _showResult(true, "${playerEmail.split('@')[0].toUpperCase()} SECURED.");
+      _showResult(true, '${playerEmail.split('@')[0]} checked in.');
     } catch (e) {
-      _showResult(false, "UNRECOGNIZED FORMAT.");
+      _showResult(false, 'Unrecognized format.');
     }
   }
 
   void _showResult(bool success, String message) {
+    setState(() {
+      _lastResultSuccess = success;
+      _lastResultMessage = message;
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
           style: Ui.body(
-            size: 12.5,
+            size: 13,
             color: success ? Ui.onVolt : Ui.ink,
-            weight: FontWeight.w800,
+            weight: FontWeight.w600,
           ),
         ),
         backgroundColor: success ? Ui.green : Ui.red,
@@ -1073,24 +1150,24 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
                   children: [
                     UiIconButton(
                       Icons.close,
-                      size: 38,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 12),
+                    const UiGap(w: 10),
                     const Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          UiEyebrow('GROUND CONTROL'),
+                          UiEyebrow('Ground control'),
                           UiGap(h: 2),
-                          UiTitle('SCANNER ACTIVE', size: 22),
+                          UiTitle('Scan ticket', size: 17, maxLines: 1),
                         ],
                       ),
                     ),
                     UiIconButton(
                       Icons.flashlight_on,
-                      size: 38,
+                      size: 32,
                       onTap: () => cameraController.toggleTorch(),
                     ),
                   ],
@@ -1102,63 +1179,75 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
           // Scan reticle
           Center(
             child: Container(
-              width: 250,
-              height: 250,
+              width: 240,
+              height: 240,
               decoration: BoxDecoration(
                 border: Border.all(
                   color: _isProcessing ? Ui.muted : Ui.volt,
-                  width: 3,
+                  width: 2,
                 ),
                 borderRadius: BorderRadius.circular(Ui.rCard),
               ),
             ),
           ),
 
-          // Bottom match status card
+          // Bottom result banner
           Positioned(
-            bottom: 32,
+            bottom: 24,
             left: Ui.pagePad,
             right: Ui.pagePad,
             child: SafeArea(
               top: false,
-              child: UiCard(
-                padding: const EdgeInsets.all(18),
+              child: UiPanel(
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    UiTitle(
-                      widget.matchTitle,
-                      size: 22,
-                      align: TextAlign.center,
-                    ),
-                    const UiGap(h: 10),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        UiTag(
-                          _isProcessing ? 'PROCESSING' : 'READY',
-                          tone: _isProcessing
-                              ? UiTagTone.orange
-                              : UiTagTone.volt,
-                        ),
-                        const UiGap(w: 10),
-                        Flexible(
-                          child: Text(
-                            _isProcessing
-                                ? "PROCESSING TICKET..."
-                                : "ALIGN TICKET IN SIGHTS",
+                        Expanded(
+                          child: UiTitle(
+                            widget.matchTitle,
+                            size: 17,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Ui.body(
-                              size: 11,
-                              color:
-                                  _isProcessing ? Ui.heatTint : Ui.muted,
-                              weight: FontWeight.w800,
-                              letterSpacing: 1.0,
-                            ),
                           ),
                         ),
+                        const UiGap(w: 8),
+                        UiTag(
+                          _isProcessing
+                              ? 'Processing'
+                              : _lastResultSuccess == true
+                                  ? 'Checked in'
+                                  : _lastResultSuccess == false
+                                      ? 'Invalid'
+                                      : 'Ready',
+                          tone: _isProcessing
+                              ? UiTagTone.orange
+                              : _lastResultSuccess == true
+                                  ? UiTagTone.volt
+                                  : _lastResultSuccess == false
+                                      ? UiTagTone.red
+                                      : UiTagTone.neutral,
+                        ),
                       ],
+                    ),
+                    const UiGap(h: 6),
+                    Text(
+                      _lastResultMessage ??
+                          (_isProcessing
+                              ? 'Checking ticket…'
+                              : 'Align the ticket QR code inside the frame.'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ui.body(
+                        size: 12,
+                        color: _lastResultSuccess == false
+                            ? Ui.red
+                            : _isProcessing
+                                ? Ui.heatTint
+                                : Ui.muted,
+                      ),
                     ),
                   ],
                 ),

@@ -17,6 +17,20 @@ class BoardingPassScreen extends StatelessWidget {
     required this.user,
   });
 
+  String _formatPosition(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return 'Player';
+    final upper = trimmed.toUpperCase();
+    const shortCodes = {'ATT', 'MID', 'DEF', 'GK', 'ST', 'CB', 'LW', 'RW', 'CM'};
+    if (shortCodes.contains(upper)) return upper;
+    return trimmed
+        .split(RegExp(r'\s+'))
+        .map((w) => w.isEmpty
+            ? ''
+            : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+        .join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     // Security payload read by the staff scanner camera.
@@ -25,17 +39,12 @@ class BoardingPassScreen extends StatelessWidget {
       'email': user.email,
     });
 
-    final String fieldName = (matchData['fieldName'] ?? 'ARENA').toString();
+    final String fieldName = (matchData['fieldName'] ?? 'Arena').toString();
     final String time = (matchData['time'] ?? 'TBA').toString();
     final String date = (matchData['date'] ?? '').toString().trim();
-    final String? formatRaw = matchData['format']?.toString().trim();
-    final String? watermark =
-        (formatRaw != null && formatRaw.isNotEmpty)
-            ? formatRaw.toUpperCase()
-            : null;
 
     // Read-only lookup of this player's team/position from joinedPlayers.
-    String? team;
+    String? teamKey;
     String? position;
     final dynamic joinedRaw = matchData['joinedPlayers'];
     if (joinedRaw is List) {
@@ -44,8 +53,8 @@ class BoardingPassScreen extends StatelessWidget {
             p['email']?.toString().toLowerCase() == user.email.toLowerCase()) {
           final t = p['team']?.toString().trim();
           final pos = p['position']?.toString().trim();
-          if (t != null && t.isNotEmpty) team = t.toUpperCase();
-          if (pos != null && pos.isNotEmpty) position = pos.toUpperCase();
+          if (t != null && t.isNotEmpty) teamKey = t.toUpperCase();
+          if (pos != null && pos.isNotEmpty) position = pos;
           break;
         }
       }
@@ -53,20 +62,25 @@ class BoardingPassScreen extends StatelessWidget {
 
     final String displayName = (user.displayName != null &&
             user.displayName!.trim().isNotEmpty)
-        ? user.displayName!.trim().toUpperCase()
-        : user.email.split('@')[0].toUpperCase();
-    final String positionLabel = position ??
-        ((user.preferredPosition != null &&
-                user.preferredPosition!.trim().isNotEmpty)
-            ? user.preferredPosition!.trim().toUpperCase()
-            : 'PLAYER');
-    final String initial = displayName.isNotEmpty ? displayName[0] : '?';
+        ? user.displayName!.trim()
+        : user.email.split('@')[0];
+    final String positionLabel = _formatPosition(
+      position ?? (user.preferredPosition ?? ''),
+    );
 
-    final UiTagTone teamTone = team == 'SQUAD ORANGE'
+    final String teamLabel = teamKey == 'SQUAD ORANGE'
+        ? 'Squad Orange'
+        : teamKey == 'SQUAD BLUE'
+            ? 'Squad Blue'
+            : (teamKey == null ? 'Unassigned' : _formatPosition(teamKey));
+
+    final UiTagTone teamTone = teamKey == 'SQUAD ORANGE'
         ? UiTagTone.orange
-        : team == 'SQUAD BLUE'
+        : teamKey == 'SQUAD BLUE'
             ? UiTagTone.blue
             : UiTagTone.neutral;
+
+    final String dateTimeLabel = date.isNotEmpty ? '$date · $time' : time;
 
     return Scaffold(
       backgroundColor: Ui.canvas,
@@ -77,26 +91,19 @@ class BoardingPassScreen extends StatelessWidget {
               // ---- Header ----
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 12, Ui.pagePad, 4),
+                    Ui.pagePad, 12, Ui.pagePad, 8),
                 child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 12),
+                    const UiGap(w: 10),
                     const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          UiEyebrow('MATCH DAY · ENTRY'),
-                          UiGap(h: 4),
-                          UiTitle('BOARDING PASS', size: 30, maxLines: 1),
-                        ],
-                      ),
+                      child: UiTitle('Boarding pass', size: 15, maxLines: 1),
                     ),
                     const UiGap(w: 8),
-                    const UiTag('VERIFIED', tone: UiTagTone.volt),
+                    const UiTag('Verified', tone: UiTagTone.volt),
                   ],
                 ),
               ),
@@ -114,194 +121,101 @@ class BoardingPassScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Ui ticket header
-                            Container(
-                              padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-                              color: Ui.volt,
+                            // Ticket header
+                            Padding(
+                              padding: const EdgeInsets.all(14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      UiEyebrow(
-                                        'JOMBOLA · BOARDING PASS',
-                                        color: Ui.onVolt,
-                                      ),
-                                      Icon(
-                                        Icons.bolt,
-                                        color: Ui.onVolt,
-                                        size: 20,
-                                      ),
-                                    ],
-                                  ),
-                                  const UiGap(h: 12),
+                                  const UiEyebrow('Boarding pass'),
+                                  const UiGap(h: 4),
                                   UiTitle(
-                                    fieldName,
-                                    size: 32,
-                                    color: Ui.onVolt,
+                                    displayName,
+                                    size: 19,
+                                    maxLines: 1,
                                   ),
-                                  const UiGap(h: 8),
+                                  const UiGap(h: 2),
                                   Text(
-                                    date.isNotEmpty
-                                        ? '${date.toUpperCase()} · ${time.toUpperCase()}'
-                                        : time.toUpperCase(),
-                                    style: Ui.body(
-                                      size: 12,
-                                      color: Ui.onVolt,
-                                      weight: FontWeight.w800,
-                                      letterSpacing: 1.4,
+                                    user.email,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Ui.body(size: 12, color: Ui.muted),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            Container(height: 1, color: Ui.hairline),
+
+                            // Details rows
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 14),
+                              child: Column(
+                                children: [
+                                  _DetailRow(label: 'Arena', value: fieldName),
+                                  Container(height: 1, color: Ui.hairline),
+                                  _DetailRow(
+                                      label: 'Date', value: dateTimeLabel),
+                                  Container(height: 1, color: Ui.hairline),
+                                  _DetailRow(
+                                      label: 'Position', value: positionLabel),
+                                  Container(height: 1, color: Ui.hairline),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 11),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Squad',
+                                          style: Ui.body(
+                                              size: 13, color: Ui.muted),
+                                        ),
+                                        UiTag(teamLabel, tone: teamTone),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
 
+                            Container(height: 1, color: Ui.hairline),
+
                             // QR payload section
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 28),
-                              child: Center(
-                                child: Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: Ui.ink,
-                                    borderRadius:
-                                        BorderRadius.circular(Ui.rInner),
-                                  ),
-                                  child: QrImageView(
-                                    data: securePayload,
-                                    version: QrVersions.auto,
-                                    size: 220.0,
-                                    backgroundColor: Ui.ink,
-                                    eyeStyle: const QrEyeStyle(
-                                      eyeShape: QrEyeShape.square,
-                                      color: Ui.onVolt,
-                                    ),
-                                    dataModuleStyle: const QrDataModuleStyle(
-                                      dataModuleShape:
-                                          QrDataModuleShape.square,
-                                      color: Ui.onVolt,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // Ticket perforation divider
-                            const _TicketPerforation(),
-
-                            // Player / team / position details
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(22, 16, 22, 22),
+                              padding: const EdgeInsets.all(20),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Row(
-                                    children: [
-                                      UiAvatar(
-                                        initial,
-                                        size: 40,
-                                        color: team == 'SQUAD ORANGE'
-                                            ? Ui.squadOrangeTint
-                                            : team == 'SQUAD BLUE'
-                                                ? Ui.squadBlueTint
-                                                : Ui.volt,
-                                      ),
-                                      const UiGap(w: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              displayName,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Ui.display(
-                                                size: 22,
-                                                color: Ui.ink,
-                                              ),
-                                            ),
-                                            const UiGap(h: 2),
-                                            Text(
-                                              user.email.toUpperCase(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Ui.body(
-                                                size: 10.5,
-                                                color: Ui.muted,
-                                                weight: FontWeight.w700,
-                                                letterSpacing: 0.6,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  const UiGap(h: 16),
-                                  Container(height: 1, color: Ui.hairline),
-                                  const UiGap(h: 16),
-
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const UiEyebrow(
-                                              'TEAM',
-                                              color: Ui.muted,
-                                            ),
-                                            const UiGap(h: 6),
-                                            UiTag(
-                                              team ?? 'UNASSIGNED',
-                                              tone: teamTone,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const UiGap(w: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            const UiEyebrow(
-                                              'POSITION',
-                                              color: Ui.muted,
-                                            ),
-                                            const UiGap(h: 8),
-                                            Text(
-                                              positionLabel,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Ui.body(
-                                                size: 12.5,
-                                                color: Ui.ink,
-                                                weight: FontWeight.w800,
-                                                letterSpacing: 1.0,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  const UiGap(h: 20),
-
-                                  Center(
-                                    child: Text(
-                                      'PRESENT TO JOMBOLA STAFF',
-                                      style: Ui.eyebrow(color: Ui.muted),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: Ui.ink,
+                                      borderRadius:
+                                          BorderRadius.circular(Ui.rInner),
                                     ),
+                                    child: QrImageView(
+                                      data: securePayload,
+                                      version: QrVersions.auto,
+                                      size: 210.0,
+                                      backgroundColor: Ui.ink,
+                                      eyeStyle: const QrEyeStyle(
+                                        eyeShape: QrEyeShape.square,
+                                        color: Ui.canvas,
+                                      ),
+                                      dataModuleStyle: const QrDataModuleStyle(
+                                        dataModuleShape:
+                                            QrDataModuleShape.square,
+                                        color: Ui.canvas,
+                                      ),
+                                    ),
+                                  ),
+                                  const UiGap(h: 12),
+                                  Text(
+                                    'Present to JomBola staff at check-in',
+                                    textAlign: TextAlign.center,
+                                    style: Ui.body(size: 12, color: Ui.muted),
                                   ),
                                 ],
                               ),
@@ -321,59 +235,34 @@ class BoardingPassScreen extends StatelessWidget {
   }
 }
 
-class _TicketPerforation extends StatelessWidget {
-  const _TicketPerforation();
+class _DetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _DetailRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 22,
-      child: Stack(
-        alignment: Alignment.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                const dashWidth = 6.0;
-                const dashGap = 5.0;
-                final count =
-                    (constraints.maxWidth / (dashWidth + dashGap)).floor();
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    count,
-                    (_) => Container(
-                      width: dashWidth,
-                      height: 1.5,
-                      color: Ui.hairlineStrong,
-                    ),
-                  ),
-                );
-              },
-            ),
+          Text(
+            label,
+            style: Ui.body(size: 13, color: Ui.muted),
           ),
-          Positioned(
-            left: -11,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: Ui.canvas,
-                shape: BoxShape.circle,
-                border: Border.all(color: Ui.hairline),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -11,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: Ui.canvas,
-                shape: BoxShape.circle,
-                border: Border.all(color: Ui.hairline),
+          const UiGap(w: 16),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: Ui.body(
+                size: 13,
+                color: Ui.ink,
+                weight: FontWeight.w600,
               ),
             ),
           ),
