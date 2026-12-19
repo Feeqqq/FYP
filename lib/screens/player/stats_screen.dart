@@ -16,6 +16,20 @@ class StatsScreen extends StatefulWidget {
 }
 
 class _StatsScreenState extends State<StatsScreen> {
+  late Future<Map<String, dynamic>> _statsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _statsFuture = _fetchCareerStats();
+  }
+
+  void _reload() {
+    setState(() {
+      _statsFuture = _fetchCareerStats();
+    });
+  }
+
   Future<Map<String, dynamic>> _fetchCareerStats() async {
     int goals = 0;
     int assists = 0;
@@ -93,31 +107,31 @@ class _StatsScreenState extends State<StatsScreen> {
 
     double avgRating = reviewCount > 0 ? (totalStars / reviewCount) : 0.0;
 
-    String playStyle = "ACADEMY PROSPECT";
+    String playStyle = "Academy prospect";
     if (goals > assists && goals >= 3) {
-      playStyle = "LETHAL FINISHER";
+      playStyle = "Lethal finisher";
     } else if (assists > goals && assists >= 3) {
-      playStyle = "MIDFIELD MAESTRO";
+      playStyle = "Midfield maestro";
     } else if (yellowCards + redCards >= 2) {
-      playStyle = "THE ENFORCER";
+      playStyle = "The enforcer";
     } else if (gamesPlayed >= 40) {
-      playStyle = "SEASONED VETERAN";
+      playStyle = "Seasoned veteran";
     }
 
-    String tierName = "UNRANKED";
+    String tierName = "Unranked";
     UiTagTone tierTone = UiTagTone.neutral;
     if (gamesPlayed > 0) {
       if (avgRating >= 4.5 && gamesPlayed >= 5) {
-        tierName = "ELITE ICON";
+        tierName = "Elite icon";
         tierTone = UiTagTone.volt;
       } else if (avgRating >= 4.0) {
-        tierName = "PROSPECT";
+        tierName = "Prospect";
         tierTone = UiTagTone.blue;
       } else if (avgRating >= 3.0) {
-        tierName = "SOLID SQUADMATE";
+        tierName = "Solid squadmate";
         tierTone = UiTagTone.volt;
       } else {
-        tierName = "ROOKIE";
+        tierName = "Rookie";
         tierTone = UiTagTone.red;
       }
     }
@@ -141,10 +155,52 @@ class _StatsScreenState extends State<StatsScreen> {
     };
   }
 
+  Widget _buildSkeleton() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 24),
+      children: const [
+        UiPanel(
+          padding: EdgeInsets.all(14),
+          child: Row(
+            children: [
+              UiSkeleton(width: 40, height: 40, radius: 20),
+              UiGap(w: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UiSkeleton(width: 120, height: 14, radius: 4),
+                    UiGap(h: 8),
+                    UiSkeleton(width: 160, height: 10, radius: 4),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        UiGap(h: 12),
+        Row(
+          children: [
+            Expanded(child: UiSkeleton(height: 68, radius: 10)),
+            UiGap(w: 10),
+            Expanded(child: UiSkeleton(height: 68, radius: 10)),
+          ],
+        ),
+        UiGap(h: 20),
+        UiSkeleton(width: 120, height: 14, radius: 4),
+        UiGap(h: 12),
+        UiSkeleton(height: 160, radius: 10),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    String displayName = widget.user.email.split('@')[0].toUpperCase();
-    String initial = displayName.isNotEmpty ? displayName[0] : 'P';
+    String displayName =
+        widget.user.displayName?.trim().isNotEmpty == true
+            ? widget.user.displayName!.trim()
+            : widget.user.email.split('@')[0];
+    String initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'P';
 
     return Scaffold(
       backgroundColor: Ui.canvas,
@@ -155,22 +211,18 @@ class _StatsScreenState extends State<StatsScreen> {
             children: [
               // ---- Header ----
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 14, Ui.pagePad, 12),
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 12),
                 child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('PLAYER · CAREER'),
-                        UiGap(h: 4),
-                        UiTitle('THE EGO BOARD', size: 34),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Stats', size: 24),
                     ),
                   ],
                 ),
@@ -178,148 +230,130 @@ class _StatsScreenState extends State<StatsScreen> {
 
               Expanded(
                 child: FutureBuilder<Map<String, dynamic>>(
-                  future: _fetchCareerStats(),
+                  future: _statsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
-                      );
+                      return _buildSkeleton();
                     }
                     if (snapshot.hasError) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Ui.pagePad),
-                          child: Text(
-                            "ERROR LOADING ARCHIVES: ${snapshot.error}",
-                            textAlign: TextAlign.center,
-                            style: Ui.body(
-                              color: Ui.red,
-                              weight: FontWeight.w700,
+                      return Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+                        child: Column(
+                          children: [
+                            UiErrorBanner(
+                              message: "Couldn't load stats",
+                              detail: 'Check your connection and try again.',
+                              onRetry: _reload,
                             ),
-                          ),
+                          ],
                         ),
                       );
                     }
 
                     var stats = snapshot.data!;
+                    final int games = stats['games'] as int;
 
                     return SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
-                          Ui.pagePad, 8, Ui.pagePad, 32),
+                          Ui.pagePad, 4, Ui.pagePad, 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // --- 1. PLAYER ID HERO CARD ---
-                          UiCard(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
+                          // --- Player Summary ---
+                          UiPanel(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
                               children: [
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  alignment: WrapAlignment.center,
-                                  children: [
-                                    UiTag(
-                                      stats['style'],
-                                      tone: UiTagTone.neutral,
-                                    ),
-                                    UiTag(
-                                      stats['tierName'],
-                                      tone: stats['tierTone'] as UiTagTone,
-                                    ),
-                                  ],
-                                ),
-                                const UiGap(h: 22),
-                                UiAvatar(initial,
-                                    size: 56, color: Ui.volt),
-                                const UiGap(h: 14),
-                                UiTitle(displayName, size: 38),
-                                const UiGap(h: 20),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 18, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: Ui.voltDim,
-                                    borderRadius:
-                                        BorderRadius.circular(Ui.rPill),
-                                    border: Border.all(color: Ui.volt),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                UiAvatar(initial, size: 40),
+                                const UiGap(w: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(
-                                        Icons.verified,
-                                        color: Ui.volt,
-                                        size: 16,
-                                      ),
-                                      const UiGap(w: 8),
+                                      UiTitle(displayName, size: 17),
+                                      const UiGap(h: 4),
                                       Text(
-                                        "${stats['games']} MATCHES PLAYED",
+                                        '$games matches played',
                                         style: Ui.body(
-                                          size: 11,
-                                          color: Ui.volt,
-                                          weight: FontWeight.w800,
-                                          letterSpacing: 1.2,
+                                          size: 12,
+                                          color: Ui.muted,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
+                                UiTag(
+                                  stats['tierName'],
+                                  tone: stats['tierTone'] as UiTagTone,
+                                ),
                               ],
                             ),
                           ),
-                          const UiGap(h: 16),
+                          const UiGap(h: 10),
 
-                          // --- 2. REPUTATION & WIN RATE ---
+                          // --- 2-col Key Metrics ---
                           Row(
                             children: [
                               Expanded(
                                 child: UiPanel(
-                                  padding: const EdgeInsets.all(18),
+                                  padding: const EdgeInsets.all(12),
                                   child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
+                                      const UiEyebrow('Rating'),
+                                      const UiGap(h: 4),
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
                                         children: [
                                           UiNumber(
                                             stats['rating'].toStringAsFixed(1),
-                                            size: 40,
+                                            size: 20,
                                           ),
                                           const UiGap(w: 4),
                                           const Icon(
                                             Icons.star_rounded,
                                             color: Ui.volt,
-                                            size: 26,
+                                            size: 16,
                                           ),
                                         ],
                                       ),
-                                      const UiGap(h: 8),
-                                      UiEyebrow(
-                                        "${stats['reviewCount']} REVIEWS",
-                                        color: Ui.muted,
+                                      const UiGap(h: 2),
+                                      Text(
+                                        '${stats['reviewCount']} reviews',
+                                        style: Ui.body(
+                                          size: 11,
+                                          color: Ui.dim,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
-                              const UiGap(w: 12),
+                              const UiGap(w: 10),
                               Expanded(
                                 child: UiPanel(
-                                  padding: const EdgeInsets.all(18),
+                                  padding: const EdgeInsets.all(12),
                                   child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
+                                      const UiEyebrow('Win rate'),
+                                      const UiGap(h: 4),
                                       UiNumber(
                                         "${stats['winRate'].toStringAsFixed(0)}%",
-                                        size: 40,
-                                        color: Ui.volt,
+                                        size: 20,
                                       ),
-                                      const UiGap(h: 8),
-                                      const UiEyebrow(
-                                        "WIN RATE",
-                                        color: Ui.muted,
+                                      const UiGap(h: 2),
+                                      Text(
+                                        stats['style'],
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Ui.body(
+                                          size: 11,
+                                          color: Ui.dim,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -327,11 +361,11 @@ class _StatsScreenState extends State<StatsScreen> {
                               ),
                             ],
                           ),
-                          const UiGap(h: 12),
+                          const UiGap(h: 10),
 
-                          // --- 3. W / D / L BAR ---
+                          // --- W / D / L Bar ---
                           UiPanel(
-                            padding: const EdgeInsets.all(18),
+                            padding: const EdgeInsets.all(12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -344,8 +378,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                       style: Ui.body(
                                         size: 12,
                                         color: Ui.green,
-                                        weight: FontWeight.w800,
-                                        letterSpacing: 0.8,
+                                        weight: FontWeight.w600,
                                       ),
                                     ),
                                     Text(
@@ -353,8 +386,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                       style: Ui.body(
                                         size: 12,
                                         color: Ui.muted,
-                                        weight: FontWeight.w800,
-                                        letterSpacing: 0.8,
+                                        weight: FontWeight.w600,
                                       ),
                                     ),
                                     Text(
@@ -362,38 +394,37 @@ class _StatsScreenState extends State<StatsScreen> {
                                       style: Ui.body(
                                         size: 12,
                                         color: Ui.red,
-                                        weight: FontWeight.w800,
-                                        letterSpacing: 0.8,
+                                        weight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const UiGap(h: 10),
+                                const UiGap(h: 8),
                                 ClipRRect(
                                   borderRadius:
                                       BorderRadius.circular(Ui.rPill),
                                   child: SizedBox(
-                                    height: 8,
-                                    child: stats['games'] == 0
-                                        ? Container(color: Ui.hairlineStrong)
+                                    height: 6,
+                                    child: games == 0
+                                        ? const ColoredBox(color: Ui.surface2)
                                         : Row(
                                             children: [
                                               if (stats['wins'] > 0)
                                                 Expanded(
                                                   flex: stats['wins'],
-                                                  child: Container(
+                                                  child: const ColoredBox(
                                                       color: Ui.green),
                                                 ),
                                               if (stats['draws'] > 0)
                                                 Expanded(
                                                   flex: stats['draws'],
-                                                  child: Container(
+                                                  child: const ColoredBox(
                                                       color: Ui.muted),
                                                 ),
                                               if (stats['losses'] > 0)
                                                 Expanded(
                                                   flex: stats['losses'],
-                                                  child: Container(
+                                                  child: const ColoredBox(
                                                       color: Ui.red),
                                                 ),
                                             ],
@@ -403,69 +434,69 @@ class _StatsScreenState extends State<StatsScreen> {
                               ],
                             ),
                           ),
-                          const UiGap(h: 26),
 
-                          // --- 4. POSITIONAL MASTERY ---
-                          const UiSectionHeader("POSITIONAL MASTERY"),
-                          const UiGap(h: 12),
-                          UiPanel(
-                            padding: const EdgeInsets.all(18),
+                          // --- Pitch Performance ---
+                          const UiGap(h: 22),
+                          const UiSectionHeader('Performance'),
+                          const UiGap(h: 8),
+                          Container(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: Ui.hairline),
+                              ),
+                            ),
                             child: Column(
                               children: [
-                                _buildPositionalRow(
-                                  "ATTACKER",
-                                  stats['positionStats']['ATTACKER'],
-                                  Ui.heat,
+                                _buildStatRow('Goals', '${stats['goals']}'),
+                                _buildStatRow('Assists', '${stats['assists']}'),
+                                _buildStatRow(
+                                  'Yellow cards',
+                                  '${stats['yellow']}',
+                                  valueColor: (stats['yellow'] as int) > 0
+                                      ? Ui.heatTint
+                                      : Ui.ink,
                                 ),
-                                const UiGap(h: 18),
-                                _buildPositionalRow(
-                                  "MIDFIELDER",
-                                  stats['positionStats']['MIDFIELDER'],
-                                  Ui.volt,
-                                ),
-                                const UiGap(h: 18),
-                                _buildPositionalRow(
-                                  "DEFENDER",
-                                  stats['positionStats']['DEFENDER'],
-                                  Ui.squadBlue,
-                                ),
-                                const UiGap(h: 18),
-                                _buildPositionalRow(
-                                  "GOALKEEPER",
-                                  stats['positionStats']['GOALKEEPER'],
-                                  Ui.muted,
+                                _buildStatRow(
+                                  'Red cards',
+                                  '${stats['red']}',
+                                  valueColor: (stats['red'] as int) > 0
+                                      ? Ui.red
+                                      : Ui.ink,
                                 ),
                               ],
                             ),
                           ),
-                          const UiGap(h: 26),
 
-                          // --- 5. PITCH PERFORMANCE ---
-                          const UiSectionHeader("PITCH PERFORMANCE"),
-                          const UiGap(h: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildGridStat(
-                                  "GOALS",
-                                  stats['goals'].toString(),
-                                  Icons.sports_soccer,
-                                  Ui.volt,
+                          // --- Positional Breakdown ---
+                          const UiGap(h: 22),
+                          const UiSectionHeader('Positions'),
+                          const UiGap(h: 8),
+                          UiPanel(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              children: [
+                                _buildPositionalRow(
+                                  "Attacker",
+                                  stats['positionStats']['ATTACKER'],
                                 ),
-                              ),
-                              const UiGap(w: 12),
-                              Expanded(
-                                child: _buildGridStat(
-                                  "ASSISTS",
-                                  stats['assists'].toString(),
-                                  Icons.directions_run,
-                                  Ui.squadBlueTint,
+                                const UiGap(h: 14),
+                                _buildPositionalRow(
+                                  "Midfielder",
+                                  stats['positionStats']['MIDFIELDER'],
                                 ),
-                              ),
-                            ],
+                                const UiGap(h: 14),
+                                _buildPositionalRow(
+                                  "Defender",
+                                  stats['positionStats']['DEFENDER'],
+                                ),
+                                const UiGap(h: 14),
+                                _buildPositionalRow(
+                                  "Goalkeeper",
+                                  stats['positionStats']['GOALKEEPER'],
+                                ),
+                              ],
+                            ),
                           ),
-                          const UiGap(h: 12),
-                          _buildDisciplineStat(stats['yellow'], stats['red']),
                         ],
                       ),
                     );
@@ -479,11 +510,23 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildPositionalRow(
-    String title,
-    Map<String, int> data,
-    Color themeColor,
-  ) {
+  Widget _buildStatRow(String label, String value, {Color valueColor = Ui.ink}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: Ui.body(size: 13, color: Ui.muted)),
+          UiNumber(value, size: 16, color: valueColor),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPositionalRow(String title, Map<String, int> data) {
     int games = data['games'] ?? 0;
     int wins = data['wins'] ?? 0;
     double winRate = games == 0 ? 0.0 : (wins / games) * 100;
@@ -494,147 +537,21 @@ class _StatsScreenState extends State<StatsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: themeColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const UiGap(w: 8),
-                UiTitle(title, size: 17),
-              ],
+            Text(
+              title,
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             Text(
-              "${winRate.toStringAsFixed(0)}% WIN RATE",
-              style: Ui.body(
-                size: 10.5,
-                color: games == 0 ? Ui.muted : themeColor,
-                weight: FontWeight.w800,
-                letterSpacing: 1.0,
-              ),
+              games == 0
+                  ? '0 matches'
+                  : '${winRate.toStringAsFixed(0)}% win · $games played',
+              style: Ui.body(size: 11, color: Ui.muted),
             ),
           ],
         ),
-        const UiGap(h: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(Ui.rPill),
-          child: SizedBox(
-            height: 6,
-            child: Stack(
-              children: [
-                Container(color: Ui.hairlineStrong),
-                if (games > 0 && wins > 0)
-                  FractionallySizedBox(
-                    widthFactor: (wins / games).clamp(0.0, 1.0),
-                    child: Container(color: themeColor),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const UiGap(h: 5),
-        Text(
-          "$games MATCHES PLAYED",
-          style: Ui.body(
-            size: 9.5,
-            color: Ui.muted,
-            weight: FontWeight.w700,
-            letterSpacing: 1.0,
-          ),
-        ),
+        const UiGap(h: 6),
+        UiProgress(games > 0 ? wins / games : 0),
       ],
-    );
-  }
-
-  Widget _buildGridStat(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return UiPanel(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const UiGap(h: 14),
-          UiNumber(value, size: 36, color: Ui.ink),
-          const UiGap(h: 4),
-          UiEyebrow(label, color: Ui.muted),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDisciplineStat(int yellow, int red) {
-    return UiPanel(
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Ui.surface2,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Ui.hairline),
-            ),
-            alignment: Alignment.center,
-            child: const Icon(Icons.style, color: Ui.ink, size: 18),
-          ),
-          const UiGap(w: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const UiEyebrow("DISCIPLINARY RECORD", color: Ui.muted),
-                const UiGap(h: 6),
-                Row(
-                  children: [
-                    UiNumber(yellow.toString(), size: 28, color: Ui.volt),
-                    const UiGap(w: 6),
-                    Text(
-                      "YELLOW",
-                      style: Ui.body(
-                        size: 10.5,
-                        color: Ui.muted,
-                        weight: FontWeight.w800,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const UiGap(w: 18),
-                    UiNumber(red.toString(), size: 28, color: Ui.red),
-                    const UiGap(w: 6),
-                    Text(
-                      "RED",
-                      style: Ui.body(
-                        size: 10.5,
-                        color: Ui.muted,
-                        weight: FontWeight.w800,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

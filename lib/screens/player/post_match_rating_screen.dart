@@ -27,7 +27,7 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
   final Map<String, int> _ratings = {};
   final Map<String, TextEditingController> _comments = {};
   bool _isSubmitting = false;
-  late final Future<Map<String, dynamic>?> _matchFuture;
+  late Future<Map<String, dynamic>?> _matchFuture;
 
   @override
   void initState() {
@@ -38,6 +38,18 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
         _comments[player['email']] = TextEditingController();
       }
     }
+  }
+
+  void _reload() {
+    setState(() {
+      _matchFuture = MatchRepository.getMatch(widget.matchId);
+    });
+  }
+
+  String _cap(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return s;
+    return s[0].toUpperCase() + s.substring(1).toLowerCase();
   }
 
   @override
@@ -67,12 +79,8 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "REPUTATION SCORES LOCKED IN.",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              "Ratings submitted.",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.green,
           ),
@@ -84,12 +92,8 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "SYSTEM ERROR: $e",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              "Error submitting ratings: $e",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
@@ -97,6 +101,51 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
         setState(() => _isSubmitting = false);
       }
     }
+  }
+
+  Widget _buildSkeleton() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+      children: const [
+        UiSkeleton(width: 200, height: 14, radius: 4),
+        UiGap(h: 20),
+        UiPanel(
+          padding: EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  UiSkeleton(width: 32, height: 32, radius: 16),
+                  UiGap(w: 10),
+                  UiSkeleton(width: 120, height: 12, radius: 4),
+                ],
+              ),
+              UiGap(h: 14),
+              UiSkeleton(height: 28, radius: 6),
+            ],
+          ),
+        ),
+        UiGap(h: 12),
+        UiPanel(
+          padding: EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  UiSkeleton(width: 32, height: 32, radius: 16),
+                  UiGap(w: 10),
+                  UiSkeleton(width: 140, height: 12, radius: 4),
+                ],
+              ),
+              UiGap(h: 14),
+              UiSkeleton(height: 28, radius: 6),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -110,22 +159,18 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
             children: [
               // ---- Header ----
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 14, Ui.pagePad, 12),
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 12),
                 child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('POST-MATCH'),
-                        UiGap(h: 4),
-                        UiTitle('RATE SQUAD', size: 34),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Rate squad', size: 24),
                     ),
                   ],
                 ),
@@ -136,8 +181,21 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                   future: _matchFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
+                      return _buildSkeleton();
+                    }
+                    if (snapshot.hasError) {
+                      return Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+                        child: Column(
+                          children: [
+                            UiErrorBanner(
+                              message: "Couldn't load match players",
+                              detail: 'Check your connection and try again.',
+                              onRetry: _reload,
+                            ),
+                          ],
+                        ),
                       );
                     }
 
@@ -160,75 +218,84 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                             p['email'] != widget.currentUser.email)
                         .toList();
 
+                    if (teammates.isEmpty && opponents.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Ui.pagePad, vertical: 8),
+                        child: UiEmptyState(
+                          title: "No players to rate",
+                          message:
+                              "No other checked-in players were recorded for this match.",
+                        ),
+                      );
+                    }
+
                     return Column(
                       children: [
                         Expanded(
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.fromLTRB(
-                                Ui.pagePad, 8, Ui.pagePad, 20),
+                                Ui.pagePad, 2, Ui.pagePad, 20),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const UiTitle("REPUTATION MATTERS.", size: 30),
-                                const UiGap(h: 6),
                                 Text(
-                                  "Rate your teammates to build the JomBola community. Opponents are optional.",
-                                  style: Ui.body(
-                                      size: 12.5, color: Ui.muted),
+                                  "Rate your teammates to build community trust. Opponents are optional.",
+                                  style: Ui.body(size: 13, color: Ui.muted),
                                 ),
-                                const UiGap(h: 24),
+                                const UiGap(h: 20),
 
-                                // --- TEAMMATES ---
+                                // --- Teammates ---
                                 const UiSectionHeader(
-                                  "YOUR SQUAD",
-                                  trailing: "REQUIRED",
+                                  "Your squad",
+                                  trailing: "Required",
                                 ),
-                                const UiGap(h: 12),
+                                const UiGap(h: 10),
                                 if (teammates.isEmpty)
                                   UiPanel(
                                     child: Text(
                                       "No teammates attended.",
-                                      style: Ui.body(
-                                          size: 12.5, color: Ui.muted),
+                                      style: Ui.body(size: 12, color: Ui.muted),
                                     ),
                                   )
                                 else
                                   ...teammates.map(
                                     (p) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.only(bottom: 10),
                                       child: _buildRatingCard(
-                                        (p['name'] ?? 'PLAYER').toString(),
+                                        (p['name'] ?? 'Player').toString(),
                                         p['email'],
-                                        (p['position'] ?? 'ANY').toString(),
+                                        _cap((p['position'] ?? 'Any')
+                                            .toString()),
                                         true,
                                       ),
                                     ),
                                   ),
 
-                                const UiGap(h: 22),
+                                const UiGap(h: 20),
 
-                                // --- OPPONENTS ---
+                                // --- Opponents ---
                                 const UiSectionHeader(
-                                  "OPPONENTS",
-                                  trailing: "OPTIONAL",
+                                  "Opponents",
+                                  trailing: "Optional",
                                 ),
-                                const UiGap(h: 12),
+                                const UiGap(h: 10),
                                 if (opponents.isEmpty)
                                   UiPanel(
                                     child: Text(
                                       "No opponents attended.",
-                                      style: Ui.body(
-                                          size: 12.5, color: Ui.muted),
+                                      style: Ui.body(size: 12, color: Ui.muted),
                                     ),
                                   )
                                 else
                                   ...opponents.map(
                                     (p) => Padding(
-                                      padding: const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.only(bottom: 10),
                                       child: _buildRatingCard(
-                                        (p['name'] ?? 'PLAYER').toString(),
+                                        (p['name'] ?? 'Player').toString(),
                                         p['email'],
-                                        (p['position'] ?? 'ANY').toString(),
+                                        _cap((p['position'] ?? 'Any')
+                                            .toString()),
                                         false,
                                       ),
                                     ),
@@ -238,7 +305,7 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                           ),
                         ),
 
-                        // --- STICKY SUBMIT ---
+                        // --- Sticky Submit ---
                         Container(
                           padding: const EdgeInsets.fromLTRB(
                               Ui.pagePad, 12, Ui.pagePad, 16),
@@ -249,9 +316,8 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                             ),
                           ),
                           child: UiButton(
-                            "SUBMIT RATING",
-                            arrow: true,
-                            height: 58,
+                            "Submit rating",
+                            height: 48,
                             busy: _isSubmitting,
                             onTap: _isSubmitting
                                 ? null
@@ -264,11 +330,11 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            "RATE ALL TEAMMATES TO CONTINUE.",
+                                            "Rate all teammates to continue.",
                                             style: Ui.body(
-                                              size: 12.5,
+                                              size: 13,
                                               color: Ui.ink,
-                                              weight: FontWeight.w800,
+                                              weight: FontWeight.w500,
                                             ),
                                           ),
                                           backgroundColor: Ui.surface2,
@@ -302,26 +368,33 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
     String initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P';
 
     return UiCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              UiAvatar(
-                initial,
-                size: 38,
-                color: isTeammate ? Ui.volt : Ui.heatTint,
+              UiAvatar(initial, size: 32),
+              const UiGap(w: 10),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ui.body(
+                    size: 14,
+                    color: Ui.ink,
+                    weight: FontWeight.w600,
+                  ),
+                ),
               ),
-              const UiGap(w: 12),
-              Expanded(child: UiTitle(name, size: 20)),
               UiTag(
                 position,
-                tone: isTeammate ? UiTagTone.volt : UiTagTone.neutral,
+                tone: isTeammate ? UiTagTone.blue : UiTagTone.neutral,
               ),
             ],
           ),
-          const UiGap(h: 16),
+          const UiGap(h: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(5, (index) {
@@ -333,18 +406,18 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Icon(
                     active ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: active ? Ui.volt : Ui.muted,
-                    size: 38,
+                    color: active ? Ui.volt : Ui.hairlineStrong,
+                    size: 34,
                   ),
                 ),
               );
             }),
           ),
           if (currentStars > 0) ...[
-            const UiGap(h: 14),
+            const UiGap(h: 12),
             UiField(
               controller: _comments[email],
-              hint: "Add a quick note (Optional)...",
+              hint: "Add a quick note (optional)",
             ),
           ],
         ],

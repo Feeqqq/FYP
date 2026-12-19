@@ -33,12 +33,8 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "WE NEED YOUR DETAILS TO UPGRADE YOU.",
-            style: Ui.body(
-              size: 12.5,
-              color: Ui.ink,
-              weight: FontWeight.w800,
-            ),
+            "Enter your business name and contact number to upgrade.",
+            style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
           ),
           backgroundColor: Ui.surface2,
         ),
@@ -71,14 +67,10 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "WELCOME TO THE BIG LEAGUES.",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              "Welcome to JomBola Partners.",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
-            backgroundColor: Ui.heat,
+            backgroundColor: Ui.green,
           ),
         );
       }
@@ -88,11 +80,7 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
           SnackBar(
             content: Text(
               "Error: ${errorMessage(e)}",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
@@ -108,99 +96,109 @@ class _UpgradeToOwnerScreenState extends State<UpgradeToOwnerScreen> {
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-                Ui.pagePad, 14, Ui.pagePad, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ---- Header ----
-                Row(
+          child: Column(
+            children: [
+              // ---- Header ----
+              Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 0),
+                child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
+                      size: 32,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow('PARTNER PROGRAM'),
-                        UiGap(h: 4),
-                        UiTitle('FIELD OWNER', size: 34),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Become a partner', size: 24),
                     ),
                   ],
                 ),
-                const UiGap(h: 22),
+              ),
 
-                // ---- Pitch Hero Card ----
-                UiCard(
-                  padding: const EdgeInsets.all(22),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                      Ui.pagePad, 16, Ui.pagePad, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Ui.heatDim,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Ui.heat.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.business_center_outlined,
-                          size: 24,
-                          color: Ui.heatTint,
+                      // ---- Intro Card ----
+                      UiPanel(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const UiTitle(
+                              "Turn empty slots into revenue",
+                              size: 19,
+                            ),
+                            const UiGap(h: 6),
+                            Text(
+                              "Upgrade to a field owner account to list your venues, publish open matches, and accept bookings.",
+                              style: Ui.body(size: 13, color: Ui.muted),
+                            ),
+                          ],
                         ),
                       ),
-                      const UiGap(h: 18),
-                      const UiTitle(
-                        "TURN EMPTY\nSLOTS INTO\nREVENUE.",
-                        size: 36,
-                      ),
-                      const UiGap(h: 10),
+
+                      const UiGap(h: 24),
+
+                      // ---- Business Form ----
+                      const UiSectionHeader("Business details"),
+                      const UiGap(h: 12),
                       Text(
-                        "Upgrade to a Field Owner account today. List your arenas, manage games, and get paid.",
-                        style: Ui.body(size: 13, color: Ui.muted),
+                        "Arena or brand name",
+                        style: Ui.body(
+                          size: 12,
+                          color: Ui.muted,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                      const UiGap(h: 6),
+                      UiField(
+                        controller: _businessNameController,
+                        hint: "e.g. JomBola Arena KL",
+                        icon: Icons.sports_soccer,
+                      ),
+                      const UiGap(h: 14),
+                      Text(
+                        "Contact number",
+                        style: Ui.body(
+                          size: 12,
+                          color: Ui.muted,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                      const UiGap(h: 6),
+                      UiField(
+                        controller: _phoneController,
+                        hint: "e.g. 012-345 6789",
+                        icon: Icons.phone_outlined,
+                        keyboardType: TextInputType.phone,
                       ),
                     ],
                   ),
                 ),
+              ),
 
-                const UiGap(h: 28),
-
-                // ---- Business Form ----
-                const UiSectionHeader("BUSINESS DETAILS"),
-                const UiGap(h: 14),
-                UiField(
-                  controller: _businessNameController,
-                  hint: "Arena / Brand Name",
-                  icon: Icons.sports_soccer,
+              // ---- Bottom CTA ----
+              Container(
+                padding:
+                    const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 16),
+                decoration: const BoxDecoration(
+                  color: Ui.canvas,
+                  border: Border(top: BorderSide(color: Ui.hairline)),
                 ),
-                const UiGap(h: 12),
-                UiField(
-                  controller: _phoneController,
-                  hint: "Contact Number",
-                  icon: Icons.phone_outlined,
-                  keyboardType: TextInputType.phone,
-                ),
-
-                const UiGap(h: 32),
-
-                // ---- Submit ----
-                UiButton(
-                  "BECOME A PARTNER",
-                  arrow: true,
-                  height: 58,
+                child: UiButton(
+                  "Become a partner",
+                  height: 48,
                   busy: _isLoading,
                   onTap: _isLoading ? null : _upgradeAccount,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

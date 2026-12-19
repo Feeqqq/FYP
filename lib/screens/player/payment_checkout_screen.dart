@@ -28,10 +28,52 @@ class PaymentCheckoutScreen extends StatefulWidget {
 }
 
 class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
+  static const _teams = ['SQUAD BLUE', 'SQUAD ORANGE'];
+  static const _positions = [
+    'ATTACKER',
+    'MIDFIELDER',
+    'DEFENDER',
+    'GOALKEEPER',
+  ];
+
+  late String _selectedTeam;
+  late String _selectedPosition;
   bool _isProcessing = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTeam = widget.selectedTeam.toUpperCase().contains('ORANGE')
+        ? 'SQUAD ORANGE'
+        : 'SQUAD BLUE';
+    final posUpper = widget.selectedPosition.toUpperCase();
+    _selectedPosition = _positions.contains(posUpper) ? posUpper : 'DEFENDER';
+  }
+
+  String _teamLabel(String team) =>
+      team.contains('ORANGE') ? 'Squad Orange' : 'Squad Blue';
+
+  String _posShortLabel(String pos) {
+    switch (pos) {
+      case 'ATTACKER':
+        return 'ATT';
+      case 'MIDFIELDER':
+        return 'MID';
+      case 'DEFENDER':
+        return 'DEF';
+      case 'GOALKEEPER':
+        return 'GK';
+      default:
+        return pos;
+    }
+  }
 
   Future<void> _processPaymentAndJoin() async {
-    setState(() => _isProcessing = true);
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
 
     try {
       final playerName =
@@ -39,8 +81,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
 
       final bill = await PaymentRepository.createBill(
         matchId: widget.matchId,
-        team: widget.selectedTeam,
-        position: widget.selectedPosition,
+        team: _selectedTeam,
+        position: _selectedPosition,
         price: widget.price,
         playerName: playerName,
         playerEmail: widget.user.email,
@@ -62,8 +104,8 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           matchId: widget.matchId,
           email: widget.user.email,
           name: playerName,
-          position: widget.selectedPosition,
-          team: widget.selectedTeam,
+          position: _selectedPosition,
+          team: _selectedTeam,
           price: widget.price,
         );
 
@@ -72,65 +114,42 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         }
       } else {
         if (mounted) {
+          const msg =
+              "Payment was cancelled or declined. Nothing was charged — try again when you're ready.";
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                "PAYMENT CANCELLED OR FAILED.",
-                style: Ui.body(
-                  size: 12.5,
-                  color: Ui.ink,
-                  weight: FontWeight.w800,
-                ),
+                "Payment cancelled or failed.",
+                style:
+                    Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
               ),
               backgroundColor: Ui.red,
             ),
           );
-          setState(() => _isProcessing = false);
+          setState(() {
+            _isProcessing = false;
+            _errorMessage = msg;
+          });
         }
       }
     } catch (e) {
       if (mounted) {
+        final msg = "Couldn't initiate payment: $e";
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "PAYMENT ERROR: $e",
-              style: Ui.body(
-                size: 12.5,
-                color: Ui.ink,
-                weight: FontWeight.w800,
-              ),
+              "Payment error: $e",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
         );
-        setState(() => _isProcessing = false);
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = msg;
+        });
       }
     }
-  }
-
-  Widget _buildDashedDivider() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const dashWidth = 6.0;
-        const dashGap = 5.0;
-        final count =
-            (constraints.maxWidth / (dashWidth + dashGap)).floor().clamp(1, 80);
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(
-            count,
-            (_) => Container(
-              width: dashWidth,
-              height: 1.5,
-              decoration: BoxDecoration(
-                color: Ui.hairlineStrong,
-                borderRadius: BorderRadius.circular(1),
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -139,269 +158,165 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
     const double toyyibPayFee = 1.00;
     const double jombolaPlayerFee = 1.50;
     final double totalAmount = widget.price + toyyibPayFee + jombolaPlayerFee;
-    final String compactPrice = widget.price == widget.price.roundToDouble()
-        ? widget.price.toInt().toString()
-        : widget.price.toStringAsFixed(2);
-    final bool isBlue = widget.selectedTeam.contains("BLUE");
 
     return Scaffold(
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Ui.pagePad, 14, Ui.pagePad, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Ui.pagePad, 10, Ui.pagePad, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ---- Header ----
+                Row(
                   children: [
-                    // ---- Header ----
-                    Row(
-                      children: [
-                        UiIconButton(
-                          Icons.arrow_back,
-                          onTap: () => Navigator.pop(context),
-                        ),
-                        const UiGap(w: 14),
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            UiEyebrow('STEP 2 OF 3'),
-                            UiGap(h: 4),
-                            UiTitle('LOCK IN', size: 38),
-                          ],
-                        ),
-                      ],
+                    UiIconButton(
+                      Icons.arrow_back,
+                      size: 32,
+                      onTap: () => Navigator.pop(context),
                     ),
-
-                    // ---- 3-Segment Progress ----
-                    const UiGap(h: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: Ui.volt,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
-                        const UiGap(w: 7),
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: Ui.volt,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
-                        const UiGap(w: 7),
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: Ui.hairlineStrong,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
-                      ],
+                    const UiGap(w: 10),
+                    const Expanded(
+                      child: UiTitle('Confirm & pay', size: 15),
                     ),
-
-                    // ---- Mini Match Summary Row ----
-                    const UiGap(h: 18),
-                    UiPanel(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 15, vertical: 13),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: isBlue ? Ui.squadBlueDim : Ui.heatDim,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isBlue
-                                    ? Ui.squadBlueTint.withValues(alpha: 0.4)
-                                    : Ui.heatTint.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.sports_soccer,
-                              size: 20,
-                              color: isBlue
-                                  ? Ui.squadBlueTint
-                                  : Ui.squadOrangeTint,
-                            ),
-                          ),
-                          const UiGap(w: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                UiTitle(widget.selectedTeam, size: 19),
-                                const UiGap(h: 2),
-                                Text(
-                                  widget.selectedPosition.toUpperCase(),
-                                  style: Ui.body(
-                                    size: 10,
-                                    color: Ui.muted,
-                                    weight: FontWeight.w700,
-                                    letterSpacing: 1.0,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          UiNumber('RM$compactPrice',
-                              size: 24, color: Ui.volt),
-                        ],
-                      ),
-                    ),
-
-                    // ---- Assignment Chips (locked from Draft Room) ----
-                    const UiGap(h: 20),
-                    const UiEyebrow('SQUAD', color: Ui.muted),
-                    const UiGap(h: 9),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        UiChip(
-                          'SQUAD BLUE',
-                          height: 40,
-                          selected: isBlue,
-                        ),
-                        UiChip(
-                          'SQUAD ORANGE',
-                          height: 40,
-                          selected: !isBlue,
-                        ),
-                      ],
-                    ),
-
-                    const UiGap(h: 16),
-                    const UiEyebrow('POSITION', color: Ui.muted),
-                    const UiGap(h: 9),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final pos in const [
-                          'ATTACKER',
-                          'MIDFIELDER',
-                          'DEFENDER',
-                          'GOALKEEPER',
-                        ])
-                          UiChip(
-                            pos,
-                            height: 40,
-                            selected: widget.selectedPosition.toUpperCase() == pos,
-                          ),
-                      ],
-                    ),
-
-                    // ---- Receipt Card ----
-                    const UiGap(h: 22),
-                    UiCard(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildReceiptRow(
-                            "Match ticket",
-                            "RM ${widget.price.toStringAsFixed(2)}",
-                          ),
-                          const UiGap(h: 10),
-                          _buildReceiptRow(
-                            "FPX gateway",
-                            "RM ${toyyibPayFee.toStringAsFixed(2)}",
-                          ),
-                          const UiGap(h: 10),
-                          _buildReceiptRow(
-                            "JomBola player fee",
-                            "RM ${jombolaPlayerFee.toStringAsFixed(2)}",
-                          ),
-                          const UiGap(h: 16),
-                          _buildDashedDivider(),
-                          const UiGap(h: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 6),
-                                child: UiEyebrow("TOTAL", color: Ui.muted),
-                              ),
-                              UiNumber(
-                                "RM ${totalAmount.toStringAsFixed(2)}",
-                                size: 50,
-                                color: Ui.volt,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    // ---- Proceed CTA ----
-                    UiButton(
-                      "PROCEED TO TOYYIBPAY",
-                      arrow: true,
-                      height: 60,
-                      busy: _isProcessing,
-                      onTap: _isProcessing ? null : _processPaymentAndJoin,
-                    ),
-                    const UiGap(h: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.lock_outline,
-                            size: 13, color: Ui.muted),
-                        const UiGap(w: 7),
-                        Text(
-                          "ENCRYPTED · FPX · DUITNOW QR",
-                          style: Ui.body(
-                            size: 9,
-                            color: Ui.muted,
-                            weight: FontWeight.w800,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Step 2 of 3',
+                      style: Ui.body(size: 11, color: Ui.dim),
                     ),
                   ],
                 ),
-              ),
 
-              if (_isProcessing)
-                Container(
-                  color: Ui.canvas.withValues(alpha: 0.85),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(
-                          color: Ui.volt,
-                          strokeWidth: 4,
-                        ),
-                        const UiGap(h: 20),
-                        Text(
-                          "INITIATING SECURE GATEWAY...",
-                          style: Ui.eyebrow(color: Ui.ink),
-                        ),
-                      ],
-                    ),
+                const UiGap(h: 16),
+                UiTitle(_teamLabel(_selectedTeam), size: 19),
+                const UiGap(h: 2),
+                Text(
+                  'RM${widget.price.toStringAsFixed(2)} ticket · ${_posShortLabel(_selectedPosition)}',
+                  style: Ui.body(size: 12, color: Ui.muted),
+                ),
+
+                // ---- Squad Picker ----
+                const UiGap(h: 20),
+                Text(
+                  'Squad',
+                  style: Ui.body(
+                    size: 12,
+                    color: Ui.muted,
+                    weight: FontWeight.w500,
                   ),
                 ),
-            ],
+                const UiGap(h: 6),
+                UiSegmented<String>(
+                  options: _teams,
+                  value: _selectedTeam,
+                  labelOf: _teamLabel,
+                  onChanged: (val) => setState(() => _selectedTeam = val),
+                ),
+
+                // ---- Position Picker ----
+                const UiGap(h: 14),
+                Text(
+                  'Position',
+                  style: Ui.body(
+                    size: 12,
+                    color: Ui.muted,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+                const UiGap(h: 6),
+                UiSegmented<String>(
+                  options: _positions,
+                  value: _selectedPosition,
+                  labelOf: _posShortLabel,
+                  onChanged: (val) => setState(() => _selectedPosition = val),
+                ),
+
+                // ---- Receipt Summary ----
+                const UiGap(h: 20),
+                UiCard(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 4, horizontal: 14),
+                  child: Column(
+                    children: [
+                      _buildReceiptRow(
+                        "Match ticket",
+                        "RM${widget.price.toStringAsFixed(2)}",
+                      ),
+                      _buildReceiptRow(
+                        "FPX gateway",
+                        "RM${toyyibPayFee.toStringAsFixed(2)}",
+                      ),
+                      _buildReceiptRow(
+                        "JomBola fee",
+                        "RM${jombolaPlayerFee.toStringAsFixed(2)}",
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Total",
+                              style: Ui.body(
+                                size: 13,
+                                color: Ui.ink,
+                                weight: FontWeight.w600,
+                              ),
+                            ),
+                            UiNumber(
+                              "RM${totalAmount.toStringAsFixed(2)}",
+                              size: 18,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Spacer(),
+
+                // ---- Inline Payment Error ----
+                if (_errorMessage != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Ui.redDim,
+                      borderRadius: BorderRadius.circular(Ui.rCtl),
+                      border: Border.all(
+                        color: Ui.red.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      _errorMessage!,
+                      style: Ui.body(
+                        size: 12,
+                        color: Ui.ink,
+                      ),
+                    ),
+                  ),
+                  const UiGap(h: 10),
+                ],
+
+                // ---- Proceed CTA ----
+                UiButton(
+                  "Proceed to payment",
+                  height: 52,
+                  busy: _isProcessing,
+                  onTap: _isProcessing ? null : _processPaymentAndJoin,
+                ),
+                const UiGap(h: 8),
+                Center(
+                  child: Text(
+                    "FPX · DuitNow QR · You'll be redirected to ToyyibPay",
+                    textAlign: TextAlign.center,
+                    style: Ui.body(size: 11, color: Ui.dim),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -409,26 +324,25 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   }
 
   Widget _buildReceiptRow(String item, String price) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          item,
-          style: Ui.body(
-            size: 12.5,
-            color: Ui.muted,
-            weight: FontWeight.w600,
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(item, style: Ui.body(size: 13, color: Ui.muted)),
+          Text(
+            price,
+            style: Ui.body(
+              size: 13,
+              color: Ui.ink,
+              weight: FontWeight.w500,
+            ),
           ),
-        ),
-        Text(
-          price,
-          style: Ui.body(
-            size: 13,
-            color: Ui.ink,
-            weight: FontWeight.w700,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

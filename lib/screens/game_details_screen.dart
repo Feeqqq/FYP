@@ -5,6 +5,7 @@ import '../../data/match_repository.dart';
 import '../../models/user_model.dart';
 import '../../theme/ui.dart';
 import '../../widgets/ui.dart';
+import 'boarding_pass_screen.dart';
 import 'player/payment_checkout_screen.dart';
 
 class GameDetailsScreen extends StatefulWidget {
@@ -23,15 +24,26 @@ class GameDetailsScreen extends StatefulWidget {
 
 class _GameDetailsScreenState extends State<GameDetailsScreen> {
   final bool _isJoining = false;
+  int _streamKey = 0;
+
+  String _cap(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return s;
+    return s[0].toUpperCase() + s.substring(1).toLowerCase();
+  }
+
+  String _teamLabel(String team) {
+    if (team.toUpperCase().contains('ORANGE')) return 'Squad Orange';
+    return 'Squad Blue';
+  }
 
   Future<void> _launchGPS(BuildContext context, String? mapLink) async {
     if (mapLink == null || mapLink.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "NO GPS LINK AVAILABLE FOR THIS ARENA.",
-            style: Ui.body(
-                size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+            "No GPS link available for this arena.",
+            style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
           ),
           backgroundColor: Ui.surface2,
         ),
@@ -45,21 +57,14 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "COULD NOT LAUNCH GPS APP.",
-              style: Ui.body(
-                  size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+              "Could not launch GPS app.",
+              style: Ui.body(size: 13, color: Ui.ink, weight: FontWeight.w500),
             ),
             backgroundColor: Ui.red,
           ),
         );
       }
     }
-  }
-
-  String _formatPriceCompact(double price) {
-    return price == price.roundToDouble()
-        ? price.toInt().toString()
-        : price.toStringAsFixed(2);
   }
 
   void _showPositionSelector(Map<String, dynamic> matchData) {
@@ -113,39 +118,24 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
 
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                padding: const EdgeInsets.fromLTRB(
+                    Ui.pagePad, 4, Ui.pagePad, 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const UiEyebrow('STEP 1 OF 3'),
-                    const UiGap(h: 6),
-                    const UiTitle("DRAFT ROOM", size: 34),
-                    const UiGap(h: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: UiChip(
-                            "SQUAD BLUE",
-                            height: 42,
-                            selected: selectedTeam == "SQUAD BLUE",
-                            onTap: () =>
-                                setModalState(() => selectedTeam = "SQUAD BLUE"),
-                          ),
-                        ),
-                        const UiGap(w: 10),
-                        Expanded(
-                          child: UiChip(
-                            "SQUAD ORANGE",
-                            height: 42,
-                            selected: selectedTeam == "SQUAD ORANGE",
-                            onTap: () => setModalState(
-                                () => selectedTeam = "SQUAD ORANGE"),
-                          ),
-                        ),
-                      ],
+                    const UiEyebrow('Step 1 of 3'),
+                    const UiGap(h: 4),
+                    const UiTitle("Choose squad & position", size: 19),
+                    const UiGap(h: 16),
+                    UiSegmented<String>(
+                      options: const ['SQUAD BLUE', 'SQUAD ORANGE'],
+                      value: selectedTeam,
+                      labelOf: _teamLabel,
+                      onChanged: (val) =>
+                          setModalState(() => selectedTeam = val),
                     ),
-                    const UiGap(h: 18),
+                    const UiGap(h: 14),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "ATTACKER",
@@ -155,17 +145,17 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                       selectedTeam,
                       matchPrice,
                     ),
-                    const UiGap(h: 10),
+                    const UiGap(h: 8),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "MIDFIELDER",
                       midCount,
                       maxMid,
-                      Ui.volt,
+                      Ui.green,
                       selectedTeam,
                       matchPrice,
                     ),
-                    const UiGap(h: 10),
+                    const UiGap(h: 8),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "DEFENDER",
@@ -175,7 +165,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                       selectedTeam,
                       matchPrice,
                     ),
-                    const UiGap(h: 10),
+                    const UiGap(h: 8),
                     _buildRoleCheckoutButton(
                       modalContext,
                       "GOALKEEPER",
@@ -221,9 +211,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    "POSITION FULL. CHOOSE ANOTHER.",
+                    "Position full. Choose another.",
                     style: Ui.body(
-                        size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+                        size: 13, color: Ui.ink, weight: FontWeight.w500),
                   ),
                   backgroundColor: Ui.surface2,
                 ),
@@ -249,9 +239,9 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    "PAYMENT SECURED. DRAFTED TO $selectedTeam.",
+                    "Payment confirmed. Added to ${_teamLabel(selectedTeam)}.",
                     style: Ui.body(
-                        size: 12.5, color: Ui.ink, weight: FontWeight.w800),
+                        size: 13, color: Ui.ink, weight: FontWeight.w600),
                   ),
                   backgroundColor: Ui.green,
                 ),
@@ -259,27 +249,27 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
                     Container(
-                      width: 10,
-                      height: 10,
+                      width: 8,
+                      height: 8,
                       decoration: BoxDecoration(
                         color: themeColor,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const UiGap(w: 12),
+                    const UiGap(w: 10),
                     Text(
-                      role,
-                      style: Ui.display(
-                        size: 20,
+                      _cap(role),
+                      style: Ui.body(
+                        size: 14,
                         color: isFull ? Ui.muted : Ui.ink,
-                        height: 1.0,
+                        weight: FontWeight.w600,
                       ).copyWith(
                         decoration: isFull
                             ? TextDecoration.lineThrough
@@ -290,12 +280,46 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                 ),
                 UiTag(
                   "$current / $max",
-                  tone: isFull ? UiTagTone.orange : UiTagTone.neutral,
+                  tone: isFull ? UiTagTone.red : UiTagTone.neutral,
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton() {
+    return Padding(
+      padding: const EdgeInsets.all(Ui.pagePad),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              UiIconButton(
+                Icons.arrow_back,
+                onTap: () => Navigator.pop(context),
+              ),
+              const UiGap(w: 10),
+              const UiTitle('Match details', size: 15),
+            ],
+          ),
+          const UiGap(h: 20),
+          const UiSkeleton(width: 220, height: 24, radius: 6),
+          const UiGap(h: 8),
+          const UiSkeleton(width: 180, height: 12, radius: 4),
+          const UiGap(h: 20),
+          for (int i = 0; i < 4; i++) ...[
+            const UiSkeleton(height: 14, radius: 4),
+            const UiGap(h: 16),
+          ],
+          const UiGap(h: 12),
+          const UiSkeleton(height: 44, radius: 8),
+          const UiGap(h: 10),
+          const UiSkeleton(height: 44, radius: 8),
+        ],
       ),
     );
   }
@@ -306,351 +330,365 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: Stack(
-            children: [
-              StreamBuilder<Map<String, dynamic>?>(
-                stream: MatchRepository.watchMatch(widget.matchId),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: Ui.volt),
-                    );
-                  }
-
-                  var matchData = snapshot.data!;
-                  List joined = matchData['joinedPlayers'] ?? [];
-                  List checkedInEmails = matchData['checkedInEmails'] ?? [];
-                  int slots = matchData['totalSlots'] ?? 10;
-                  int teamMax = (slots / 2).floor();
-                  bool isFull = joined.length >= slots;
-
-                  double matchPrice =
-                      (matchData['pricePerPlayer'] ?? 0).toDouble();
-                  String priceCompact = _formatPriceCompact(matchPrice);
-                  double totalEstimate = matchPrice + 1.00 + 1.50;
-
-                  String fieldName =
-                      (matchData['fieldName'] ?? "ARENA").toString();
-                  String matchFormat =
-                      (matchData['matchFormat'] ?? "5V5").toString().toUpperCase();
-                  String dateStr = (matchData['date'] ?? "TBA").toString();
-                  String timeStr = (matchData['time'] ?? "TBA").toString();
-                  String displayLocation = (matchData['location'] ??
-                          matchData['city'] ??
-                          matchData['address'] ??
-                          matchData['area'] ??
-                          'LOCATION TBA')
-                      .toString();
-                  List<dynamic> facilities = matchData['facilities'] ?? [];
-
-                  bool alreadyJoined = joined.any((player) {
-                    if (player is Map) {
-                      return player['email'] == widget.user.email;
-                    }
-                    if (player is String) return player == widget.user.email;
-                    return false;
-                  });
-
-                  List blueSquad = joined
-                      .where((p) =>
-                          (p is Map && p['team'] != 'SQUAD ORANGE') ||
-                          p is String)
-                      .toList();
-                  List orangeSquad = joined
-                      .where(
-                          (p) => p is Map && p['team'] == 'SQUAD ORANGE')
-                      .toList();
-
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // ---- Hero Block ----
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Ui.volt.withValues(alpha: 0.13),
-                                      Ui.canvas.withValues(alpha: 0.0),
-                                    ],
-                                    stops: const [0.0, 0.65],
-                                  ),
-                                  border: const Border(
-                                    bottom: BorderSide(color: Ui.hairline),
-                                  ),
-                                ),
-                                child: Stack(
-                                  clipBehavior: Clip.hardEdge,
-                                  children: [
-                                    Positioned(
-                                      right: 4,
-                                      top: 0,
-                                      child: IgnorePointer(
-                                        child: Text(
-                                          matchFormat,
-                                          style: Ui.display(
-                                            size: 146,
-                                            color: Ui.volt
-                                                .withValues(alpha: 0.08),
-                                            height: 0.95,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          Ui.pagePad, 14, Ui.pagePad, 22),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              UiIconButton(
-                                                Icons.arrow_back,
-                                                onTap: () =>
-                                                    Navigator.pop(context),
-                                              ),
-                                              UiTag(
-                                                alreadyJoined
-                                                    ? "YOU'RE IN"
-                                                    : (isFull
-                                                        ? "MATCH FULL"
-                                                        : "${joined.length} SLOTS TAKEN"),
-                                                tone: isFull && !alreadyJoined
-                                                    ? UiTagTone.orange
-                                                    : UiTagTone.volt,
-                                              ),
-                                            ],
-                                          ),
-                                          const UiGap(h: 24),
-                                          UiTitle(fieldName, size: 46),
-                                          const UiGap(h: 8),
-                                          RichText(
-                                            text: TextSpan(
-                                              style: Ui.body(
-                                                size: 10.5,
-                                                color: Ui.muted,
-                                                weight: FontWeight.w800,
-                                                letterSpacing: 1.5,
-                                              ),
-                                              children: [
-                                                TextSpan(
-                                                    text:
-                                                        '${displayLocation.toUpperCase()} · '),
-                                                TextSpan(
-                                                  text:
-                                                      '${dateStr.toUpperCase()} · ${timeStr.toUpperCase()}',
-                                                  style: const TextStyle(
-                                                      color: Ui.volt),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const UiGap(h: 16),
-                                          Wrap(
-                                            spacing: 7,
-                                            runSpacing: 7,
-                                            children: [
-                                              GestureDetector(
-                                                onTap: () => _launchGPS(
-                                                    context,
-                                                    matchData['mapLink']),
-                                                child: const UiTag(
-                                                  "GET DIRECTIONS",
-                                                  tone: UiTagTone.blue,
-                                                ),
-                                              ),
-                                              ...facilities.map(
-                                                (f) => UiTag(
-                                                  f.toString().toUpperCase(),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              // ---- Content ----
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: Ui.pagePad),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const UiGap(h: 20),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const UiEyebrow('PER TICKET',
-                                                color: Ui.volt),
-                                            const UiGap(h: 6),
-                                            UiNumber('RM$priceCompact',
-                                                size: 54, color: Ui.ink),
-                                          ],
-                                        ),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            UiNumber('$slots',
-                                                size: 30, color: Ui.ink),
-                                            const UiGap(h: 4),
-                                            Text(
-                                              'TOTAL SLOTS',
-                                              style: Ui.body(
-                                                size: 9,
-                                                color: Ui.muted,
-                                                weight: FontWeight.w800,
-                                                letterSpacing: 1.6,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-
-                                    const UiGap(h: 24),
-                                    UiSectionHeader(
-                                      'SQUAD LIST',
-                                      trailing: '${joined.length} / $slots IN',
-                                    ),
-                                    const UiGap(h: 12),
-
-                                    _buildSquadPanel(
-                                      teamName: "SQUAD BLUE",
-                                      titleColor: Ui.squadBlueTint,
-                                      tagTone: UiTagTone.blue,
-                                      avatarColor: Ui.volt,
-                                      squad: blueSquad,
-                                      maxSlots: teamMax,
-                                      checkedInEmails: checkedInEmails,
-                                      canJoin: !alreadyJoined && !isFull,
-                                      onOpenSlotTap: () =>
-                                          _showPositionSelector(matchData),
-                                    ),
-                                    const UiGap(h: 12),
-                                    _buildSquadPanel(
-                                      teamName: "SQUAD ORANGE",
-                                      titleColor: Ui.squadOrangeTint,
-                                      tagTone: UiTagTone.orange,
-                                      avatarColor: Ui.heatTint,
-                                      squad: orangeSquad,
-                                      maxSlots: teamMax,
-                                      checkedInEmails: checkedInEmails,
-                                      canJoin: !alreadyJoined && !isFull,
-                                      onOpenSlotTap: () =>
-                                          _showPositionSelector(matchData),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // ---- Sticky Footer CTA ----
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(
-                            Ui.pagePad, 12, Ui.pagePad, 16),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Ui.canvas.withValues(alpha: 0.0),
-                              Ui.canvas,
-                            ],
-                            stops: const [0.0, 0.35],
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+          child: KeyedSubtree(
+            key: ValueKey(_streamKey),
+            child: StreamBuilder<Map<String, dynamic>?>(
+              stream: MatchRepository.watchMatch(widget.matchId),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Padding(
+                    padding: const EdgeInsets.all(Ui.pagePad),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            UiButton(
-                              alreadyJoined
-                                  ? "YOU ARE IN"
-                                  : (isFull ? "MATCH FULL" : "SECURE SPOT"),
-                              arrow: !alreadyJoined && !isFull,
-                              height: 58,
-                              variant: (alreadyJoined || isFull)
-                                  ? UiButtonVariant.dark
-                                  : UiButtonVariant.primary,
-                              onTap: (alreadyJoined || isFull)
-                                  ? null
-                                  : () => _showPositionSelector(matchData),
+                            UiIconButton(
+                              Icons.arrow_back,
+                              onTap: () => Navigator.pop(context),
                             ),
-                            const UiGap(h: 10),
-                            Text(
-                              'RM$priceCompact TICKET + RM1.00 FPX + RM1.50 FEE = RM${totalEstimate.toStringAsFixed(2)}',
-                              textAlign: TextAlign.center,
-                              style: Ui.body(
-                                size: 9,
-                                color: Ui.muted,
-                                weight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
+                            const UiGap(w: 10),
+                            const UiTitle('Match details', size: 15),
                           ],
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              if (_isJoining)
-                Container(
-                  color: Ui.canvas.withValues(alpha: 0.8),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CircularProgressIndicator(
-                          color: Ui.volt,
-                          strokeWidth: 4,
-                        ),
                         const UiGap(h: 20),
-                        Text(
-                          "SECURING SPOT...",
-                          style: Ui.eyebrow(color: Ui.ink),
+                        UiErrorBanner(
+                          message: "Couldn't load match details",
+                          detail: 'Check your connection and try again.',
+                          onRetry: () => setState(() => _streamKey++),
                         ),
                       ],
                     ),
-                  ),
-                ),
-            ],
+                  );
+                }
+
+                if (!snapshot.hasData) {
+                  return _buildLoadingSkeleton();
+                }
+
+                var matchData = snapshot.data!;
+                List joined = matchData['joinedPlayers'] ?? [];
+                List checkedInEmails = matchData['checkedInEmails'] ?? [];
+                int slots = matchData['totalSlots'] ?? 10;
+                int teamMax = (slots / 2).floor();
+                bool isFull = joined.length >= slots;
+
+                double matchPrice =
+                    (matchData['pricePerPlayer'] ?? 0).toDouble();
+                double totalEstimate = matchPrice + 1.00 + 1.50;
+
+                String fieldName =
+                    (matchData['fieldName'] ?? "Arena").toString();
+                String matchFormat =
+                    (matchData['matchFormat'] ?? "5v5").toString();
+                String dateStr = (matchData['date'] ?? "TBA").toString();
+                String timeStr = (matchData['time'] ?? "TBA").toString();
+                String displayLocation = (matchData['location'] ??
+                        matchData['city'] ??
+                        matchData['address'] ??
+                        matchData['area'] ??
+                        'Location TBA')
+                    .toString();
+                List<dynamic> facilities = matchData['facilities'] ?? [];
+
+                bool alreadyJoined = joined.any((player) {
+                  if (player is Map) {
+                    return player['email'] == widget.user.email;
+                  }
+                  if (player is String) return player == widget.user.email;
+                  return false;
+                });
+
+                List blueSquad = joined
+                    .where((p) =>
+                        (p is Map && p['team'] != 'SQUAD ORANGE') ||
+                        p is String)
+                    .toList();
+                List orangeSquad = joined
+                    .where((p) => p is Map && p['team'] == 'SQUAD ORANGE')
+                    .toList();
+
+                return Stack(
+                  children: [
+                    Column(
+                      children: [
+                        // ---- Header Row ----
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              Ui.pagePad, 10, Ui.pagePad, 0),
+                          child: Row(
+                            children: [
+                              UiIconButton(
+                                Icons.arrow_back,
+                                size: 32,
+                                onTap: () => Navigator.pop(context),
+                              ),
+                              const UiGap(w: 10),
+                              const Expanded(
+                                child: UiTitle('Match details', size: 15),
+                              ),
+                              UiTag(matchFormat, tone: UiTagTone.neutral),
+                            ],
+                          ),
+                        ),
+
+                        // ---- Scrollable Body ----
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                                Ui.pagePad, 14, Ui.pagePad, 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                UiTitle(fieldName, size: 24),
+                                const UiGap(h: 4),
+                                Text(
+                                  '$displayLocation · $dateStr · $timeStr',
+                                  style: Ui.body(size: 12, color: Ui.muted),
+                                ),
+                                const UiGap(h: 16),
+
+                                // ---- Facts Hairline List ----
+                                Container(
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(color: Ui.hairline),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      _buildFactRow(
+                                        'Price per player',
+                                        'RM${matchPrice.toStringAsFixed(2)}',
+                                      ),
+                                      _buildFactRow(
+                                        'Slots',
+                                        '${joined.length} / $slots filled',
+                                      ),
+                                      _buildFactRow(
+                                        'Format',
+                                        '$matchFormat · 2 squads',
+                                      ),
+                                      _buildFactRow(
+                                        'Facilities',
+                                        facilities.isEmpty
+                                            ? 'Standard pitch'
+                                            : facilities
+                                                .map((f) => _cap(f.toString()))
+                                                .join(' · '),
+                                      ),
+                                      InkWell(
+                                        onTap: () => _launchGPS(
+                                            context, matchData['mapLink']),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 11),
+                                          decoration: const BoxDecoration(
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                  color: Ui.hairline),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                'Directions',
+                                                style: Ui.body(
+                                                  size: 13,
+                                                  color: Ui.muted,
+                                                ),
+                                              ),
+                                              Text(
+                                                'Open map',
+                                                style: Ui.body(
+                                                  size: 13,
+                                                  color: Ui.squadBlueTint,
+                                                  weight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                const UiGap(h: 20),
+                                _buildSquadSection(
+                                  teamName: "Squad Blue",
+                                  titleColor: Ui.squadBlueTint,
+                                  squad: blueSquad,
+                                  maxSlots: teamMax,
+                                  checkedInEmails: checkedInEmails,
+                                  canJoin: !alreadyJoined && !isFull,
+                                  onOpenSlotTap: () =>
+                                      _showPositionSelector(matchData),
+                                ),
+
+                                const UiGap(h: 16),
+                                _buildSquadSection(
+                                  teamName: "Squad Orange",
+                                  titleColor: Ui.squadOrangeTint,
+                                  squad: orangeSquad,
+                                  maxSlots: teamMax,
+                                  checkedInEmails: checkedInEmails,
+                                  canJoin: !alreadyJoined && !isFull,
+                                  onOpenSlotTap: () =>
+                                      _showPositionSelector(matchData),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // ---- Sticky Footer Bar ----
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(
+                              Ui.pagePad, 12, Ui.pagePad, 16),
+                          decoration: const BoxDecoration(
+                            color: Ui.canvas,
+                            border: Border(
+                              top: BorderSide(color: Ui.hairline),
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (alreadyJoined) ...[
+                                Row(
+                                  children: [
+                                    const UiTag(
+                                      "You're in",
+                                      tone: UiTagTone.volt,
+                                    ),
+                                    const UiGap(w: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Paid · confirmed',
+                                        style: Ui.body(
+                                          size: 12,
+                                          color: Ui.muted,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const UiGap(h: 10),
+                                UiButton(
+                                  'View ticket',
+                                  variant: UiButtonVariant.ghost,
+                                  height: 48,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => BoardingPassScreen(
+                                        matchId: widget.matchId,
+                                        matchData: matchData,
+                                        user: widget.user,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ] else ...[
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Total with fees (FPX RM1 + fee RM1.50)',
+                                        style: Ui.body(
+                                          size: 12,
+                                          color: Ui.muted,
+                                        ),
+                                      ),
+                                    ),
+                                    const UiGap(w: 8),
+                                    UiNumber(
+                                      'RM${totalEstimate.toStringAsFixed(2)}',
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
+                                const UiGap(h: 10),
+                                UiButton(
+                                  isFull ? 'Match full' : 'Join match',
+                                  height: 48,
+                                  variant: isFull
+                                      ? UiButtonVariant.dark
+                                      : UiButtonVariant.primary,
+                                  onTap: isFull
+                                      ? null
+                                      : () => _showPositionSelector(matchData),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_isJoining)
+                      Container(
+                        color: Ui.canvas.withValues(alpha: 0.8),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              color: Ui.ink,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSquadPanel({
+  Widget _buildFactRow(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: Ui.body(size: 13, color: Ui.muted)),
+          const UiGap(w: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+              style: Ui.body(
+                size: 13,
+                color: Ui.ink,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSquadSection({
     required String teamName,
     required Color titleColor,
-    required UiTagTone tagTone,
-    required Color avatarColor,
     required List squad,
     required int maxSlots,
     required List checkedInEmails,
@@ -659,149 +697,151 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
   }) {
     final openSlots = (maxSlots - squad.length).clamp(0, maxSlots);
 
-    return UiPanel(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              UiTitle(teamName, size: 18, color: titleColor),
-              UiTag("${squad.length} / $maxSlots", tone: tagTone),
-            ],
-          ),
-          const UiGap(h: 10),
-          if (squad.isEmpty && openSlots == 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                "AWAITING RECRUITS...",
-                style: Ui.body(
-                  size: 11,
-                  color: Ui.muted,
-                  weight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            UiTitle(teamName, size: 15, color: titleColor),
+            Text(
+              '${squad.length} / $maxSlots',
+              style: Ui.body(
+                size: 11,
+                color: Ui.dim,
+                weight: FontWeight.w500,
               ),
-            )
-          else ...[
-            ...squad.asMap().entries.map((entry) {
-              final index = entry.key;
-              final playerData = entry.value;
+            ),
+          ],
+        ),
+        const UiGap(h: 6),
+        if (squad.isEmpty && openSlots == 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'No players yet',
+              style: Ui.body(size: 12, color: Ui.muted),
+            ),
+          )
+        else ...[
+          ...squad.asMap().entries.map((entry) {
+            final playerData = entry.value;
 
-              String name = "PLAYER";
-              String position = "ANY";
-              String email = "";
+            String name = "Player";
+            String position = "Any";
+            String email = "";
 
-              if (playerData is Map) {
-                email = (playerData['email'] ?? '').toString();
-                name = (playerData['name'] ?? playerData['email'] ?? 'PLAYER')
-                    .toString();
-                if (name.contains('@')) name = name.split('@')[0];
-                position = (playerData['position'] ?? 'ANY').toString();
-              } else if (playerData is String) {
-                email = playerData;
-                name = playerData.split('@')[0];
-              }
+            if (playerData is Map) {
+              email = (playerData['email'] ?? '').toString();
+              name = (playerData['name'] ?? playerData['email'] ?? 'Player')
+                  .toString();
+              if (name.contains('@')) name = name.split('@')[0];
+              position = _cap((playerData['position'] ?? 'Any').toString());
+            } else if (playerData is String) {
+              email = playerData;
+              name = playerData.split('@')[0];
+            }
 
-              final isCheckedIn =
-                  email.isNotEmpty && checkedInEmails.contains(email);
-              final initial =
-                  name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P';
+            final isCheckedIn =
+                email.isNotEmpty && checkedInEmails.contains(email);
+            final initial =
+                name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P';
 
-              return Container(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  border: index == 0
-                      ? null
-                      : const Border(top: BorderSide(color: Ui.hairline)),
-                ),
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  UiAvatar(initial, size: 28),
+                  const UiGap(w: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Ui.body(
+                            size: 13,
+                            color: Ui.ink,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                        const UiGap(h: 1),
+                        Text(
+                          '$position · ${isCheckedIn ? 'checked in' : 'joined'}',
+                          style: Ui.body(size: 11, color: Ui.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  UiTag(
+                    isCheckedIn ? 'Checked in' : 'Joined',
+                    tone: isCheckedIn ? UiTagTone.volt : UiTagTone.neutral,
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (openSlots > 0)
+            InkWell(
+              onTap: canJoin ? onOpenSlotTap : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    UiAvatar(initial, color: avatarColor),
-                    const UiGap(w: 11),
+                    const UiAvatar('+', ghost: true, size: 28),
+                    const UiGap(w: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            openSlots == 1
+                                ? "Open slot"
+                                : "$openSlots open slots",
                             style: Ui.body(
                               size: 13,
-                              color: Ui.ink,
-                              weight: FontWeight.w700,
+                              color: Ui.muted,
+                              weight: FontWeight.w500,
                             ),
                           ),
-                          const UiGap(h: 2),
+                          const UiGap(h: 1),
                           Text(
-                            '${position.toUpperCase()} · #${(index + 1).toString().padLeft(2, '0')}',
-                            style: Ui.body(
-                              size: 9,
-                              color: Ui.muted,
-                              weight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                            ),
+                            canJoin ? 'Tap to pick position' : '—',
+                            style: Ui.body(size: 11, color: Ui.dim),
                           ),
                         ],
                       ),
                     ),
-                    UiTag(
-                      isCheckedIn ? 'CHECKED IN' : 'JOINED',
-                      tone:
-                          isCheckedIn ? UiTagTone.volt : UiTagTone.neutral,
-                    ),
+                    Text('—', style: Ui.body(size: 11, color: Ui.dim)),
                   ],
                 ),
-              );
-            }),
-            if (openSlots > 0)
-              GestureDetector(
-                onTap: canJoin ? onOpenSlotTap : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  decoration: BoxDecoration(
-                    border: squad.isEmpty
-                        ? null
-                        : const Border(top: BorderSide(color: Ui.hairline)),
-                  ),
-                  child: Row(
-                    children: [
-                      const UiAvatar('+', ghost: true),
-                      const UiGap(w: 11),
-                      Expanded(
-                        child: Text(
-                          openSlots == 1
-                              ? "Open slot"
-                              : "$openSlots open slots",
-                          style: Ui.body(
-                            size: 13,
-                            color: Ui.muted,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      UiOpenSlot(
-                        label: canJoin ? 'Pick me' : 'Open slot',
-                        onTap: canJoin ? onOpenSlotTap : null,
-                      ),
-                    ],
-                  ),
-                ),
               ),
-          ],
+            ),
         ],
-      ),
+      ],
     );
   }
 }
 
 // ========================================================
-// THE CHECKOUT UX ENGINE (VOLT Receipt Sheet)
+// THE CHECKOUT UX ENGINE (Matchday Receipt Sheet)
 // ========================================================
 class CheckoutUX {
+  static String _cap(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return s;
+    return s[0].toUpperCase() + s.substring(1).toLowerCase();
+  }
+
+  static String _teamLabel(String team) {
+    if (team.toUpperCase().contains('ORANGE')) return 'Squad Orange';
+    return 'Squad Blue';
+  }
+
   static Future<bool?> showCheckoutSheet({
     required BuildContext context,
     required double pitchPrice,
@@ -824,73 +864,72 @@ class CheckoutUX {
       builder: (BuildContext sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(Ui.pagePad, 4, Ui.pagePad, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const UiEyebrow('STEP 2 OF 3'),
-                const UiGap(h: 6),
-                const UiTitle("PAYMENT BREAKDOWN", size: 32),
-                const UiGap(h: 16),
+                const UiEyebrow('Step 2 of 3'),
+                const UiGap(h: 4),
+                const UiTitle("Payment breakdown", size: 19),
+                const UiGap(h: 12),
                 Row(
                   children: [
                     UiTag(
-                      selectedTeam,
-                      tone: selectedTeam.contains("BLUE")
+                      _teamLabel(selectedTeam),
+                      tone: selectedTeam.toUpperCase().contains("BLUE")
                           ? UiTagTone.blue
                           : UiTagTone.orange,
                     ),
                     const UiGap(w: 8),
-                    UiTag(selectedPosition),
+                    UiTag(_cap(selectedPosition)),
                   ],
                 ),
-                const UiGap(h: 18),
+                const UiGap(h: 14),
                 UiCard(
-                  padding: const EdgeInsets.all(20),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 4, horizontal: 14),
                   child: Column(
                     children: [
                       _buildReceiptRow(
-                        "MATCH TICKET",
-                        "RM ${pitchPrice.toStringAsFixed(2)}",
-                        isHighlight: true,
+                        "Match ticket",
+                        "RM${pitchPrice.toStringAsFixed(2)}",
                       ),
-                      const UiGap(h: 10),
                       _buildReceiptRow(
-                        "JOMBOLA PLAYER FEE",
-                        "RM ${jombolaPlayerFee.toStringAsFixed(2)}",
+                        "FPX gateway",
+                        "RM${toyyibPayFee.toStringAsFixed(2)}",
                       ),
-                      const UiGap(h: 10),
                       _buildReceiptRow(
-                        "BANK GATEWAY (FPX)",
-                        "RM ${toyyibPayFee.toStringAsFixed(2)}",
+                        "JomBola fee",
+                        "RM${jombolaPlayerFee.toStringAsFixed(2)}",
                       ),
-                      const UiGap(h: 16),
-                      _buildDashedDivider(),
-                      const UiGap(h: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 6),
-                            child: UiEyebrow("TOTAL", color: Ui.muted),
-                          ),
-                          UiNumber(
-                            "RM ${totalToPay.toStringAsFixed(2)}",
-                            size: 46,
-                            color: Ui.volt,
-                          ),
-                        ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Total",
+                              style: Ui.body(
+                                size: 13,
+                                color: Ui.ink,
+                                weight: FontWeight.w600,
+                              ),
+                            ),
+                            UiNumber(
+                              "RM${totalToPay.toStringAsFixed(2)}",
+                              size: 18,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const UiGap(h: 20),
+                const UiGap(h: 16),
                 UiButton(
-                  "PAY RM ${totalToPay.toStringAsFixed(2)}",
-                  arrow: true,
-                  height: 58,
+                  "Pay RM${totalToPay.toStringAsFixed(2)}",
+                  height: 48,
                   onTap: () async {
                     final result = await Navigator.push<bool>(
                       sheetContext,
@@ -910,23 +949,12 @@ class CheckoutUX {
                     }
                   },
                 ),
-                const UiGap(h: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.lock_outline,
-                        size: 13, color: Ui.muted),
-                    const UiGap(w: 6),
-                    Text(
-                      "SECURED BY TOYYIBPAY & FPX",
-                      style: Ui.body(
-                        size: 9.5,
-                        color: Ui.muted,
-                        weight: FontWeight.w800,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                  ],
+                const UiGap(h: 8),
+                Center(
+                  child: Text(
+                    "FPX · DuitNow QR · Secured by ToyyibPay",
+                    style: Ui.body(size: 11, color: Ui.dim),
+                  ),
                 ),
               ],
             ),
@@ -936,56 +964,26 @@ class CheckoutUX {
     );
   }
 
-  static Widget _buildReceiptRow(
-    String label,
-    String amount, {
-    bool isHighlight = false,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: Ui.body(
-            size: 12.5,
-            color: Ui.muted,
-            weight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          amount,
-          style: Ui.body(
-            size: 13,
-            color: isHighlight ? Ui.ink : Ui.ink.withValues(alpha: 0.9),
-            weight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
-
-  static Widget _buildDashedDivider() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const dashWidth = 6.0;
-        const dashGap = 5.0;
-        final count =
-            (constraints.maxWidth / (dashWidth + dashGap)).floor().clamp(1, 80);
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(
-            count,
-            (_) => Container(
-              width: dashWidth,
-              height: 1.5,
-              decoration: BoxDecoration(
-                color: Ui.hairlineStrong,
-                borderRadius: BorderRadius.circular(1),
-              ),
+  static Widget _buildReceiptRow(String label, String amount) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: Ui.body(size: 13, color: Ui.muted)),
+          Text(
+            amount,
+            style: Ui.body(
+              size: 13,
+              color: Ui.ink,
+              weight: FontWeight.w500,
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
