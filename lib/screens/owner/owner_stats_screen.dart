@@ -5,10 +5,119 @@ import '../../models/user_model.dart';
 import '../../theme/ui.dart';
 import '../../widgets/ui.dart';
 
-class OwnerStatsScreen extends StatelessWidget {
+class OwnerStatsScreen extends StatefulWidget {
   final JomBolaUser user;
 
   const OwnerStatsScreen({super.key, required this.user});
+
+  @override
+  State<OwnerStatsScreen> createState() => _OwnerStatsScreenState();
+}
+
+class _OwnerStatsScreenState extends State<OwnerStatsScreen> {
+  int _streamKey = 0;
+
+  Widget _buildStatRow({
+    required String label,
+    String? subtitle,
+    required String value,
+    double valueSize = 18,
+    bool showDivider = true,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: showDivider
+            ? const Border(bottom: BorderSide(color: Ui.hairline))
+            : null,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: Ui.body(size: 13, color: Ui.muted),
+                ),
+                if (subtitle != null) ...[
+                  const UiGap(h: 2),
+                  Text(
+                    subtitle,
+                    style: Ui.body(size: 11, color: Ui.dim),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          UiNumber(value, size: valueSize),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: Ui.pagePad, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          UiCard(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      UiSkeleton(width: 96, height: 12),
+                      UiSkeleton(width: 72, height: 18),
+                    ],
+                  ),
+                ),
+                Divider(color: Ui.hairline, height: 1),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      UiSkeleton(width: 110, height: 12),
+                      UiSkeleton(width: 36, height: 18),
+                    ],
+                  ),
+                ),
+                Divider(color: Ui.hairline, height: 1),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      UiSkeleton(width: 100, height: 12),
+                      UiSkeleton(width: 36, height: 18),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          UiGap(h: 20),
+          UiPanel(
+            padding: EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UiSkeleton(width: 120, height: 12),
+                UiGap(h: 12),
+                UiSkeleton(height: 6),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +131,9 @@ class OwnerStatsScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Ui.pagePad,
-                  14,
+                  12,
                   Ui.pagePad,
-                  8,
+                  12,
                 ),
                 child: Row(
                   children: [
@@ -32,14 +141,14 @@ class OwnerStatsScreen extends StatelessWidget {
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
+                    const UiGap(w: 12),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          UiEyebrow('ARENA ANALYTICS'),
-                          UiGap(h: 4),
-                          UiTitle('FINANCIAL OVERVIEW.', size: 27),
+                          UiEyebrow('Arena analytics'),
+                          UiGap(h: 2),
+                          UiTitle('Overview', size: 24),
                         ],
                       ),
                     ),
@@ -49,32 +158,49 @@ class OwnerStatsScreen extends StatelessWidget {
 
               Expanded(
                 child: StreamBuilder<List<Map<String, dynamic>>>(
-                  stream: MatchRepository.watchByOwner(user.uid),
+                  key: ValueKey(_streamKey),
+                  stream: MatchRepository.watchByOwner(widget.user.uid),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Ui.pagePad),
-                          child: const UiTitle(
-                            'RADAR INTERFERENCE.',
-                            size: 22,
-                            color: Ui.red,
-                          ),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Ui.pagePad,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          children: [
+                            UiErrorBanner(
+                              message: "Couldn't load analytics",
+                              detail: 'Check your connection and try again.',
+                              onRetry: () => setState(() => _streamKey++),
+                            ),
+                          ],
                         ),
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
-                      );
+                      return _buildLoadingState();
                     }
 
-                    var matches = snapshot.data ?? [];
+                    final matches = snapshot.data ?? [];
+                    if (matches.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Ui.pagePad,
+                          vertical: 12,
+                        ),
+                        child: UiEmptyState(
+                          title: 'No match data yet',
+                          message:
+                              'Host your first match to start tracking revenue and fill rate.',
+                        ),
+                      );
+                    }
 
                     double totalRevenue = 0.0;
                     int totalPlayersHosted = 0;
                     int totalCapacityOffered = 0;
-                    int matchesHosted = matches.length;
+                    final int matchesHosted = matches.length;
 
                     for (var data in matches) {
                       final financials = data['financials'];
@@ -82,197 +208,86 @@ class OwnerStatsScreen extends StatelessWidget {
                           ? ((financials['total_payable_to_owner'] ?? 0) as num)
                               .toDouble()
                           : 0.0;
-                      List joinedPlayers = data['joinedPlayers'] ?? [];
-                      int slots = data['totalSlots'] ?? 0;
+                      final List joinedPlayers = data['joinedPlayers'] ?? [];
+                      final int slots = data['totalSlots'] ?? 0;
 
                       totalRevenue += earned;
                       totalPlayersHosted += joinedPlayers.length;
                       totalCapacityOffered += slots;
                     }
 
-                    double fillRate = totalCapacityOffered > 0
+                    final double fillRate = totalCapacityOffered > 0
                         ? (totalPlayersHosted / totalCapacityOffered) * 100
                         : 0.0;
 
                     return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Ui.pagePad,
-                        vertical: 12,
+                      padding: const EdgeInsets.fromLTRB(
+                        Ui.pagePad,
+                        4,
+                        Ui.pagePad,
+                        24,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            "LIVE TELEMETRY FROM YOUR ARENAS.",
-                            style: Ui.eyebrow(color: Ui.muted),
-                          ),
-                          const UiGap(h: 18),
-
-                          // Ui hero revenue card
-                          Container(
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Ui.rCard),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Ui.volt, Ui.voltDark],
-                              ),
+                          UiCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 4,
                             ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildStatRow(
+                                  label: 'Gross volume',
+                                  subtitle: 'All time · $matchesHosted matches',
+                                  value:
+                                      'RM ${totalRevenue.toStringAsFixed(2)}',
+                                  valueSize: 20,
+                                ),
+                                _buildStatRow(
+                                  label: 'Matches hosted',
+                                  value: '$matchesHosted',
+                                ),
+                                _buildStatRow(
+                                  label: 'Players hosted',
+                                  value: '$totalPlayersHosted',
+                                  showDivider: false,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const UiGap(h: 24),
+                          UiSectionHeader(
+                            'Average fill rate',
+                            trailing:
+                                '$totalPlayersHosted / $totalCapacityOffered slots',
+                          ),
+                          const UiGap(h: 10),
+                          UiPanel(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    const UiEyebrow(
-                                      'GROSS VOLUME (RM)',
-                                      color: Ui.onVolt,
+                                    Text(
+                                      'Fill rate',
+                                      style: Ui.body(size: 13, color: Ui.muted),
                                     ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Ui.onVolt,
-                                        borderRadius:
-                                            BorderRadius.circular(Ui.rPill),
-                                      ),
-                                      child: Text(
-                                        'ALL TIME',
-                                        style: Ui.body(
-                                          size: 9,
-                                          color: Ui.volt,
-                                          weight: FontWeight.w800,
-                                          letterSpacing: 1.2,
-                                        ),
-                                      ),
+                                    UiNumber(
+                                      '${fillRate.toStringAsFixed(1)}%',
+                                      size: 20,
                                     ),
                                   ],
                                 ),
-                                const UiGap(h: 14),
-                                UiNumber(
-                                  totalRevenue.toStringAsFixed(2),
-                                  size: 56,
-                                  color: Ui.onVolt,
-                                ),
-                                const UiGap(h: 8),
-                                Text(
-                                  'FROM LEDGER · $matchesHosted MATCHES',
-                                  style: Ui.body(
-                                    size: 10,
-                                    color: Ui.onVolt.withValues(alpha: 0.6),
-                                    weight: FontWeight.w700,
-                                    letterSpacing: 1.1,
-                                  ),
-                                ),
+                                const UiGap(h: 12),
+                                UiProgress(fillRate / 100, accent: true),
                               ],
                             ),
                           ),
-
-                          const UiGap(h: 24),
-                          const UiSectionHeader('PERFORMANCE METRICS'),
-                          const UiGap(h: 12),
-
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildMetricCard(
-                                  "TOTAL MATCHES",
-                                  matchesHosted.toString(),
-                                  Icons.sports_soccer_outlined,
-                                  Ui.ink,
-                                ),
-                              ),
-                              const UiGap(w: 12),
-                              Expanded(
-                                child: _buildMetricCard(
-                                  "PLAYERS DEPLOYED",
-                                  totalPlayersHosted.toString(),
-                                  Icons.group_outlined,
-                                  Ui.volt,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const UiGap(h: 14),
-
-                          // Fill rate card
-                          UiCard(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: Ui.squadBlueDim,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Ui.squadBlue,
-                                        ),
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: const Icon(
-                                        Icons.pie_chart_outline,
-                                        color: Ui.squadBlueTint,
-                                        size: 24,
-                                      ),
-                                    ),
-                                    const UiGap(w: 16),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          const UiEyebrow(
-                                            'AVERAGE FILL RATE',
-                                            color: Ui.muted,
-                                          ),
-                                          const UiGap(h: 6),
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.baseline,
-                                            textBaseline:
-                                                TextBaseline.alphabetic,
-                                            children: [
-                                              UiNumber(
-                                                '${fillRate.toStringAsFixed(1)}%',
-                                                size: 36,
-                                              ),
-                                              const UiGap(w: 8),
-                                              Flexible(
-                                                child: Text(
-                                                  '($totalPlayersHosted / $totalCapacityOffered slots)',
-                                                  style: Ui.body(
-                                                    size: 11,
-                                                    color: Ui.muted,
-                                                    weight: FontWeight.w700,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const UiGap(h: 16),
-                                UiProgress(fillRate / 100),
-                              ],
-                            ),
-                          ),
-
-                          const UiGap(h: 28),
                         ],
                       ),
                     );
@@ -282,45 +297,6 @@ class OwnerStatsScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildMetricCard(
-    String title,
-    String value,
-    IconData icon,
-    Color valueColor,
-  ) {
-    return UiPanel(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Ui.surface2,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Ui.hairline),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: Ui.ink, size: 18),
-          ),
-          const UiGap(h: 16),
-          UiNumber(value, size: 38, color: valueColor),
-          const UiGap(h: 6),
-          Text(
-            title.toUpperCase(),
-            style: Ui.body(
-              size: 9.5,
-              color: Ui.muted,
-              weight: FontWeight.w800,
-              letterSpacing: 1.4,
-            ),
-          ),
-        ],
       ),
     );
   }

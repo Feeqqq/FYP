@@ -30,7 +30,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
   final _timeController = TextEditingController();
   final _priceController = TextEditingController();
 
-  String _selectedFormat = "11v11";
+  String _selectedFormat = '11v11';
   int _calculatedSlots = 34;
   double _currentPrice = 0.0;
 
@@ -55,11 +55,11 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
   void _updateFormat(String format) {
     setState(() {
       _selectedFormat = format;
-      if (format == "11v11") {
+      if (format == '11v11') {
         _calculatedSlots = 34;
-      } else if (format == "9v9") {
+      } else if (format == '9v9') {
         _calculatedSlots = 24;
-      } else if (format == "5v5") {
+      } else if (format == '5v5') {
         _calculatedSlots = 14;
       }
     });
@@ -88,10 +88,10 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
 
     if (picked != null) {
       setState(() {
-        String day = picked.day.toString().padLeft(2, '0');
-        String month = picked.month.toString().padLeft(2, '0');
-        String year = picked.year.toString().substring(2);
-        _dateController.text = "$day/$month/$year";
+        final String day = picked.day.toString().padLeft(2, '0');
+        final String month = picked.month.toString().padLeft(2, '0');
+        final String year = picked.year.toString().substring(2);
+        _dateController.text = '$day/$month/$year';
       });
     }
   }
@@ -121,7 +121,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
     if (picked != null) {
       setState(() {
         int hour = picked.hour;
-        String period = hour >= 12 ? "PM" : "AM";
+        final String period = hour >= 12 ? 'PM' : 'AM';
 
         if (hour == 0) {
           hour = 12;
@@ -129,8 +129,8 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
           hour -= 12;
         }
 
-        String minute = picked.minute.toString().padLeft(2, '0');
-        _timeController.text = "$hour:$minute $period";
+        final String minute = picked.minute.toString().padLeft(2, '0');
+        _timeController.text = '$hour:$minute $period';
       });
     }
   }
@@ -141,7 +141,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         _priceController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("FILL ALL PROTOCOLS."),
+          content: Text('Fill in date, time, and price.'),
           backgroundColor: Ui.red,
         ),
       );
@@ -151,14 +151,14 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
     setState(() => _isLoading = true);
 
     try {
-      double price = double.parse(_priceController.text.trim());
+      final double price = double.parse(_priceController.text.trim());
 
       // 1. FETCH THE ARENA BLUEPRINT
-      Map<String, dynamic>? fData =
+      final Map<String, dynamic>? fData =
           await FieldRepository.getField(widget.fieldId);
 
-      String fieldLocation = "LOCATION TBA";
-      String mapLink = "";
+      String fieldLocation = 'LOCATION TBA';
+      String mapLink = '';
       List fieldFacilities = [];
       double latitude = 0.0;
       double longitude = 0.0;
@@ -168,8 +168,8 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
             fData['city'] ??
             fData['address'] ??
             fData['area'] ??
-            "LOCATION TBA";
-        mapLink = fData['mapLink'] ?? "";
+            'LOCATION TBA';
+        mapLink = fData['mapLink'] ?? '';
         fieldFacilities = fData['facilities'] ?? [];
         latitude = (fData['latitude'] ?? 0.0).toDouble();
         longitude = (fData['longitude'] ?? 0.0).toDouble();
@@ -177,26 +177,26 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
 
       // Tactical Caps
       Map<String, int> positionCaps = {};
-      if (_selectedFormat == "11v11") {
+      if (_selectedFormat == '11v11') {
         positionCaps = {
           'ATTACKER': 10,
           'MIDFIELDER': 10,
           'DEFENDER': 10,
-          'GOALKEEPER': 4
+          'GOALKEEPER': 4,
         };
-      } else if (_selectedFormat == "9v9") {
+      } else if (_selectedFormat == '9v9') {
         positionCaps = {
           'ATTACKER': 6,
           'MIDFIELDER': 8,
           'DEFENDER': 8,
-          'GOALKEEPER': 2
+          'GOALKEEPER': 2,
         };
       } else {
         positionCaps = {
           'ATTACKER': 4,
           'MIDFIELDER': 4,
           'DEFENDER': 4,
-          'GOALKEEPER': 2
+          'GOALKEEPER': 2,
         };
       }
 
@@ -224,7 +224,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "MATCH IS LIVE.",
+              'Match is live.',
               style: TextStyle(color: Ui.onVolt),
             ),
             backgroundColor: Ui.volt,
@@ -236,7 +236,7 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Error: ${errorMessage(e)}"),
+            content: Text('Error: ${errorMessage(e)}'),
             backgroundColor: Ui.red,
           ),
         );
@@ -247,253 +247,202 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    double jombolaOwnerFee = 1.50;
-    double ownerCutPerPlayer =
+    const double jombolaOwnerFee = 1.50;
+    final double ownerCutPerPlayer =
         _currentPrice >= jombolaOwnerFee ? _currentPrice - jombolaOwnerFee : 0.0;
-    double potentialRevenue = ownerCutPerPlayer * _calculatedSlots;
+    final double potentialRevenue = ownerCutPerPlayer * _calculatedSlots;
 
     return Scaffold(
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Ui.pagePad,
-              vertical: 14,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header
-                Row(
+          child: Column(
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Ui.pagePad,
+                  12,
+                  Ui.pagePad,
+                  12,
+                ),
+                child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
+                    const UiGap(w: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const UiEyebrow('HOST BATTLE'),
-                          const UiGap(h: 4),
-                          UiTitle(widget.fieldName, size: 27),
+                          const UiEyebrow('Create game'),
+                          const UiGap(h: 2),
+                          UiTitle(widget.fieldName, size: 24),
                         ],
                       ),
                     ),
                   ],
                 ),
+              ),
 
-                const UiGap(h: 26),
-
-                const UiSectionHeader('MATCH FORMAT'),
-                const UiGap(h: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: UiChip(
-                        '11v11',
-                        selected: _selectedFormat == "11v11",
-                        height: 44,
-                        onTap: () => _updateFormat("11v11"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        '9v9',
-                        selected: _selectedFormat == "9v9",
-                        height: 44,
-                        onTap: () => _updateFormat("9v9"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        '5v5',
-                        selected: _selectedFormat == "5v5",
-                        height: 44,
-                        onTap: () => _updateFormat("5v5"),
-                      ),
-                    ),
-                  ],
-                ),
-                const UiGap(h: 12),
-
-                UiPanel(
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Ui.pagePad,
+                    8,
+                    Ui.pagePad,
+                    24,
+                  ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      UiTitle(
-                        'TOTAL CAPACITY: $_calculatedSlots PLAYERS',
-                        size: 18,
+                      // Format selector
+                      Text(
+                        'Match format',
+                        style: Ui.body(
+                          size: 12,
+                          color: Ui.muted,
+                          weight: FontWeight.w500,
+                        ),
                       ),
                       const UiGap(h: 6),
+                      UiSegmented<String>(
+                        options: const ['11v11', '9v9', '5v5'],
+                        value: _selectedFormat,
+                        labelOf: (v) => v,
+                        onChanged: _updateFormat,
+                      ),
+                      const UiGap(h: 8),
                       Text(
-                        _getFormatDescription(),
+                        '$_calculatedSlots players · ${_getFormatDescription()}',
                         style: Ui.body(size: 12, color: Ui.muted),
-                        textAlign: TextAlign.center,
                       ),
-                    ],
-                  ),
-                ),
 
-                const UiGap(h: 24),
+                      const UiGap(h: 20),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildPickerField(
-                        hint: _dateController.text.isEmpty
-                            ? "SELECT"
-                            : _dateController.text,
-                        label: "MATCH DATE",
-                        icon: Icons.calendar_today_outlined,
-                        onTap: () => _selectDate(context),
-                      ),
-                    ),
-                    const UiGap(w: 12),
-                    Expanded(
-                      child: _buildPickerField(
-                        hint: _timeController.text.isEmpty
-                            ? "SELECT"
-                            : _timeController.text,
-                        label: "KICKOFF",
-                        icon: Icons.access_time,
-                        onTap: () => _selectTime(context),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const UiGap(h: 22),
-
-                const UiEyebrow(
-                  'PRICE PER PLAYER (RM)',
-                  color: Ui.muted,
-                ),
-                const UiGap(h: 8),
-                UiField(
-                  controller: _priceController,
-                  hint: '20.00',
-                  icon: Icons.sell_outlined,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                ),
-
-                const UiGap(h: 28),
-
-                // Owner revenue ticket
-                if (_currentPrice > 0) ...[
-                  UiCard(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Center(
-                          child: UiEyebrow(
-                            'YOUR ESTIMATED PAYOUT',
-                            color: Ui.muted,
+                      // Date & time hairline tap rows
+                      Container(
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: Ui.hairline),
+                            bottom: BorderSide(color: Ui.hairline),
                           ),
                         ),
-                        const UiGap(h: 10),
-                        Center(
-                          child: UiNumber(
-                            'RM ${potentialRevenue.toStringAsFixed(2)}',
-                            size: 46,
-                            color: Ui.volt,
-                          ),
-                        ),
-                        const UiGap(h: 14),
-                        const Divider(color: Ui.hairline, height: 1),
-                        const UiGap(h: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Column(
                           children: [
-                            Text(
-                              'YOUR SET PRICE:',
-                              style: Ui.body(
-                                size: 12,
-                                color: Ui.muted,
-                                weight: FontWeight.w700,
-                              ),
+                            _buildPickerRow(
+                              label: 'Match date',
+                              value: _dateController.text,
+                              icon: Icons.calendar_today_outlined,
+                              showDivider: true,
+                              onTap: () => _selectDate(context),
                             ),
-                            Text(
-                              'RM ${_currentPrice.toStringAsFixed(2)}',
-                              style: Ui.body(
-                                size: 13,
-                                color: Ui.ink,
-                                weight: FontWeight.w700,
-                              ),
+                            _buildPickerRow(
+                              label: 'Kickoff time',
+                              value: _timeController.text,
+                              icon: Icons.access_time,
+                              showDivider: false,
+                              onTap: () => _selectTime(context),
                             ),
                           ],
                         ),
-                        const UiGap(h: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'OWNER PLATFORM FEE:',
-                              style: Ui.body(
-                                size: 12,
-                                color: Ui.muted,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '- RM ${jombolaOwnerFee.toStringAsFixed(2)}',
-                              style: Ui.body(
-                                size: 13,
-                                color: Ui.red,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
+                      ),
+
+                      const UiGap(h: 20),
+
+                      // Price input
+                      Text(
+                        'Price per player (RM)',
+                        style: Ui.body(
+                          size: 12,
+                          color: Ui.muted,
+                          weight: FontWeight.w500,
                         ),
-                        const UiGap(h: 12),
-                        UiPanel(
+                      ),
+                      const UiGap(h: 6),
+                      UiField(
+                        controller: _priceController,
+                        hint: '20.00',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                      ),
+
+                      if (_currentPrice > 0) ...[
+                        const UiGap(h: 20),
+                        UiCard(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 10,
+                            vertical: 4,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Column(
                             children: [
-                              Text(
-                                'YOU TAKE HOME:',
-                                style: Ui.body(
-                                  size: 11.5,
-                                  color: Ui.ink,
-                                  weight: FontWeight.w800,
-                                ),
+                              _buildSummaryRow(
+                                'Price per player',
+                                'RM ${_currentPrice.toStringAsFixed(2)}',
                               ),
-                              Text(
-                                'RM ${ownerCutPerPlayer.toStringAsFixed(2)} / PLAYER',
-                                style: Ui.body(
-                                  size: 11.5,
-                                  color: Ui.volt,
-                                  weight: FontWeight.w800,
+                              _buildSummaryRow(
+                                'Platform fee',
+                                '- RM ${jombolaOwnerFee.toStringAsFixed(2)}',
+                                valueColor: Ui.red,
+                              ),
+                              _buildSummaryRow(
+                                'Net per player',
+                                'RM ${ownerCutPerPlayer.toStringAsFixed(2)}',
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Estimated payout ($_calculatedSlots slots)',
+                                      style: Ui.body(
+                                        size: 13,
+                                        color: Ui.ink,
+                                        weight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    UiNumber(
+                                      'RM ${potentialRevenue.toStringAsFixed(2)}',
+                                      size: 18,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                  const UiGap(h: 20),
-                ],
+                ),
+              ),
 
-                UiButton(
-                  'DEPLOY MATCH TO FEED',
-                  arrow: true,
-                  height: 58,
+              // Bottom CTA bar
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  Ui.pagePad,
+                  12,
+                  Ui.pagePad,
+                  16,
+                ),
+                decoration: const BoxDecoration(
+                  color: Ui.canvas,
+                  border: Border(top: BorderSide(color: Ui.hairline)),
+                ),
+                child: UiButton(
+                  'Publish match',
+                  height: 48,
                   busy: _isLoading,
                   onTap: _hostGame,
                 ),
-                const UiGap(h: 16),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -501,75 +450,85 @@ class _CreateGameScreenState extends State<CreateGameScreen> {
   }
 
   String _getFormatDescription() {
-    if (_selectedFormat == "11v11") {
-      return "22 Pitch Players + 12 Substitutes (6 per team)";
+    if (_selectedFormat == '11v11') {
+      return '22 pitch + 12 subs';
     }
-    if (_selectedFormat == "9v9") {
-      return "18 Pitch Players + 6 Substitutes (3 per team)";
+    if (_selectedFormat == '9v9') {
+      return '18 pitch + 6 subs';
     }
-    if (_selectedFormat == "5v5") {
-      return "10 Pitch Players + 4 Substitutes (2 per team)";
+    if (_selectedFormat == '5v5') {
+      return '10 pitch + 4 subs';
     }
-    return "";
+    return '';
   }
 
-  Widget _buildPickerField({
-    required String hint,
+  Widget _buildPickerRow({
     required String label,
+    required String value,
     required IconData icon,
+    required bool showDivider,
     required VoidCallback onTap,
   }) {
-    bool hasData = hint != "SELECT";
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        UiEyebrow(label, color: Ui.muted),
-        const UiGap(h: 8),
-        Material(
-          color: hasData ? Ui.voltDim : Ui.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Ui.rInner),
-            side: BorderSide(
-              color: hasData ? Ui.volt : Ui.hairline,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        hint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: hasData
-                            ? Ui.display(size: 20, color: Ui.volt)
-                            : Ui.body(
-                                size: 12.5,
-                                color: Ui.muted,
-                                weight: FontWeight.w700,
-                              ),
-                      ),
-                    ),
-                    Icon(
-                      icon,
-                      color: hasData ? Ui.volt : Ui.muted,
-                      size: 18,
-                    ),
-                  ],
-                ),
+    final bool hasData = value.isNotEmpty;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(
+          border: showDivider
+              ? const Border(bottom: BorderSide(color: Ui.hairline))
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 17, color: Ui.muted),
+            const UiGap(w: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: Ui.body(size: 13, color: Ui.muted),
               ),
             ),
-          ),
+            Text(
+              hasData ? value : 'Select',
+              style: Ui.body(
+                size: 13,
+                color: hasData ? Ui.ink : Ui.dim,
+                weight: hasData ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            const UiGap(w: 4),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: Ui.dim),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(
+    String label,
+    String value, {
+    Color valueColor = Ui.ink,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Ui.hairline)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: Ui.body(size: 13, color: Ui.muted)),
+          Text(
+            value,
+            style: Ui.body(
+              size: 13,
+              color: valueColor,
+              weight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

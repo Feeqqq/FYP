@@ -31,6 +31,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     _currentCenter = widget.initialCenter;
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _searchLocation(String query) async {
     if (query.isEmpty) return;
 
@@ -42,7 +48,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     try {
       final response = await http.get(
         Uri.parse(
-            'https://nominatim.openstreetmap.org/search?q=$query&format=json&limit=5&countrycodes=my'),
+          'https://nominatim.openstreetmap.org/search?q=$query&format=json&limit=5&countrycodes=my',
+        ),
         headers: {'User-Agent': 'JomBolaApp/1.0'},
       );
 
@@ -52,14 +59,14 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           _isSearching = false;
         });
       } else {
-        throw Exception("Search failed");
+        throw Exception('Search failed');
       }
     } catch (e) {
       setState(() => _isSearching = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("RADAR INTERFERENCE. TRY AGAIN."),
+            content: Text("Couldn't search location. Try again."),
             backgroundColor: Ui.red,
           ),
         );
@@ -68,7 +75,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   }
 
   void _flyToLocation(double lat, double lng) {
-    LatLng newLocation = LatLng(lat, lng);
+    final LatLng newLocation = LatLng(lat, lng);
     setState(() {
       _currentCenter = newLocation;
       _searchResults = [];
@@ -82,170 +89,217 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Ui.canvas,
-      appBar: AppBar(
-        backgroundColor: Ui.canvas,
-        elevation: 0,
-        foregroundColor: Ui.ink,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Center(
-            child: UiIconButton(
-              Icons.arrow_back,
-              size: 38,
-              onTap: () => Navigator.pop(context),
-            ),
-          ),
-        ),
-        title: const UiTitle('DROP ARENA PIN', size: 22),
-      ),
-      body: Stack(
+      body: Column(
         children: [
-          // 1. THE MAP — kept intact
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _currentCenter,
-              initialZoom: 15.0,
-              onPositionChanged: (MapCamera camera, bool hasGesture) {
-                if (hasGesture) {
-                  setState(() => _currentCenter = camera.center);
-                }
-              },
+          // Flat header bar
+          Container(
+            decoration: const BoxDecoration(
+              color: Ui.canvas,
+              border: Border(bottom: BorderSide(color: Ui.hairline)),
             ),
-            children: [
-              TileLayer(
-                urlTemplate:
-                    'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                subdomains: const ['0', '1', '2', '3'],
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Ui.pagePad,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    UiIconButton(
+                      Icons.arrow_back,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const UiGap(w: 12),
+                    const Expanded(
+                      child: UiTitle('Drop arena pin', size: 15),
+                    ),
+                    UiButton(
+                      'Save',
+                      height: 36,
+                      expand: false,
+                      onTap: () => Navigator.pop(context, _currentCenter),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-
-          // 2. THE TARGETING CROSSHAIR
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 40.0),
-              child: Icon(Icons.location_on, size: 50, color: Ui.heat),
             ),
           ),
 
-          // 3. SEARCH BAR
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: Column(
+          Expanded(
+            child: Stack(
               children: [
-                UiPanel(
-                  padding: EdgeInsets.zero,
-                  child: TextField(
-                    controller: _searchController,
-                    cursorColor: Ui.volt,
-                    style: Ui.body(
-                      size: 13.5,
-                      color: Ui.ink,
-                      weight: FontWeight.w600,
+                // 1. THE MAP — kept intact
+                FlutterMap(
+                  mapController: _mapController,
+                  options: MapOptions(
+                    initialCenter: _currentCenter,
+                    initialZoom: 15.0,
+                    onPositionChanged: (MapCamera camera, bool hasGesture) {
+                      if (hasGesture) {
+                        setState(() => _currentCenter = camera.center);
+                      }
+                    },
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+                      subdomains: const ['0', '1', '2', '3'],
                     ),
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: _searchLocation,
-                    decoration: InputDecoration(
-                      filled: false,
-                      hintText: "Search city, arena, or street...",
-                      hintStyle: Ui.body(
-                        size: 13,
-                        color: Ui.muted,
-                        weight: FontWeight.w600,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        color: Ui.muted,
-                      ),
-                      suffixIcon: _isSearching
-                          ? const Padding(
-                              padding: EdgeInsets.all(14.0),
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  color: Ui.volt,
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            )
-                          : IconButton(
-                              icon: const Icon(Icons.close, color: Ui.muted),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchResults.clear());
-                              },
-                            ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
+                  ],
+                ),
+
+                // 2. TARGETING PIN
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: 40.0),
+                    child: Icon(Icons.location_on, size: 44, color: Ui.heat),
                   ),
                 ),
 
-                // SEARCH RESULTS DROPDOWN
-                if (_searchResults.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: UiPanel(
-                      padding: EdgeInsets.zero,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 250),
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: _searchResults.length,
-                          separatorBuilder: (context, index) => const Divider(
-                            color: Ui.hairline,
-                            height: 1,
+                // 3. SEARCH BAR
+                Positioned(
+                  top: 12,
+                  left: Ui.pagePad,
+                  right: Ui.pagePad,
+                  child: Column(
+                    children: [
+                      UiPanel(
+                        padding: EdgeInsets.zero,
+                        child: TextField(
+                          controller: _searchController,
+                          cursorColor: Ui.volt,
+                          style: Ui.body(size: 13, color: Ui.ink),
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: _searchLocation,
+                          decoration: InputDecoration(
+                            filled: false,
+                            hintText: 'Search city, arena, or street...',
+                            hintStyle: Ui.body(size: 13, color: Ui.dim),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              size: 18,
+                              color: Ui.muted,
+                            ),
+                            suffixIcon: _isSearching
+                                ? const Padding(
+                                    padding: EdgeInsets.all(14.0),
+                                    child: SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        color: Ui.ink,
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                  )
+                                : IconButton(
+                                    icon: const Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: Ui.muted,
+                                    ),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchResults.clear());
+                                    },
+                                  ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          itemBuilder: (context, index) {
-                            var result = _searchResults[index];
-                            return ListTile(
-                              title: Text(
-                                result['display_name'] ?? 'Unknown Location',
-                                style: Ui.body(
-                                  size: 12,
-                                  color: Ui.ink,
-                                  weight: FontWeight.w600,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              leading: const Icon(
-                                Icons.location_city_outlined,
-                                color: Ui.volt,
-                              ),
-                              onTap: () {
-                                double lat =
-                                    double.parse(result['lat'].toString());
-                                double lon =
-                                    double.parse(result['lon'].toString());
-                                _flyToLocation(lat, lon);
-                              },
-                            );
-                          },
                         ),
+                      ),
+
+                      // Search results dropdown
+                      if (_searchResults.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: UiPanel(
+                            padding: EdgeInsets.zero,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 240),
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                itemCount: _searchResults.length,
+                                separatorBuilder: (context, index) =>
+                                    const Divider(
+                                  color: Ui.hairline,
+                                  height: 1,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final result = _searchResults[index];
+                                  return ListTile(
+                                    title: Text(
+                                      result['display_name'] ??
+                                          'Unknown location',
+                                      style: Ui.body(size: 12, color: Ui.ink),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    leading: const Icon(
+                                      Icons.location_city_outlined,
+                                      size: 18,
+                                      color: Ui.muted,
+                                    ),
+                                    onTap: () {
+                                      final double lat = double.parse(
+                                        result['lat'].toString(),
+                                      );
+                                      final double lon = double.parse(
+                                        result['lon'].toString(),
+                                      );
+                                      _flyToLocation(lat, lon);
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                // 4. Coordinates bar
+                Positioned(
+                  bottom: 16,
+                  left: Ui.pagePad,
+                  right: Ui.pagePad,
+                  child: SafeArea(
+                    top: false,
+                    child: UiPanel(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.my_location,
+                            size: 15,
+                            color: Ui.muted,
+                          ),
+                          const UiGap(w: 8),
+                          Expanded(
+                            child: Text(
+                              '${_currentCenter.latitude.toStringAsFixed(5)}, ${_currentCenter.longitude.toStringAsFixed(5)}',
+                              style: Ui.body(size: 12, color: Ui.ink),
+                            ),
+                          ),
+                          Text(
+                            'Move map to adjust',
+                            style: Ui.body(size: 11, color: Ui.dim),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ),
               ],
-            ),
-          ),
-
-          // 4. CONFIRM BUTTON
-          Positioned(
-            bottom: 24,
-            left: Ui.pagePad,
-            right: Ui.pagePad,
-            child: UiButton(
-              'CONFIRM FIELD LOCATION',
-              arrow: true,
-              height: 56,
-              onTap: () => Navigator.pop(context, _currentCenter),
             ),
           ),
         ],

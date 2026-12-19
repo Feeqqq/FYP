@@ -25,7 +25,21 @@ class ManageGamesScreen extends StatefulWidget {
 }
 
 class _ManageGamesScreenState extends State<ManageGamesScreen> {
-  String _activeTab = "LIVE";
+  String _activeTab = 'LIVE';
+  int _streamKey = 0;
+
+  void _openCreateGame(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CreateGameScreen(
+          user: widget.user,
+          fieldId: widget.fieldId,
+          fieldName: widget.fieldName,
+        ),
+      ),
+    );
+  }
 
   // ==========================================
   // LOGIC ENGINES (Owner RBAC)
@@ -36,44 +50,39 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
     String matchId,
     int joinedCount,
   ) async {
-    bool confirm = await showDialog<bool>(
+    final bool confirm = await showDialog<bool>(
           context: context,
           builder: (BuildContext dialogContext) {
             return AlertDialog(
-              backgroundColor: Ui.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Ui.rCard),
-                side: const BorderSide(color: Ui.hairline),
-              ),
               title: const UiTitle(
-                'CANCEL MATCH?',
-                size: 26,
+                'Cancel match?',
+                size: 18,
                 color: Ui.red,
               ),
               content: Text(
                 joinedCount > 0
-                    ? "WARNING: There are $joinedCount players booked. You must manually refund/notify them. Delete anyway?"
-                    : "Are you sure you want to pull this match off the feed?",
+                    ? 'There are $joinedCount players booked. You must manually refund or notify them. Cancel anyway?'
+                    : 'Are you sure you want to remove this match from the feed?',
                 style: Ui.body(size: 13, color: Ui.muted),
               ),
-              actionsPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               actions: [
                 Row(
                   children: [
                     Expanded(
                       child: UiButton(
-                        'NEVERMIND',
+                        'Keep match',
                         variant: UiButtonVariant.ghost,
-                        height: 44,
+                        height: 40,
                         onTap: () => Navigator.of(dialogContext).pop(false),
                       ),
                     ),
                     const UiGap(w: 10),
                     Expanded(
                       child: UiButton(
-                        'YES',
+                        'Cancel match',
                         variant: UiButtonVariant.dark,
-                        height: 44,
+                        height: 40,
                         onTap: () => Navigator.of(dialogContext).pop(true),
                       ),
                     ),
@@ -91,7 +100,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("MATCH PURGED."),
+              content: Text('Match cancelled.'),
               backgroundColor: Ui.red,
             ),
           );
@@ -100,7 +109,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("Error: ${errorMessage(e)}"),
+              content: Text('Error: ${errorMessage(e)}'),
               backgroundColor: Ui.red,
             ),
           );
@@ -121,88 +130,88 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Ui.surface,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Ui.rCard)),
-      ),
       builder: (BuildContext sheetContext) {
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+            padding: const EdgeInsets.fromLTRB(
+              Ui.pagePad,
+              4,
+              Ui.pagePad,
+              24,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const UiEyebrow('MATCH SETTINGS'),
-                const UiGap(h: 6),
-                const UiTitle('ADJUST PRICING', size: 32),
-                const UiGap(h: 20),
+                const UiEyebrow('Match settings'),
+                const UiGap(h: 4),
+                const UiTitle('Adjust pricing', size: 20),
+                const UiGap(h: 16),
 
                 // Locked specs panel
                 UiPanel(
+                  padding: const EdgeInsets.all(12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const UiEyebrow(
-                            'MATCH FORMAT',
-                            color: Ui.muted,
+                          Text(
+                            'Match format',
+                            style: Ui.body(size: 11, color: Ui.muted),
                           ),
-                          const UiGap(h: 6),
-                          UiTitle(lockedFormat, size: 22),
+                          const UiGap(h: 4),
+                          UiTitle(lockedFormat, size: 17),
                         ],
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const UiEyebrow(
-                            'LOCKED CAPACITY',
-                            color: Ui.muted,
+                          Text(
+                            'Locked capacity',
+                            style: Ui.body(size: 11, color: Ui.muted),
                           ),
-                          const UiGap(h: 6),
-                          UiTitle('$lockedSlots PLAYERS', size: 22),
+                          const UiGap(h: 4),
+                          UiTitle('$lockedSlots players', size: 17),
                         ],
                       ),
                     ],
                   ),
                 ),
-                const UiGap(h: 10),
+                const UiGap(h: 8),
                 Text(
-                  "* Format and Capacity cannot be changed once a match is live. To change these, cancel the match and host a new one.",
+                  'Format and capacity cannot be changed once a match is live. Cancel and create a new match to change them.',
+                  style: Ui.body(size: 12, color: Ui.muted),
+                ),
+                const UiGap(h: 16),
+
+                Text(
+                  'New ticket price (RM)',
                   style: Ui.body(
-                    size: 11,
-                    color: Ui.heatTint,
-                    weight: FontWeight.w600,
+                    size: 12,
+                    color: Ui.muted,
+                    weight: FontWeight.w500,
                   ),
                 ),
-                const UiGap(h: 20),
-
-                const UiEyebrow(
-                  'NEW TICKET PRICE (RM)',
-                  color: Ui.muted,
-                ),
-                const UiGap(h: 8),
+                const UiGap(h: 6),
                 UiField(
                   controller: priceController,
                   hint: '20.00',
-                  icon: Icons.sell_outlined,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                 ),
-                const UiGap(h: 24),
+                const UiGap(h: 20),
 
                 UiButton(
-                  'UPDATE PRICING',
-                  arrow: true,
-                  height: 56,
+                  'Update pricing',
+                  height: 48,
                   onTap: () async {
-                    double newPrice =
+                    final double newPrice =
                         double.tryParse(priceController.text) ?? currentPrice;
 
                     // Only update the price!
@@ -215,7 +224,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
-                            "PRICE UPDATED FOR NEW TICKETS.",
+                            'Price updated for new tickets.',
                             style: TextStyle(color: Ui.onVolt),
                           ),
                           backgroundColor: Ui.volt,
@@ -229,6 +238,44 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad),
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Ui.hairline)),
+        ),
+        child: Column(
+          children: List.generate(
+            3,
+            (_) => Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Ui.hairline)),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      UiSkeleton(width: 110, height: 14),
+                      UiSkeleton(width: 72, height: 22, radius: 6),
+                    ],
+                  ),
+                  UiGap(h: 8),
+                  UiSkeleton(width: 160, height: 11),
+                  UiGap(h: 12),
+                  UiSkeleton(height: 4),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -247,9 +294,9 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Ui.pagePad,
-                  14,
+                  12,
                   Ui.pagePad,
-                  14,
+                  12,
                 ),
                 child: Row(
                   children: [
@@ -257,14 +304,14 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
+                    const UiGap(w: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const UiEyebrow('MANAGE GAMES'),
-                          const UiGap(h: 4),
-                          UiTitle(widget.fieldName, size: 27),
+                          const UiEyebrow('Manage games'),
+                          const UiGap(h: 2),
+                          UiTitle(widget.fieldName, size: 24),
                         ],
                       ),
                     ),
@@ -272,7 +319,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                 ),
               ),
 
-              // Pill Tab Bar
+              // Segmented tab switch
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Ui.pagePad,
@@ -280,77 +327,66 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                   Ui.pagePad,
                   14,
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: UiChip(
-                        'LIVE BATTLES',
-                        selected: _activeTab == "LIVE",
-                        height: 40,
-                        onTap: () => setState(() => _activeTab = "LIVE"),
-                      ),
-                    ),
-                    const UiGap(w: 10),
-                    Expanded(
-                      child: UiChip(
-                        'COMPLETED',
-                        selected: _activeTab == "ARCHIVE",
-                        height: 40,
-                        onTap: () => setState(() => _activeTab = "ARCHIVE"),
-                      ),
-                    ),
-                  ],
+                child: UiSegmented<String>(
+                  options: const ['LIVE', 'ARCHIVE'],
+                  value: _activeTab,
+                  labelOf: (v) => v == 'LIVE' ? 'Upcoming' : 'Completed',
+                  onChanged: (v) => setState(() => _activeTab = v),
                 ),
               ),
 
               // Data stream
               Expanded(
                 child: StreamBuilder<List<Map<String, dynamic>>>(
+                  key: ValueKey(_streamKey),
                   stream: MatchRepository.watchByField(widget.fieldId),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Ui.pagePad),
-                          child: UiPanel(
-                            child: const UiTitle(
-                              'DATABASE ERROR',
-                              size: 20,
-                              color: Ui.red,
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Ui.pagePad,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          children: [
+                            UiErrorBanner(
+                              message: "Couldn't load matches",
+                              detail: 'Check your connection and try again.',
+                              onRetry: () => setState(() => _streamKey++),
                             ),
-                          ),
+                          ],
                         ),
                       );
                     }
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: Ui.volt),
-                      );
+                      return _buildLoadingState();
                     }
 
-                    var allMatches = snapshot.data ?? [];
-
-                    var displayMatches = allMatches.where((data) {
-                      bool isEnded = data['isEnded'] ?? false;
-                      return _activeTab == "LIVE" ? !isEnded : isEnded;
+                    final allMatches = snapshot.data ?? [];
+                    final displayMatches = allMatches.where((data) {
+                      final bool isEnded = data['isEnded'] ?? false;
+                      return _activeTab == 'LIVE' ? !isEnded : isEnded;
                     }).toList();
 
-                    if (displayMatches.isEmpty) return _buildEmptyState();
+                    if (displayMatches.isEmpty) {
+                      return _buildEmptyState(context);
+                    }
 
                     return ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
                         Ui.pagePad,
-                        4,
+                        0,
                         Ui.pagePad,
                         16,
                       ),
                       itemCount: displayMatches.length,
                       itemBuilder: (context, index) {
-                        var match = displayMatches[index];
-                        return _buildOwnerMatchCard(
+                        final match = displayMatches[index];
+                        return _buildOwnerMatchRow(
                           context,
                           match,
                           match['id'].toString(),
+                          showTopBorder: index == 0,
                         );
                       },
                     );
@@ -358,7 +394,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
                 ),
               ),
 
-              if (_activeTab == "LIVE") _buildBottomAction(context),
+              if (_activeTab == 'LIVE') _buildBottomAction(context),
             ],
           ),
         ),
@@ -366,206 +402,201 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
     );
   }
 
-  Widget _buildOwnerMatchCard(
+  Widget _buildOwnerMatchRow(
     BuildContext context,
     Map<String, dynamic> matchData,
-    String matchId,
-  ) {
-    int joinedCount = (matchData['joinedPlayers'] ?? []).length;
-    int slots = matchData['totalSlots'] ?? 10;
-    double price = matchData['pricePerPlayer'] != null
+    String matchId, {
+    required bool showTopBorder,
+  }) {
+    final int joinedCount = (matchData['joinedPlayers'] ?? []).length;
+    final int slots = matchData['totalSlots'] ?? 10;
+    final double price = matchData['pricePerPlayer'] != null
         ? (matchData['pricePerPlayer'] as num).toDouble()
         : 0.0;
 
-    String time = matchData['time'] ?? 'TBA';
-    String date = matchData['date'] ?? 'TBA';
-    String format = matchData['matchFormat'] ?? 'CUSTOM';
-    bool isEnded = matchData['isEnded'] ?? false;
+    final String time = (matchData['time'] ?? 'TBA').toString();
+    final String date = (matchData['date'] ?? 'TBA').toString();
+    final String format = (matchData['matchFormat'] ?? 'Custom').toString();
+    final bool isEnded = matchData['isEnded'] ?? false;
+    final bool isFull = slots > 0 && joinedCount >= slots;
 
-    Map<String, dynamic>? financials = matchData['financials'];
-    double totalEarned = financials != null
+    final Map<String, dynamic>? financials = matchData['financials'];
+    final double totalEarned = financials != null
         ? (financials['total_payable_to_owner'] ?? 0.0).toDouble()
         : 0.0;
-    String payoutStatus = matchData['payoutStatus'] ?? 'unpaid';
-    bool isPaid = payoutStatus == 'paid';
+    final String payoutStatus = matchData['payoutStatus'] ?? 'unpaid';
+    final bool isPaid = payoutStatus == 'paid';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: UiCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UiTag(
-                  date,
-                  tone: isEnded ? UiTagTone.neutral : UiTagTone.orange,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(
+          top: showTopBorder
+              ? const BorderSide(color: Ui.hairline)
+              : BorderSide.none,
+          bottom: const BorderSide(color: Ui.hairline),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 68,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    UiTag(
-                      isEnded
-                          ? 'MATCH COMPLETED'
-                          : '$joinedCount / $slots BOOKED',
-                      tone: isEnded ? UiTagTone.neutral : UiTagTone.volt,
-                    ),
-                    if (!isEnded && totalEarned > 0) ...[
-                      const UiGap(h: 6),
-                      UiTag(
-                        '+ RM ${totalEarned.toStringAsFixed(2)} PENDING',
-                        tone: UiTagTone.orange,
+                    Text(
+                      date,
+                      style: Ui.body(
+                        size: 12,
+                        color: Ui.ink,
+                        weight: FontWeight.w600,
                       ),
-                    ],
+                    ),
+                    const UiGap(h: 2),
+                    Text(
+                      format,
+                      style: Ui.body(size: 11, color: Ui.muted),
+                    ),
                   ],
+                ),
+              ),
+              const UiGap(w: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UiTitle(
+                      time,
+                      size: 17,
+                      color: isEnded ? Ui.muted : Ui.ink,
+                    ),
+                    const UiGap(h: 2),
+                    Text(
+                      'RM ${price.toStringAsFixed(2)} a player · $joinedCount / $slots joined',
+                      style: Ui.body(size: 12, color: Ui.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const UiGap(w: 8),
+              UiTag(
+                isEnded
+                    ? (isPaid ? 'Paid' : 'Pending')
+                    : (isFull ? 'Full' : 'Open'),
+                tone: isEnded
+                    ? (isPaid ? UiTagTone.volt : UiTagTone.orange)
+                    : (isFull ? UiTagTone.red : UiTagTone.volt),
+              ),
+            ],
+          ),
+
+          if (!isEnded) ...[
+            const UiGap(h: 10),
+            UiProgress(slots > 0 ? joinedCount / slots : 0.0),
+            if (totalEarned > 0) ...[
+              const UiGap(h: 8),
+              Text(
+                'Pending payout: RM ${totalEarned.toStringAsFixed(2)}',
+                style: Ui.body(size: 12, color: Ui.heatTint),
+              ),
+            ],
+            const UiGap(h: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: UiButton(
+                    'Edit price',
+                    variant: UiButtonVariant.ghost,
+                    height: 36,
+                    onTap: () => _showEditMatchSheet(
+                      context,
+                      matchId,
+                      price,
+                      slots,
+                      format,
+                    ),
+                  ),
+                ),
+                const UiGap(w: 8),
+                Expanded(
+                  child: UiButton(
+                    'Cancel',
+                    variant: UiButtonVariant.ghost,
+                    height: 36,
+                    onTap: () => _deleteMatch(context, matchId, joinedCount),
+                  ),
+                ),
+                const UiGap(w: 8),
+                Expanded(
+                  child: UiButton(
+                    'Tracker',
+                    variant: UiButtonVariant.dark,
+                    height: 36,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MatchTrackerScreen(
+                          matchId: matchId,
+                          matchTitle: widget.fieldName,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-            const UiGap(h: 14),
-            UiNumber(
-              time,
-              size: 40,
-              color: isEnded ? Ui.muted : Ui.ink,
-            ),
-            const UiGap(h: 6),
-            Text(
-              '$format BATTLE',
-              style: Ui.eyebrow(color: Ui.muted),
-            ),
-
-            if (!isEnded) ...[
-              const UiGap(h: 14),
-              UiProgress(slots > 0 ? joinedCount / slots : 0.0),
-              const UiGap(h: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: UiButton(
-                      'EDIT PRICING',
-                      variant: UiButtonVariant.dark,
-                      height: 44,
-                      onTap: () => _showEditMatchSheet(
-                        context,
-                        matchId,
-                        price,
-                        slots,
-                        format,
-                      ),
-                    ),
-                  ),
-                  const UiGap(w: 10),
-                  Expanded(
-                    child: UiButton(
-                      'CANCEL MATCH',
-                      variant: UiButtonVariant.ghost,
-                      height: 44,
-                      onTap: () => _deleteMatch(context, matchId, joinedCount),
-                    ),
-                  ),
-                ],
-              ),
-              const UiGap(h: 10),
-              UiButton(
-                'OPEN STAFF PORTAL',
-                arrow: true,
-                height: 46,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => MatchTrackerScreen(
-                      matchId: matchId,
-                      matchTitle: widget.fieldName,
-                    ),
-                  ),
+          ] else ...[
+            const UiGap(h: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  isPaid ? 'Funds settled' : 'Ready for payout',
+                  style: Ui.body(size: 12, color: Ui.muted),
                 ),
-              ),
-            ] else ...[
-              const UiGap(h: 16),
-              UiPanel(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UiEyebrow(
-                          isPaid ? 'FUNDS SETTLED' : 'READY FOR PAYOUT',
-                          color: isPaid ? Ui.muted : Ui.volt,
-                        ),
-                        const UiGap(h: 6),
-                        UiNumber(
-                          'RM ${totalEarned.toStringAsFixed(2)}',
-                          size: 30,
-                          color: isPaid ? Ui.muted : Ui.volt,
-                        ),
-                      ],
-                    ),
-                    if (isPaid)
-                      const Icon(
-                        Icons.check_circle,
-                        color: Ui.volt,
-                        size: 28,
-                      )
-                    else
-                      const UiTag('PENDING ADMIN', tone: UiTagTone.orange),
-                  ],
+                UiNumber(
+                  'RM ${totalEarned.toStringAsFixed(2)}',
+                  size: 18,
+                  color: isPaid ? Ui.muted : Ui.ink,
                 ),
-              ),
-            ],
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Ui.pagePad),
-        child: UiPanel(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _activeTab == "LIVE"
-                    ? Icons.event_busy_outlined
-                    : Icons.inventory_2_outlined,
-                size: 46,
-                color: Ui.muted,
-              ),
-              const UiGap(h: 14),
-              UiTitle(
-                _activeTab == "LIVE" ? "NO LIVE GAMES." : "ARCHIVE EMPTY.",
-                size: 22,
-                color: Ui.muted,
-              ),
-            ],
-          ),
-        ),
+  Widget _buildEmptyState(BuildContext context) {
+    final bool isLive = _activeTab == 'LIVE';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Ui.pagePad, vertical: 12),
+      child: UiEmptyState(
+        title: isLive ? 'No matches yet' : 'No completed matches',
+        message: isLive
+            ? 'Publish a match to start taking player bookings.'
+            : 'Finished matches and payout summaries will appear here.',
+        actionLabel: isLive ? 'Create game' : null,
+        onAction: isLive ? () => _openCreateGame(context) : null,
       ),
     );
   }
 
   Widget _buildBottomAction(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 8, Ui.pagePad, 20),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Ui.pagePad, 12, Ui.pagePad, 16),
+      decoration: const BoxDecoration(
+        color: Ui.canvas,
+        border: Border(top: BorderSide(color: Ui.hairline)),
+      ),
       child: UiButton(
-        'CREATE NEW GAME',
-        arrow: true,
-        height: 56,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => CreateGameScreen(
-              user: widget.user,
-              fieldId: widget.fieldId,
-              fieldName: widget.fieldName,
-            ),
-          ),
-        ),
+        'Create game',
+        height: 48,
+        onTap: () => _openCreateGame(context),
       ),
     );
   }

@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 
 import '../data/supabase_client.dart';
 import '../models/user_model.dart';
 import '../services/authentication_service.dart';
 import '../theme/ui.dart';
 import '../widgets/ui.dart';
-import 'player/player_home_screen.dart';
-import 'owner/owner_dashboard.dart';
-import 'admin/hq_dashboard_screen.dart';
 import 'admin/admin_web_dashboard.dart';
+import 'admin/hq_dashboard_screen.dart';
+import 'owner/owner_dashboard.dart';
+import 'player/player_home_screen.dart';
 import 'staff/staff_dashboard.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -22,36 +22,53 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _isLogin = true; // Toggles between Login and Signup
   bool _isLoading = false;
+  String? _emailError;
+  String? _passwordError;
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _authenticate() async {
-    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      setState(() {
+        _emailError = email.isEmpty ? 'Enter your email address.' : null;
+        _passwordError = password.isEmpty ? 'Enter your password.' : null;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("FILL ALL FIELDS."),
+          content: Text('Fill all fields.'),
           backgroundColor: Ui.red,
         ),
       );
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _emailError = null;
+      _passwordError = null;
+      _isLoading = true;
+    });
 
     try {
       JomBolaUser? currentUser;
       if (_isLogin) {
         // LOG IN
-        currentUser = await AuthService.login(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
+        currentUser = await AuthService.login(email, password);
       } else {
         // SIGN UP (Defaults to 'player' role)
         currentUser = await AuthService.registerPlayer(
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim(),
+          email: email,
+          password: password,
         );
       }
 
@@ -103,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("LOGIN FAILED."),
+              content: Text('Login failed.'),
               backgroundColor: Ui.red,
             ),
           );
@@ -144,105 +161,163 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Brand header
-                        const UiGap(h: 8),
+                        const UiGap(h: 20),
+
+                        // Wordmark
                         const Row(
                           children: [
-                            UiLogoMark(size: 42),
-                            UiGap(w: 11),
-                            UiTitle('JOMBOLA', size: 25),
+                            UiLogoMark(size: 28),
+                            UiGap(w: 8),
+                            UiTitle('JomBola', size: 16),
                           ],
                         ),
 
-                        const UiGap(h: 52),
+                        const UiGap(h: 36),
 
-                        // Hero display headline
+                        // Lead headline
                         UiTitle(
-                          _isLogin ? 'FIND YOUR\nGAME.' : 'JOIN THE\nSQUAD.',
-                          size: 56,
+                          _isLogin ? 'Find a game\ntonight.' : 'Join the\nsquad.',
+                          size: 26,
                           maxLines: 2,
                         ),
-                        const UiTitle(
-                          'OWN THE PITCH.',
-                          size: 56,
-                          color: Ui.volt,
-                          maxLines: 2,
-                        ),
-                        const UiGap(h: 16),
+                        const UiGap(h: 8),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 290),
+                          constraints: const BoxConstraints(maxWidth: 280),
                           child: Text(
                             _isLogin
-                                ? 'Book futsal pitches around you, jump into open squads, pay in seconds.'
-                                : 'Enter the arena and create your player account in seconds.',
-                            style: Ui.body(
-                              size: 12.5,
-                              color: Ui.muted,
-                              height: 1.55,
-                            ),
+                                ? 'Book a futsal pitch, join an open squad, pay in the app.'
+                                : 'Create your player account to jump into open pitches.',
+                            style: Ui.body(size: 13, color: Ui.muted),
                           ),
                         ),
 
-                        const Spacer(),
-                        const UiGap(h: 36),
+                        const UiGap(h: 28),
 
-                        // Inputs
+                        // Email field
+                        Text(
+                          'Email',
+                          style: Ui.body(
+                            size: 12,
+                            color: Ui.muted,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                        const UiGap(h: 6),
                         UiField(
                           controller: _emailController,
-                          hint: 'EMAIL',
-                          icon: Icons.mail_outline,
+                          hint: 'you@example.com',
                           keyboardType: TextInputType.emailAddress,
+                          errorText: _emailError,
+                          onChanged: (_) {
+                            if (_emailError != null) {
+                              setState(() => _emailError = null);
+                            }
+                          },
                         ),
-                        const UiGap(h: 12),
+
+                        const UiGap(h: 14),
+
+                        // Password field
+                        Text(
+                          'Password',
+                          style: Ui.body(
+                            size: 12,
+                            color: Ui.muted,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                        const UiGap(h: 6),
                         UiField(
                           controller: _passwordController,
-                          hint: 'PASSWORD',
-                          icon: Icons.lock_outline,
+                          hint: 'Enter your password',
                           obscure: true,
+                          errorText: _passwordError,
+                          onChanged: (_) {
+                            if (_passwordError != null) {
+                              setState(() => _passwordError = null);
+                            }
+                          },
                         ),
-                        const UiGap(h: 14),
+
+                        const UiGap(h: 18),
 
                         // Primary CTA
                         UiButton(
-                          _isLogin ? 'LOG IN' : 'CREATE ACCOUNT',
+                          _isLogin ? 'Log in' : 'Create account',
                           onTap: _authenticate,
-                          arrow: true,
-                          height: 58,
+                          height: 48,
                           busy: _isLoading,
                         ),
-                        const UiGap(h: 10),
 
-                        // Toggle Login / Create account
-                        UiButton(
-                          _isLogin ? 'CREATE ACCOUNT' : 'LOG IN',
-                          onTap: _isLoading
-                              ? null
-                              : () => setState(() => _isLogin = !_isLogin),
-                          variant: UiButtonVariant.ghost,
-                        ),
-                        const UiGap(h: 20),
+                        if (_isLogin) ...[
+                          const UiGap(h: 6),
+                          Center(
+                            child: TextButton(
+                              onPressed: _isLoading
+                                  ? null
+                                  : () {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Contact HQ to reset your password.',
+                                          ),
+                                        ),
+                                      );
+                                    },
+                              style: TextButton.styleFrom(
+                                foregroundColor: Ui.muted,
+                                textStyle: Ui.body(
+                                  size: 13,
+                                  color: Ui.muted,
+                                  weight: FontWeight.w500,
+                                ),
+                              ),
+                              child: const Text('Forgot password?'),
+                            ),
+                          ),
+                        ],
+
+                        const Spacer(),
+                        const UiGap(h: 24),
 
                         // Footer
-                        Text.rich(
-                          TextSpan(
-                            style: Ui.eyebrow(color: Ui.muted).copyWith(
-                              fontSize: 9.5,
-                              letterSpacing: 1.6,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            children: const [
-                              TextSpan(text: 'SECURED BY '),
-                              TextSpan(
-                                text: 'SUPABASE',
-                                style: TextStyle(color: Ui.ink),
+                        Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                _isLogin
+                                    ? 'New here? '
+                                    : 'Already have an account? ',
+                                style: Ui.body(size: 11, color: Ui.dim),
                               ),
-                              TextSpan(text: ' · PAYMENTS BY '),
-                              TextSpan(
-                                text: 'TOYYIBPAY',
-                                style: TextStyle(color: Ui.ink),
+                              GestureDetector(
+                                onTap: _isLoading
+                                    ? null
+                                    : () => setState(() {
+                                          _isLogin = !_isLogin;
+                                          _emailError = null;
+                                          _passwordError = null;
+                                        }),
+                                child: Text(
+                                  _isLogin
+                                      ? 'Create a player account'
+                                      : 'Log in',
+                                  style: Ui.body(
+                                    size: 12,
+                                    color: Ui.ink,
+                                    weight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
+                        ),
+                        const UiGap(h: 10),
+                        Text(
+                          'Secured by Supabase · Payments by ToyyibPay',
+                          style: Ui.body(size: 11, color: Ui.dim),
                           textAlign: TextAlign.center,
                         ),
                         const UiGap(h: 4),
