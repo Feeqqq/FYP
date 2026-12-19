@@ -231,34 +231,38 @@ class UiIconButton extends StatelessWidget {
 // Chips & tags
 // ---------------------------------------------------------------------------
 
-/// 34px pill filter chip. Selected = lime tint + lime outline + lime text.
+/// 32px filter chip, radius 6, hairline border. Selected = lime text +
+/// lime border + 12% lime tint (no saturated fill).
 class UiChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback? onTap;
   final double height;
   const UiChip(this.label,
-      {super.key, this.selected = false, this.onTap, this.height = 34});
+      {super.key, this.selected = false, this.onTap, this.height = 32});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: selected ? Ui.voltDim : Colors.transparent,
-      shape: StadiumBorder(
-          side: BorderSide(color: selected ? Ui.volt : Ui.hairlineStrong)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: selected ? Ui.volt : Ui.hairlineStrong),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
           alignment: Alignment.center,
           child: Text(
             label,
             maxLines: 1,
             style: Ui.body(
-              size: 12,
+              size: 11.5,
               weight: selected ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: 0.2,
               color: selected ? Ui.volt : Ui.muted,
             ),
           ),
@@ -268,12 +272,18 @@ class UiChip extends StatelessWidget {
   }
 }
 
-enum UiTagTone { neutral, volt, blue, orange, live, red }
+enum UiTagTone { neutral, volt, blue, orange, live, red, squadOrange }
 
-/// 24px pill status tag, uppercase Inter 11 w700.
-/// volt = lime tint (CHECKED IN / APPROVED / PAID); orange = pending/unpaid;
-/// live = solid lime with dark pulsing dot; red = full/failed; blue = squad;
-/// neutral = raised grey.
+/// Compact status token: 22px, radius 4, hairline border, tight tracking.
+/// Quiet by default — saturated fill is reserved for ONE primary status:
+/// `live` (solid lime). Secondary states are carried by a dot or a team
+/// swatch on a neutral surface:
+/// - volt (checked in / approved / paid / you're in): lime dot + white text
+/// - orange (pending / unpaid): orange dot + white text
+/// - red (full / suspended / failed): red dot + white text
+/// - blue (squad blue / role): blue square swatch + muted text, no border
+/// - squadOrange: orange square swatch + muted text, no border
+/// - neutral: no dot, muted text, hairline border
 class UiTag extends StatelessWidget {
   final String label;
   final UiTagTone tone;
@@ -281,48 +291,85 @@ class UiTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color fg;
-    Color bg;
+    final bool isLive = tone == UiTagTone.live;
+    final bool isSwatch = tone == UiTagTone.blue || tone == UiTagTone.squadOrange;
+
+    Color textColor;
+    Color borderColor = Ui.hairlineStrong;
+    Color? dotColor;
+    Color? swatchColor;
+
     switch (tone) {
       case UiTagTone.volt:
-        fg = Ui.volt;
-        bg = Ui.voltDim;
+        dotColor = Ui.volt;
+        textColor = Ui.ink;
         break;
       case UiTagTone.blue:
-        fg = Ui.squadBlueTint;
-        bg = Ui.squadBlueDim;
+        swatchColor = Ui.squadBlue;
+        textColor = const Color(0xFFB6BCC6);
+        break;
+      case UiTagTone.squadOrange:
+        swatchColor = Ui.squadOrange;
+        textColor = const Color(0xFFB6BCC6);
         break;
       case UiTagTone.orange:
-        fg = Ui.heatTint;
-        bg = Ui.heatDim;
+        dotColor = Ui.heat;
+        textColor = Ui.ink;
         break;
       case UiTagTone.live:
-        fg = Ui.onVolt;
-        bg = Ui.volt;
+        dotColor = Ui.onVolt;
+        textColor = Ui.onVolt;
         break;
       case UiTagTone.red:
-        fg = const Color(0xFFFF8A8A);
-        bg = Ui.redDim;
+        dotColor = Ui.red;
+        textColor = Ui.ink;
         break;
       case UiTagTone.neutral:
-        fg = const Color(0xFFB6BCC6);
-        bg = const Color(0xFF23262C);
+        textColor = Ui.muted;
+        borderColor = Ui.hairline;
         break;
     }
 
+    final dotOrSwatch = <Widget>[
+      if (isLive)
+        const _LiveDot()
+      else if (swatchColor != null)
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: swatchColor, borderRadius: BorderRadius.circular(2)),
+        )
+      else if (dotColor != null)
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+        ),
+      if (isLive || isSwatch || dotColor != null) const SizedBox(width: 5),
+    ];
+
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Ui.rPill)),
+      height: 22,
+      padding: EdgeInsets.symmetric(horizontal: isSwatch ? 0 : 6),
+      decoration: BoxDecoration(
+        color: isLive ? Ui.volt : Colors.transparent,
+        borderRadius: BorderRadius.circular(4),
+        border: (isLive || isSwatch) ? null : Border.all(color: borderColor),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (tone == UiTagTone.live) ...[
-            const _LiveDot(),
-            const SizedBox(width: 5),
-          ],
-          Text(label.toUpperCase(),
-              style: Ui.body(size: 11, color: fg, weight: FontWeight.w700, letterSpacing: 0.55)),
+          ...dotOrSwatch,
+          Text(
+            label.toUpperCase(),
+            style: Ui.body(
+              size: 10.5,
+              color: textColor,
+              weight: isLive ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: 0.35,
+              height: 1.0,
+            ),
+          ),
         ],
       ),
     );
@@ -362,6 +409,7 @@ class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin 
     );
   }
 }
+
 
 // ---------------------------------------------------------------------------
 // Surfaces
@@ -817,7 +865,8 @@ class UiEmptyState extends StatelessWidget {
   }
 }
 
-/// Pill segmented control: surface2 track, selected = lime pill with dark ink.
+/// Segmented control: surface2 track, radius 6, selected = lime block with
+/// dark ink (radius 4 inside).
 class UiSegmented<T> extends StatelessWidget {
   final List<T> options;
   final T value;
@@ -837,7 +886,7 @@ class UiSegmented<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: Ui.surface2,
-        borderRadius: BorderRadius.circular(Ui.rPill),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Ui.hairline),
       ),
       child: Row(
@@ -848,11 +897,11 @@ class UiSegmented<T> extends StatelessWidget {
               onTap: () => onChanged(o),
               behavior: HitTestBehavior.opaque,
               child: Container(
-                height: 38,
+                height: 36,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: on ? Ui.inverse : Colors.transparent,
-                  borderRadius: BorderRadius.circular(Ui.rPill),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   labelOf(o).toUpperCase(),
@@ -886,7 +935,7 @@ class UiGap extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(height: h, width: w);
 }
 
-/// Compact "open slot" pill in squad lists.
+/// Compact "open slot" tag in squad lists — radius 4, hairline.
 class UiOpenSlot extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -895,15 +944,15 @@ class UiOpenSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Ui.rPill),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: Ui.hairline),
       ),
       alignment: Alignment.center,
       child: Text(label.toUpperCase(),
-          style: Ui.body(size: 11, color: Ui.dim, weight: FontWeight.w600, letterSpacing: 0.5)),
+          style: Ui.body(size: 10.5, color: Ui.dim, weight: FontWeight.w600, letterSpacing: 0.35)),
     );
   }
 }

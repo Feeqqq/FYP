@@ -879,7 +879,7 @@ class CheckoutUX {
                       _teamLabel(selectedTeam),
                       tone: selectedTeam.toUpperCase().contains("BLUE")
                           ? UiTagTone.blue
-                          : UiTagTone.orange,
+                          : UiTagTone.squadOrange,
                     ),
                     const UiGap(w: 8),
                     UiTag(_cap(selectedPosition)),

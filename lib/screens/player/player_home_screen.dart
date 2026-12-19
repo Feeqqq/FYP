@@ -1091,7 +1091,7 @@ class _PlayerHomeScreenState extends State<PlayerHomeScreen> {
               else if (isFull)
                 const UiTag('Full', tone: UiTagTone.red)
               else
-                const UiTag('Open', tone: UiTagTone.live),
+                const UiTag('Open', tone: UiTagTone.volt),
             ],
           ),
           const UiGap(h: 8),

@@ -75,7 +75,7 @@ class BoardingPassScreen extends StatelessWidget {
             : (teamKey == null ? 'Unassigned' : _formatPosition(teamKey));
 
     final UiTagTone teamTone = teamKey == 'SQUAD ORANGE'
-        ? UiTagTone.orange
+        ? UiTagTone.squadOrange
         : teamKey == 'SQUAD BLUE'
             ? UiTagTone.blue
             : UiTagTone.neutral;
