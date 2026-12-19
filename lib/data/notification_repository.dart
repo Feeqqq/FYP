@@ -17,13 +17,15 @@ class NotificationRepository {
   }
 
   /// Realtime unread notifications for one user (badge counters).
+  /// Only filter server-side on immutable user_id so rows disappear once read.
   static Stream<List<Map<String, dynamic>>> watchUnread(String userId) {
     return supabase
         .from(_table)
         .stream(primaryKey: ['id'])
         .eq('user_id', userId)
-        .eq('is_read', false)
-        .map((rows) => fromRows(rows));
+        .map((rows) => fromRows(rows)
+            .where((n) => n['isRead'] == false)
+            .toList());
   }
 
   /// One-shot unread count.

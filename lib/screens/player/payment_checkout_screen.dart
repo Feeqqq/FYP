@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/match_repository.dart';
 import '../../data/payment_repository.dart';
 import '../../models/user_model.dart';
-import 'payment_webview_screen.dart'; 
-import '../../utils/notification_service.dart'; 
+import 'payment_webview_screen.dart';
 
 class PaymentCheckoutScreen extends StatefulWidget {
   final String matchId;
@@ -35,7 +34,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       final playerName =
           widget.user.displayName ?? widget.user.email.split('@')[0];
 
-      final billCode = await PaymentRepository.createBill(
+      final bill = await PaymentRepository.createBill(
         matchId: widget.matchId,
         team: widget.selectedTeam,
         position: widget.selectedPosition,
@@ -47,7 +46,12 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       // Launch the Webview to collect payment
       final paymentSuccess = await Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => PaymentWebviewScreen(billCode: billCode)),
+        MaterialPageRoute(
+          builder: (_) => PaymentWebviewScreen(
+            billCode: bill.billCode,
+            billUrl: bill.billUrl,
+          ),
+        ),
       );
 
       if (paymentSuccess == true) {
@@ -58,14 +62,6 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           position: widget.selectedPosition,
           team: widget.selectedTeam,
           price: widget.price,
-        );
-
-        // FIRE THE NOTIFICATION!
-        await NotificationService.sendInAppNotification(
-          targetUserId: widget.user.uid,
-          type: 'PAYMENT',
-          title: 'TICKET SECURED',
-          message: 'You have officially been drafted into ${widget.selectedTeam} as ${widget.selectedPosition}. See you on the pitch.',
         );
 
         if (mounted) {

@@ -24,10 +24,12 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
   Map<String, int> _ratings = {};
   Map<String, TextEditingController> _comments = {};
   bool _isSubmitting = false;
+  late final Future<Map<String, dynamic>?> _matchFuture;
 
   @override
   void initState() {
     super.initState();
+    _matchFuture = MatchRepository.getMatch(widget.matchId);
     for (var player in widget.joinedPlayers) {
       if (player is Map && player['email'] != widget.currentUser.email) {
         _comments[player['email']] = TextEditingController();
@@ -83,7 +85,7 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
       ),
       // 🔥 WE WRAP THE BODY TO FETCH THE LIVE CHECK-IN LIST
       body: FutureBuilder<Map<String, dynamic>?>(
-        future: MatchRepository.getMatch(widget.matchId),
+        future: _matchFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Colors.black));
 
@@ -143,7 +145,9 @@ class _PostMatchRatingScreenState extends State<PostMatchRatingScreen> {
                   ? const Center(child: CircularProgressIndicator(color: Colors.black))
                   : GestureDetector(
                       onTap: () {
-                        if (_ratings.length < teammates.length) {
+                        final allTeammatesRated = teammates
+                            .every((p) => _ratings.containsKey(p['email']));
+                        if (!allTeammatesRated) {
                           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("RATE ALL TEAMMATES TO CONTINUE.", style: TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.black));
                           return;
                         }

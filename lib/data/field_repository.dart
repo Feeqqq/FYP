@@ -16,12 +16,15 @@ class FieldRepository {
   }
 
   /// Realtime fields waiting for HQ approval.
+  /// Stream unfiltered and filter client-side so rows that get approved leave
+  /// the list immediately instead of staying stale in the realtime cache.
   static Stream<List<Map<String, dynamic>>> watchPendingFields() {
     return supabase
         .from(_table)
         .stream(primaryKey: ['id'])
-        .eq('is_approved', false)
-        .map((rows) => fromRows(rows));
+        .map((rows) => fromRows(rows)
+            .where((f) => f['isApproved'] == false)
+            .toList());
   }
 
   /// Realtime list of all fields (optionally only approved ones).
