@@ -16,12 +16,20 @@ class OwnerApplyScreen extends StatefulWidget {
 class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
   final _businessNameController = TextEditingController();
   bool _isSubmitting = false;
+  String? _businessNameError;
+
+  @override
+  void dispose() {
+    _businessNameController.dispose();
+    super.dispose();
+  }
 
   Future<void> _submitApplication() async {
-    if (_businessNameController.text.isEmpty) {
+    if (_businessNameController.text.trim().isEmpty) {
+      setState(() => _businessNameError = 'Enter your business name.');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("WE NEED A BUSINESS NAME!"),
+          content: Text('Please enter a business name.'),
           backgroundColor: Ui.red,
         ),
       );
@@ -31,7 +39,10 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
     final user = await AuthService.getCurrentUser();
     if (user == null) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _businessNameError = null;
+      _isSubmitting = true;
+    });
 
     try {
       // Upgrade their account!
@@ -46,7 +57,7 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              "APPLICATION SENT TO HQ!",
+              'Application sent to HQ.',
               style: TextStyle(color: Ui.onVolt),
             ),
             backgroundColor: Ui.volt,
@@ -57,7 +68,7 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Error: ${errorMessage(e)}"),
+            content: Text('Error: ${errorMessage(e)}'),
             backgroundColor: Ui.red,
           ),
         );
@@ -72,100 +83,112 @@ class _OwnerApplyScreenState extends State<OwnerApplyScreen> {
       backgroundColor: Ui.canvas,
       body: UiBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Ui.pagePad,
-              vertical: 16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header
-                Row(
+          child: Column(
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Ui.pagePad,
+                  12,
+                  Ui.pagePad,
+                  12,
+                ),
+                child: Row(
                   children: [
                     UiIconButton(
                       Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
-                    const UiGap(w: 14),
+                    const UiGap(w: 12),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          UiEyebrow('PARTNER WITH US'),
-                          UiGap(h: 4),
-                          UiTitle('OWNER APPLY', size: 27),
+                          UiEyebrow('Partner with us'),
+                          UiGap(h: 2),
+                          UiTitle('Owner apply', size: 24),
                         ],
                       ),
                     ),
                   ],
                 ),
+              ),
 
-                const UiGap(h: 24),
-
-                // Hero card
-                UiCard(
-                  padding: const EdgeInsets.all(22),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Ui.pagePad,
+                    8,
+                    Ui.pagePad,
+                    24,
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: Ui.voltDim,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Ui.hairlineStrong),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.handshake_outlined,
-                          size: 26,
-                          color: Ui.volt,
+                      UiCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const UiTitle('Become an arena owner', size: 19),
+                            const UiGap(h: 6),
+                            Text(
+                              'Upgrade your account to host matches, manage fields, and collect revenue directly through JomBola.',
+                              style: Ui.body(size: 13, color: Ui.muted),
+                            ),
+                          ],
                         ),
                       ),
-                      const UiGap(h: 20),
-                      const UiTitle('BECOME AN', size: 42),
-                      const UiTitle(
-                        'ARENA BOSS.',
-                        size: 42,
-                        color: Ui.volt,
-                      ),
-                      const UiGap(h: 14),
+
+                      const UiGap(h: 24),
+                      const UiSectionHeader('Business details'),
+                      const UiGap(h: 12),
+
                       Text(
-                        'Upgrade your account to host matches, manage fields, and collect revenue directly through JomBola.',
+                        'Registered business name',
                         style: Ui.body(
-                          size: 13,
+                          size: 12,
                           color: Ui.muted,
-                          height: 1.5,
+                          weight: FontWeight.w500,
                         ),
+                      ),
+                      const UiGap(h: 6),
+                      UiField(
+                        controller: _businessNameController,
+                        hint: 'e.g. Arena KL Sdn Bhd',
+                        textCapitalization: TextCapitalization.characters,
+                        errorText: _businessNameError,
+                        onChanged: (_) {
+                          if (_businessNameError != null) {
+                            setState(() => _businessNameError = null);
+                          }
+                        },
                       ),
                     ],
                   ),
                 ),
+              ),
 
-                const UiGap(h: 28),
-                const UiSectionHeader('BUSINESS DETAILS'),
-                const UiGap(h: 12),
-
-                UiField(
-                  controller: _businessNameController,
-                  hint: 'Registered Business Name',
-                  icon: Icons.business_outlined,
-                  textCapitalization: TextCapitalization.characters,
+              // Bottom CTA bar
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  Ui.pagePad,
+                  12,
+                  Ui.pagePad,
+                  16,
                 ),
-
-                const UiGap(h: 24),
-
-                UiButton(
-                  'SUBMIT APPLICATION',
-                  onTap: _submitApplication,
-                  arrow: true,
-                  height: 58,
+                decoration: const BoxDecoration(
+                  color: Ui.canvas,
+                  border: Border(top: BorderSide(color: Ui.hairline)),
+                ),
+                child: UiButton(
+                  'Submit application',
+                  height: 48,
                   busy: _isSubmitting,
+                  onTap: _submitApplication,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

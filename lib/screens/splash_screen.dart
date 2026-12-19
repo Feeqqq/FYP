@@ -8,12 +8,12 @@ import '../models/user_model.dart';
 import '../services/authentication_service.dart';
 import '../theme/ui.dart';
 import '../widgets/ui.dart';
-import 'login_screen.dart';
-import 'player/player_home_screen.dart';
-import 'owner/owner_dashboard.dart';
-import 'staff/staff_dashboard.dart';
-import 'admin/hq_dashboard_screen.dart';
 import 'admin/admin_web_dashboard.dart';
+import 'admin/hq_dashboard_screen.dart';
+import 'login_screen.dart';
+import 'owner/owner_dashboard.dart';
+import 'player/player_home_screen.dart';
+import 'staff/staff_dashboard.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
         if (mounted) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => LoginScreen()),
+            MaterialPageRoute(builder: (_) => const LoginScreen()),
           );
         }
         return;
@@ -89,7 +89,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => LoginScreen()),
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
         );
       }
     }
@@ -104,19 +104,17 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                const UiLogoMark(size: 64),
-                const UiGap(h: 20),
-                const UiTitle('JOMBOLA', size: 40),
-                const UiGap(h: 8),
-                const UiEyebrow('OWN THE PITCH', color: Ui.muted),
-                const UiGap(h: 36),
-                const SizedBox(
-                  width: 22,
-                  height: 22,
+              children: const [
+                UiLogoMark(size: 40),
+                UiGap(h: 12),
+                UiTitle('JomBola', size: 20),
+                UiGap(h: 24),
+                SizedBox(
+                  width: 20,
+                  height: 20,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: Ui.volt,
+                    strokeWidth: 2,
+                    color: Ui.ink,
                   ),
                 ),
               ],
