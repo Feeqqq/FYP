@@ -280,7 +280,7 @@ class _ManageGamesScreenState extends State<ManageGamesScreen> {
     // 🔥 THE FINANCIAL DATA EXTRACTION
     Map<String, dynamic>? financials = matchData['financials'];
     double totalEarned = financials != null ? (financials['total_payable_to_owner'] ?? 0.0).toDouble() : 0.0;
-    String payoutStatus = matchData['payout_status'] ?? 'unpaid'; 
+    String payoutStatus = matchData['payoutStatus'] ?? 'unpaid';
     bool isPaid = payoutStatus == 'paid';
 
     return Container(

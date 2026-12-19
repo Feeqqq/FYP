@@ -586,27 +586,25 @@ class CheckoutUX {
               // --- THE FINAL CHECKOUT TRIGGER ---
               GestureDetector(
                 onTap: () async {
-                  // 1. Close the Breakdown Sheet
-                  Navigator.pop(sheetContext); 
-                  
-                  // 2. Route the player to your actual PaymentCheckoutScreen
+                  // 1. Route the player to the actual PaymentCheckoutScreen.
                   // We pass pitchPrice here so the backend knows what to send the Field Owner.
-                  final result = await Navigator.push(
-                    context,
+                  final result = await Navigator.push<bool>(
+                    sheetContext,
                     MaterialPageRoute(
                       builder: (_) => PaymentCheckoutScreen(
                         matchId: matchId,
                         user: user,
                         selectedTeam: selectedTeam,
                         selectedPosition: selectedPosition,
-                        price: pitchPrice, 
+                        price: pitchPrice,
                       ),
                     ),
                   );
 
-                  // 3. If they paid successfully and come back, return true!
-                  if (result == true) {
-                    Navigator.pop(context, true); 
+                  // 2. Close the Breakdown Sheet and return the payment result
+                  //    to GameDetailsScreen (without popping GameDetailsScreen itself).
+                  if (sheetContext.mounted) {
+                    Navigator.pop(sheetContext, result == true);
                   }
                 },
                 child: Container(

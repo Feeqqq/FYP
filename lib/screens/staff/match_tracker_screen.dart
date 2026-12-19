@@ -29,6 +29,14 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
       );
     } catch (e) {
       debugPrint("Check-in Error: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('CHECK-IN FAILED: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
     }
   }
 
@@ -94,15 +102,18 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> {
           List checkedIn = match['checkedInEmails'] ?? []; 
           bool isEnded = match['isEnded'] ?? false;
           
-          if (_liveStats.isEmpty && match.containsKey('matchStats')) {
-            Map<String, dynamic> dbStats = match['matchStats'];
+          final rawStats = match['matchStats'];
+          if (_liveStats.isEmpty && rawStats is Map) {
+            final dbStats = Map<String, dynamic>.from(rawStats);
             dbStats.forEach((email, stats) {
-              _liveStats[email] = {
-                'goals': stats['goals'] ?? 0,
-                'assists': stats['assists'] ?? 0,
-                'yellow': stats['yellow'] ?? 0,
-                'red': stats['red'] ?? 0,
-              };
+              if (stats is Map) {
+                _liveStats[email] = {
+                  'goals': (stats['goals'] as num?)?.toInt() ?? 0,
+                  'assists': (stats['assists'] as num?)?.toInt() ?? 0,
+                  'yellow': (stats['yellow'] as num?)?.toInt() ?? 0,
+                  'red': (stats['red'] as num?)?.toInt() ?? 0,
+                };
+              }
             });
           }
           
