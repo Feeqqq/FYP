@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
-import 'hq_dashboard_screen.dart'; 
-import '../../services/authentication_service.dart';
-import '../login_screen.dart';
-import 'admin_payout_screen.dart'; 
+
 import '../../data/broadcast_repository.dart';
-import 'admin_player_review_screen.dart'; // 🔥 Add this near your other imports
+import '../../models/user_model.dart';
+import '../../services/authentication_service.dart';
+import '../../theme/volt.dart';
+import '../../widgets/volt.dart';
+import '../login_screen.dart';
+import 'admin_payout_screen.dart';
+import 'admin_player_review_screen.dart';
+import 'hq_dashboard_screen.dart';
 
 class AdminWebDashboard extends StatefulWidget {
   final JomBolaUser user;
@@ -13,17 +16,23 @@ class AdminWebDashboard extends StatefulWidget {
   const AdminWebDashboard({super.key, required this.user});
 
   @override
-  _AdminWebDashboardState createState() => _AdminWebDashboardState();
+  State<AdminWebDashboard> createState() => _AdminWebDashboardState();
 }
 
 class _AdminWebDashboardState extends State<AdminWebDashboard> {
   int _selectedIndex = 0;
 
-  // 🔥 1. THE BROADCAST VARIABLES
+  // Broadcast composer controllers
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
 
-  // 🔥 2. THE BROADCAST DIALOG UI
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
   void _showBroadcastDialog() {
     _titleController.clear();
     _messageController.clear();
@@ -32,189 +41,358 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
       context: context,
       builder: (context) {
         bool isSending = false;
-        
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFFF4F4F0),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: Colors.black, width: 4)),
-              title: const Text("GLOBAL BROADCAST", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: -1)),
+              backgroundColor: Volt.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Volt.rCard),
+                side: const BorderSide(color: Volt.hairlineStrong),
+              ),
+              title: const VoltTitle("GLOBAL BROADCAST", size: 26),
               content: SizedBox(
-                width: 400,
+                width: 420,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("This will send a push notification to EVERY registered device. Use with caution.", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.redAccent)),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _titleController,
-                      style: const TextStyle(fontWeight: FontWeight.w900),
-                      decoration: const InputDecoration(
-                        labelText: "Notification Title (e.g. SERVER UPDATE)",
-                        labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54),
-                        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2)),
-                        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFFF6B00), width: 3)),
+                    VoltPanel(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.warning_amber_rounded, color: Volt.red, size: 18),
+                          const VoltGap(w: 10),
+                          Expanded(
+                            child: Text(
+                              "This will send a push notification to EVERY registered device. Use with caution.",
+                              style: Volt.body(
+                                size: 12,
+                                color: Volt.heatTint,
+                                weight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    TextField(
+                    const VoltGap(h: 16),
+                    const VoltEyebrow("NOTIFICATION TITLE", color: Volt.muted),
+                    const VoltGap(h: 8),
+                    VoltField(
+                      controller: _titleController,
+                      hint: "e.g. SERVER UPDATE",
+                      icon: Icons.campaign_outlined,
+                    ),
+                    const VoltGap(h: 14),
+                    const VoltEyebrow("NOTIFICATION MESSAGE", color: Volt.muted),
+                    const VoltGap(h: 8),
+                    VoltField(
                       controller: _messageController,
+                      hint: "Type your announcement here...",
                       maxLines: 3,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      decoration: const InputDecoration(
-                        labelText: "Notification Message",
-                        labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54),
-                        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2)),
-                        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFFF6B00), width: 3)),
-                      ),
                     ),
                   ],
                 ),
               ),
+              actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("CANCEL", style: TextStyle(color: Colors.black54, fontWeight: FontWeight.w900)),
+                VoltButton(
+                  "CANCEL",
+                  variant: VoltButtonVariant.ghost,
+                  height: 44,
+                  expand: false,
+                  onTap: isSending ? null : () => Navigator.pop(context),
                 ),
-                GestureDetector(
-                  onTap: isSending ? null : () async {
-                    if (_titleController.text.isEmpty || _messageController.text.isEmpty) return;
-                    
-                    setDialogState(() => isSending = true);
+                VoltButton(
+                  isSending ? "SENDING..." : "DEPLOY",
+                  height: 44,
+                  expand: false,
+                  busy: isSending,
+                  arrow: true,
+                  onTap: isSending
+                      ? null
+                      : () async {
+                          if (_titleController.text.isEmpty ||
+                              _messageController.text.isEmpty) {
+                            return;
+                          }
 
-                    try {
-                      // 🔥 Records the broadcast for the backend notification fan-out
-                      await BroadcastRepository.sendBroadcast(
-                        title: _titleController.text,
-                        message: _messageController.text,
-                        sentBy: widget.user.email,
-                      );
+                          setDialogState(() => isSending = true);
 
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text("BROADCAST DEPLOYED GLOBALLY.", style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white)), 
-                          backgroundColor: Color(0xFF39B54A)
-                        ));
-                      }
-                    } catch (e) {
-                      setDialogState(() => isSending = false);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("ERROR: $e", style: const TextStyle(fontWeight: FontWeight.w900)), backgroundColor: Colors.redAccent));
-                      }
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(color: isSending ? Colors.black38 : Colors.black, border: Border.all(color: Colors.black, width: 2)),
-                    child: Text(isSending ? "SENDING..." : "DEPLOY", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1)),
-                  ),
-                )
+                          try {
+                            await BroadcastRepository.sendBroadcast(
+                              title: _titleController.text,
+                              message: _messageController.text,
+                              sentBy: widget.user.email,
+                            );
+
+                            if (context.mounted) {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    "BROADCAST DEPLOYED GLOBALLY.",
+                                    style: Volt.body(
+                                      size: 12.5,
+                                      color: Volt.ink,
+                                      weight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  backgroundColor: Volt.green,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            setDialogState(() => isSending = false);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    "ERROR: $e",
+                                    style: Volt.body(
+                                      size: 12.5,
+                                      color: Volt.ink,
+                                      weight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  backgroundColor: Volt.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                ),
               ],
             );
-          }
+          },
         );
-      }
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final adminName = widget.user.email.split('@')[0].toUpperCase();
+    final adminInitial = adminName.isNotEmpty ? adminName[0] : 'A';
+
     return Scaffold(
-      backgroundColor: const Color(0xFFEBEBE6),
-      body: Row(
-        children: [
-          // 🔥 THE WEB SIDEBAR
-          Container(
-            width: 250,
-            decoration: const BoxDecoration(
-              color: Colors.black,
-              border: Border(right: BorderSide(color: Color(0xFFFFD700), width: 4)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("JOMBOLA", style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.w900, fontSize: 32, letterSpacing: -2)),
-                      const Text("HQ COMMAND", style: TextStyle(color: Colors.white54, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 2)),
-                      const SizedBox(height: 24),
-                      Text("ADMIN: ${widget.user.email.split('@')[0].toUpperCase()}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                    ],
-                  ),
-                ),
-                const Divider(color: Colors.white24, thickness: 1),
-                
-                // NAVIGATION LINKS
-                _buildNavItem(Icons.admin_panel_settings, "HQ Ground Control", 0),
-                _buildNavItem(Icons.account_balance, "Financials (Ledger)", 1),
-                _buildNavItem(Icons.gavel, "Tribunal (Reviews)", 3), // 🔥 THE NEW BUTTON
-                _buildNavItem(Icons.data_exploration, "Platform Analytics", 2),
-                                
-                const SizedBox(height: 16),
-                const Divider(color: Colors.white24, thickness: 1),
-                
-                // 🔥 3. THE NEW BROADCAST TRIGGER BUTTON
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  child: GestureDetector(
-                    onTap: _showBroadcastDialog, // Opens the modal
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFF6B00), // Action Orange
-                        border: Border.all(color: Colors.white, width: 2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+      backgroundColor: Volt.canvas,
+      body: VoltBackground(
+        child: Row(
+          children: [
+            // Web sidebar
+            Container(
+              width: 264,
+              decoration: const BoxDecoration(
+                color: Volt.surface,
+                border: Border(right: BorderSide(color: Volt.hairline)),
+              ),
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.campaign, color: Colors.black, size: 20),
-                          SizedBox(width: 8),
-                          Text("SEND BROADCAST", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12)),
+                          const Row(
+                            children: [
+                              VoltLogoMark(size: 38),
+                              VoltGap(w: 11),
+                              VoltTitle("JOMBOLA", size: 28),
+                            ],
+                          ),
+                          const VoltGap(h: 10),
+                          const VoltEyebrow("HQ · COMMAND"),
+                          const VoltGap(h: 18),
+                          VoltPanel(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                VoltAvatar(
+                                  adminInitial,
+                                  color: Volt.squadBlueTint,
+                                  size: 32,
+                                ),
+                                const VoltGap(w: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const VoltEyebrow("ADMIN", color: Volt.muted),
+                                      const VoltGap(h: 2),
+                                      Text(
+                                        adminName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Volt.body(
+                                          size: 12.5,
+                                          color: Volt.ink,
+                                          weight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                ),
+                    const Divider(color: Volt.hairline, height: 1),
+                    const VoltGap(h: 14),
 
-                const Spacer(),
-                const Divider(color: Colors.white24, thickness: 1),
-                
-                // LOGOUT BUTTON
-                ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.redAccent),
-                  title: const Text("System Logout", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                  onTap: () async {
-                    await AuthService.signOut();
-                    if (context.mounted) Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginScreen()), (r) => false);
-                  },
+                    // Navigation links
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Column(
+                        children: [
+                          _buildNavItem(
+                            Icons.admin_panel_settings_outlined,
+                            "HQ Ground Control",
+                            0,
+                          ),
+                          const VoltGap(h: 6),
+                          _buildNavItem(
+                            Icons.account_balance_outlined,
+                            "Financials (Ledger)",
+                            1,
+                          ),
+                          const VoltGap(h: 6),
+                          _buildNavItem(
+                            Icons.gavel_outlined,
+                            "Tribunal (Reviews)",
+                            3,
+                          ),
+                          const VoltGap(h: 6),
+                          _buildNavItem(
+                            Icons.data_exploration_outlined,
+                            "Platform Analytics",
+                            2,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const VoltGap(h: 18),
+                    const Divider(color: Volt.hairline, height: 1),
+                    const VoltGap(h: 18),
+
+                    // Broadcast trigger
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: VoltButton(
+                        "SEND BROADCAST",
+                        height: 46,
+                        arrow: true,
+                        onTap: _showBroadcastDialog,
+                      ),
+                    ),
+
+                    const Spacer(),
+                    const Divider(color: Volt.hairline, height: 1),
+
+                    // Logout button
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(Volt.rPill),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () async {
+                            await AuthService.signOut();
+                            if (context.mounted) {
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(builder: (_) => LoginScreen()),
+                                (r) => false,
+                              );
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.logout, color: Volt.red, size: 18),
+                                const VoltGap(w: 10),
+                                Text(
+                                  "SYSTEM LOGOUT",
+                                  style: Volt.body(
+                                    size: 11.5,
+                                    color: Volt.red,
+                                    weight: FontWeight.w800,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
-          ),
 
-          // THE MAIN DESKTOP CONTENT AREA
-          Expanded(
-            child: _getDesktopContent(),
-          ),
-        ],
+            // Main desktop content area
+            Expanded(
+              child: _getDesktopContent(),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildNavItem(IconData icon, String title, int index) {
-    bool isActive = _selectedIndex == index;
-    return ListTile(
-      leading: Icon(icon, color: isActive ? const Color(0xFFFFD700) : Colors.white54),
-      title: Text(title, style: TextStyle(color: isActive ? Colors.white : Colors.white54, fontWeight: isActive ? FontWeight.w900 : FontWeight.normal)),
-      tileColor: isActive ? Colors.white.withOpacity(0.1) : Colors.transparent,
-      onTap: () => setState(() => _selectedIndex = index),
+    final bool isActive = _selectedIndex == index;
+    return Material(
+      color: isActive ? Volt.voltDim : Colors.transparent,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: isActive ? Volt.volt : Colors.transparent,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _selectedIndex = index),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 19,
+                color: isActive ? Volt.volt : Volt.muted,
+              ),
+              const VoltGap(w: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Volt.body(
+                    size: 12.5,
+                    color: isActive ? Volt.volt : Volt.muted,
+                    weight: isActive ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -223,19 +401,37 @@ class _AdminWebDashboardState extends State<AdminWebDashboard> {
       case 0:
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800), 
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: HQDashboardScreen(user: widget.user),
-            ),
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: HQDashboardScreen(user: widget.user),
           ),
         );
       case 1:
-        return const AdminPayoutScreen(); 
+        return const AdminPayoutScreen();
       case 2:
-        return const Center(child: Text("PLATFORM ANALYTICS COMING SOON", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: Colors.black26)));
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: VoltCard(
+                watermark: 'HQ',
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.data_exploration_outlined, size: 46, color: Volt.volt),
+                    const VoltGap(h: 14),
+                    const VoltTitle("PLATFORM ANALYTICS", size: 28, align: TextAlign.center),
+                    const VoltGap(h: 8),
+                    const VoltEyebrow("COMING SOON", color: Volt.muted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
       case 3:
-        return const AdminPlayerReviewScreen(); // 🔥 ROUTES TO THE NEW TRIBUNAL SCREEN
+        return const AdminPlayerReviewScreen();
       default:
         return const SizedBox();
     }
