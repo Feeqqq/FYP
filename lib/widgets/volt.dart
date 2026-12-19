@@ -189,9 +189,8 @@ class VoltButton extends StatelessWidget {
             ),
           ),
         if (arrow && !busy) ...[
-          const SizedBox(width: 10),
-          Text('→',
-              style: Volt.display(size: 20, color: fg, weight: FontWeight.w700, height: 1.0)),
+          const SizedBox(width: 9),
+          Icon(Icons.arrow_forward_rounded, size: 19, color: fg),
         ],
       ],
     );
